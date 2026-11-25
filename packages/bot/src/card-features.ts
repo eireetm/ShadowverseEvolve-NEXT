@@ -610,7 +610,11 @@ export function cardFeatureTable(file: CardFeatureFile): CardFeatureTable {
 
 /**
  * The table of every definition (and the back faces): what npm run rl:features writes and the drift test rebuilds. `sha256`
- * gives a text's hash in hex (the tools pass node's; the bot itself never hashes).
+ * gives a text's hash in hex (the tools pass node's; the bot itself never hashes). `previousTraits` is the trait vocabulary
+ * of the table before (its file's `traits`): the vocabulary only grows, so a trait keeps its index for good and a model's
+ * trait inputs mean what they meant (a set's new traits, sorted by name, go after the known ones; a trait no card has any
+ * more keeps its place). Sorting the whole vocabulary instead moved every trait after a new one (CP05's traits moved 3,361
+ * definitions' indices, and trained models refused the table).
  */
 export function buildCardFeatureFile(
   definitions: readonly CardDefinition[],
@@ -618,6 +622,7 @@ export function buildCardFeatureFile(
   rulesFingerprint: string,
   sha256: (text: string) => string,
   analysisOf: (def: DefId) => ScriptAnalysis | undefined = () => undefined,
+  previousTraits: readonly string[] = [],
 ): CardFeatureFile {
   const ids = definitions.map((d) => d.id).sort();
   const byId = new Map(definitions.map((d) => [d.id, d]));
@@ -628,7 +633,8 @@ export function buildCardFeatureFile(
     rows[id] = cardFeatureRow(def, scripts[id], scripts[id] ? analysisOf(id) : undefined).flatMap((v, i) => (v !== 0 ? [[i, v] as [number, number]] : []));
     if (def.backFace) backFace[id] = def.backFace;
   }
-  const traits = [...new Set(definitions.flatMap((d) => d.traits))].sort();
+  const known = new Set(previousTraits);
+  const traits = [...new Set(previousTraits), ...[...new Set(definitions.flatMap((d) => d.traits))].filter((t) => !known.has(t)).sort()];
   const traitIndex = new Map(traits.map((t, i) => [t, i]));
   const cardTraits: Record<DefId, number[]> = {};
   for (const id of ids) {

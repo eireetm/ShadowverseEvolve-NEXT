@@ -33,9 +33,21 @@ const analysis = () => (analyses ??= analyzeScripts(ALL_SCRIPTS));
 describe("card-features.json", () => {
   it("is what the code builds (else: npm run rl:features)", () => {
     const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
-    const built = buildCardFeatureFile(ALL_CARDS, ALL_SCRIPTS, rulesFingerprint(join(__dirname, "..", "..", "packages", "gui")), sha256, (def) => analysis().get(def));
+    const committed = JSON.parse(readFileSync(JSON_PATH, "utf8")) as CardFeatureFile;
+    const built = buildCardFeatureFile(ALL_CARDS, ALL_SCRIPTS, rulesFingerprint(join(__dirname, "..", "..", "packages", "gui")), sha256, (def) => analysis().get(def), committed.traits);
     expect(readFileSync(JSON_PATH, "utf8").replace(/\r\n/g, "\n")).toBe(cardFeatureFileText(built));
   }, 120_000);
+
+  it("only grows its trait vocabulary: known traits keep their indices, new ones go after them, sorted", () => {
+    const defs = (traits: string[][]) => traits.map((t, i) => ({ ...ALL_CARDS[i]!, id: `ZZ-${i}`, traits: t }));
+    const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+    const first = buildCardFeatureFile(defs([["b"], ["a"]]), {}, "x", sha256);
+    expect(first.traits).toEqual(["a", "b"]);
+    // A new set brings traits that sort before the known ones, and one known trait leaves the pool.
+    const next = buildCardFeatureFile(defs([["b"], ["0", "c"]]), {}, "x", sha256, () => undefined, first.traits);
+    expect(next.traits).toEqual(["a", "b", "0", "c"]);
+    expect(next.cardTraits).toEqual({ "ZZ-0": [1], "ZZ-1": [2, 3] });
+  });
 });
 
 describe("the effect families", () => {

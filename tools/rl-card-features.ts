@@ -6,6 +6,8 @@
  * whole pool and in the sample decks of the training sets (a column no deck uses can't be learned yet). With --check it
  * writes nothing and fails when the file isn't what the code builds (a script's declared fields changed: the definitions in
  * the training decks then mean encoding the data again and training again).
+ * The trait vocabulary only grows: the file's own `traits` (or, with --traits-from <a features file>, that file's) keep their
+ * order and indices, and new traits are appended (buildCardFeatureFile's previousTraits).
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -19,11 +21,14 @@ import { DECK_SETS, ROOT, sampleDeck } from "./rl/series";
 
 const check = process.argv.includes("--check");
 const target = join(ROOT, "packages", "bot", "src", "card-features.json");
+const traitsFrom = process.argv.includes("--traits-from") ? process.argv[process.argv.indexOf("--traits-from") + 1] : undefined;
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 const analyses = analyzeScripts(ALL_SCRIPTS);
-const file = buildCardFeatureFile(ALL_CARDS, ALL_SCRIPTS, rulesFingerprint(join(ROOT, "packages", "gui")), sha256, (def) => analyses.get(def));
-const text = cardFeatureFileText(file);
 const old = existsSync(target) ? (JSON.parse(readFileSync(target, "utf8")) as CardFeatureFile) : null;
+// The vocabulary to keep: the file's, or another table's (--traits-from).
+const previousTraits = traitsFrom ? (JSON.parse(readFileSync(traitsFrom, "utf8")) as CardFeatureFile).traits : (old?.traits ?? []);
+const file = buildCardFeatureFile(ALL_CARDS, ALL_SCRIPTS, rulesFingerprint(join(ROOT, "packages", "gui")), sha256, (def) => analyses.get(def), previousTraits);
+const text = cardFeatureFileText(file);
 
 const engine = createEngine({ cards: ALL_CARDS, scripts: ALL_SCRIPTS });
 const deckDefs = new Set<string>();
