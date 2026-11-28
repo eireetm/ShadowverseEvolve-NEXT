@@ -25,6 +25,7 @@ import { CardMenu } from "./CardMenu";
 import { setPlacingName } from "./center-state";
 import { CenterLine, PlayerTotalTime } from "./CenterLine";
 import { DiceRoll } from "./DiceRoll";
+import { EndMainConfirm } from "./EndMainConfirm";
 import { DragLayer } from "./DragLayer";
 import { PIECES, pieceStyle, pileRect, rectStyle, rowRect, slotRect, spareRect, type PileZone, type SlotZone, type TableLayout, type TableMode } from "./layout";
 import { pressCard } from "./pointer";
@@ -531,6 +532,7 @@ export function Table({
       <LookedCards update={update} />
       <TurnOrderNotice update={update} />
       <DiceRoll update={update} />
+      <EndMainConfirm update={update} />
       <ResultOverlay update={update} onNewGame={onNewGame} onMenu={onMenu} onReplays={onReplays} />
     </div>
   );

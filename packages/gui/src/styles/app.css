@@ -362,6 +362,20 @@ option {
   font-weight: 600;
 }
 
+/* Ending the main phase, asked first (game/board/EndMainConfirm.tsx, the debug tab's option). */
+.sve-end-main {
+  width: min(320px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sve-end-main-text {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
 .sve-menu-buttons {
   display: flex;
   flex-direction: column;

@@ -26,6 +26,8 @@ export interface Settings {
   screenMode: ScreenMode;
   /** The dice window is off (game/board/DiceRoll.tsx): dice rolled aren't shown, and no answer waits for them to land. */
   diceRollsOff: boolean;
+  /** Ending one's main phase asks first: "End the main phase?" (game/board/EndMainConfirm.tsx), against mis-taps. */
+  confirmEndMain: boolean;
   /** The last game setup (deck files, who plays each seat). */
   setupDecks: [string, string];
   setupControllers: [SeatController, SeatController];
@@ -95,6 +97,7 @@ export const DEFAULT_SETTINGS: Settings = {
   animations: true,
   screenMode: "auto",
   diceRollsOff: false,
+  confirmEndMain: false,
   setupDecks: ["samples/sd01.json", "samples/sd02.json"],
   setupControllers: ["human", "medium"],
   setupTurnOrder: "choose",

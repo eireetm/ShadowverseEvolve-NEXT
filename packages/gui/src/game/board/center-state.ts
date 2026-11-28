@@ -4,12 +4,13 @@
 // decision's (the engine's), not the screen's: every reader shows the same ones, with the same test ids.
 import type { Answer } from "@sve/core";
 import { useSyncExternalStore } from "react";
+import { getSettings } from "../../app/settings";
 import { isOnTable } from "../../engine/view-utils";
 import type { GameUpdate } from "../../engine/protocol";
 import { useT, type MessageKey } from "../../i18n";
 import { inDialog } from "../actions";
 import { rangeLabel, SELECT_KEYS } from "../decisions/DecisionDialog";
-import { sendAnswer, setRedrawing, useInteraction } from "../interaction";
+import { sendAnswer, setEndingMain, setRedrawing, useInteraction } from "../interaction";
 import { playerLabel } from "../labels";
 
 const PHASE_KEYS: Record<string, MessageKey> = {
@@ -97,7 +98,8 @@ export function useCenterState(update: GameUpdate, placing: string | null = null
     switch (decision.type) {
       case "mainPhase":
         prompt = t("table.mainPhase");
-        button("end", t("decision.endMain"), () => answer({ type: "mainPhase", action: { type: "endMainPhase" } }), true);
+        // Asked first when the person wants it (Settings.confirmEndMain: board/EndMainConfirm.tsx answers).
+        button("end", t("decision.endMain"), () => (getSettings().confirmEndMain ? setEndingMain(true) : answer({ type: "mainPhase", action: { type: "endMainPhase" } })), true);
         break;
       case "quick":
         prompt = t(decision.timing === "attack" ? "decision.quick.attack" : "decision.quick.endPhase");
