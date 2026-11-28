@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { clickCard, dialogBody, playedSounds, recordSounds, startGame, toMainPhase, useSettings } from "./helpers";
+import { answer, clickCard, dialogBody, playedSounds, recordSounds, showSidebar, startGame, toMainPhase, useSettings } from "./helpers";
 
 // A card put into a hand in public (revealed from the deck, CR 5.21.1; taken from a cemetery, 4.9.2) is shown a moment where
 // it went: the other player's turns face up in their hand, shakes and turns back; one's own shakes. Done by hand (manual
@@ -69,6 +69,72 @@ test("a card put into a hand in public: the opponent's turns face up a moment, o
   await expect.poll(() => seen(page, ".sve-hand-own .sve-card-searched")).toBe(true);
   expect(await seen(page, ".sve-hand-opponent .sve-card-revealed")).toBe(true);
 
+  expect(problems).toEqual([]);
+});
+
+// CP05-013 Anthuria (a 3-cost Forestcraft Fire follower): Fanfare, reveal 3 Fire cards from your hand: an Element into the EX
+// area, leader +2. A deck of it, served here as a deck file (the unlimited format).
+const FIRE_DECK = { format: "sve-deck", version: 1, name: "Fire", leader: "SD01-LD01", main: { "CP05-013": 40 }, evolve: {} };
+
+test("cards of a hand revealed where they are: shown as a card put into a hand is, one's own shaking, the opponent's face up", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  // The bot pauses (then the game waits while the table shows what it reveals; at full speed it would play those cards at once).
+  await useSettings(page, {
+    uiLang: "en",
+    cardLang: "ja",
+    botDelayMs: 300,
+    manualDebug: true,
+    format: "unlimited",
+    setupControllers: ["human", "greedy"],
+    setupDecks: ["fire.json", "fire.json"],
+    setupTurnOrder: "player1",
+  });
+  await page.route("**/api/decks/fire.json", (route) => route.fulfill({ json: FIRE_DECK }));
+  await startGame(page, "hand-reveal-e2e");
+  await toMainPhase(page);
+  // By hand: 10 play points for both players; then manual debugging off.
+  for (const player of [1, 0]) {
+    await page.getByTestId(`player-panel-${player}`).click();
+    await page.getByTestId("manual-playPoints").fill("10");
+    await page.getByTestId("manual-maxPlayPoints").fill("10");
+    await page.getByTestId("manual-points").click();
+    await page.keyboard.press("Escape");
+  }
+  await showSidebar(page);
+  await page.getByRole("button", { name: /^Debug$/ }).click();
+  await page.getByTestId("debug-manual").uncheck();
+  await page.getByTestId("sidebar-hide").click();
+  const theirs = '.sve-hand-opponent .sve-card-revealed[data-def="CP05-013"]';
+  await watchFor(page, [".sve-hand-own .sve-card-searched", theirs]);
+  await recordSounds(page, ["audio/sfx/search.mp3"]);
+
+  // One's own: Anthuria played, its cost paid with three Fire cards of the hand: they shake where they are, with the sound.
+  await clickCard(page.locator(".sve-hand-own .sve-card-action").first());
+  await page.getByTestId("card-menu").getByRole("menuitem").first().click();
+  await expect(page.getByTestId("decision-dialog")).toBeVisible();
+  await page.getByTestId("decision-dialog").getByRole("button", { name: "Yes" }).click();
+  for (let i = 0; i < 10; i++) {
+    const kind = (await page.locator(".sve-decision").getAttribute("data-decision"))!;
+    if (kind === "mainPhase") break;
+    if (kind !== "waiting") await answer(page, kind);
+    await page.waitForTimeout(100);
+  }
+  await expect.poll(() => seen(page, ".sve-hand-own .sve-card-searched")).toBe(true);
+  await expect.poll(() => playedSounds(page)).toContain("search.mp3");
+  expect(await seen(page, theirs)).toBe(false);
+
+  // The opponent's (a bot), on its turn: Anthuria, three Fire cards of its hand revealed: they turn face up there a moment,
+  // then back like the rest of its hand.
+  await page.getByTestId("table-end").click();
+  // (Its turn takes a while: its pauses, and the waits while its reveals are shown. The person's quick windows are passed.)
+  for (let i = 0; i < 120 && !(await seen(page, theirs)); i++) {
+    const kind = (await page.locator(".sve-decision").getAttribute("data-decision"))!;
+    if (kind !== "waiting" && kind !== "mainPhase") await answer(page, kind);
+    await page.waitForTimeout(250);
+  }
+  expect(await seen(page, theirs)).toBe(true);
+  await expect(page.locator(".sve-hand-opponent .sve-card-revealed")).toHaveCount(0, { timeout: 5_000 });
   expect(problems).toEqual([]);
 });
 

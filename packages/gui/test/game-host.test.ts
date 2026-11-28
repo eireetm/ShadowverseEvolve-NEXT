@@ -673,6 +673,44 @@ describe("cards put into a hand in public (GameUpdate.toHand)", () => {
   }, 60_000);
 });
 
+describe("cards of a hand revealed where they are (GameUpdate.handReveals)", () => {
+  it("shows the bot's revealed hand cards once, like a card put into its hand; its next answer waits until they have been shown", () => {
+    const h = timedHost();
+    h.host.handle({ kind: "settings", settings: { botDelayMs: 600, revealPauseMs: 1330 } });
+    // CP05-013 Anthuria (a 3-cost Fire follower): Fanfare, reveal 3 Fire cards from your hand: an Element into the EX area,
+    // leader +2.
+    const fire = { ...deck("sd01"), main: Array<string>(40).fill("CP05-013") };
+    h.host.handle({ kind: "start", options: { seed: "hand-reveal", decks: [deck("sd01"), fire], deckNames: ["SD01", "Fire"], controllers: ["human", "greedy"], deckRestrictions: false } });
+    const rng = seedRng("hand-reveal");
+    let shown = false;
+    const waits: number[] = [];
+    for (let step = 0; step < 3000 && !h.host.session!.isOver && waits.length < 1; step++) {
+      const decision = h.host.session!.decision!;
+      if (decision.player === 0) h.host.handle({ kind: "answer", seat: 0, answer: randomAnswer(rng, decision) });
+      else {
+        const ms = h.step();
+        if (shown) waits.push(ms);
+      }
+      if (!shown) {
+        const update = h.updates().find((u) => u.handReveals?.some((c) => c.player === 1));
+        if (update) {
+          shown = true;
+          const cards = update.handReveals!;
+          expect(cards.map((c) => [c.player, c.card.def])).toEqual([1, 1, 1].map((p) => [p, "CP05-013"]));
+          // Still in the bot's hand, hidden in the person's view: only the table shows them.
+          for (const c of cards) expect(update.view.players[1].hand.find((x) => x.id === c.id)).toEqual({ id: c.id, hidden: true });
+        }
+      }
+    }
+    expect(h.errors()).toEqual([]);
+    expect(shown, "the bot revealed its hand cards in this game").toBe(true);
+    // Its next answer waited for them (no flight of their own), not that and its pause.
+    expect(waits[0]).toBe(1330);
+    const ids = h.updates().flatMap((u) => u.handReveals ?? []).map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  }, 60_000);
+});
+
 describe("abilities played, in the log (LogEntry.ability)", () => {
   it("says each one's kind (CR 10.1.1): a Fanfare is automatic, an Activate ability activated", () => {
     const h = timedHost();

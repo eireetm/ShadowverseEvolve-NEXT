@@ -202,7 +202,7 @@ tools/                  卡牌数据构建、查卡、条款提取和核对、�
 | 名字 | 什么时候响 |
 |---|---|
 | `draw` | 抽牌 |
-| `search` | 检索（搜寻）并公开、或从墓场加入手牌的卡在牌桌上展示时（对手的卡翻开，自己的卡抖动） |
+| `search` | 检索（搜寻）并公开、或从墓场加入手牌的卡，以及被公开的手牌，在牌桌上展示时（对手的卡翻开，自己的卡抖动） |
 | `spell`、`follower`、`amulet` | 使用法术、从者、护符（没有时用 `play`） |
 | `play` | 以上三种共用的后备 |
 | `activated` | 使用起动能力（进化除外：进化放 `evolve`） |
@@ -611,7 +611,7 @@ Sound effects (29):
 | Name | When it plays |
 |---|---|
 | `draw` | Drawing |
-| `search` | A card searched and revealed, or taken from a cemetery, is shown on the table as it goes into the hand (the opponent's turns face up, yours shakes) |
+| `search` | A card searched and revealed, or taken from a cemetery, is shown on the table as it goes into the hand, and so are cards of a hand revealed (the opponent's turn face up, yours shake) |
 | `spell`, `follower`, `amulet` | Playing a spell, follower or amulet (`play` when missing) |
 | `play` | The fallback for those three |
 | `activated` | Playing an activated ability (not Evolve: that plays `evolve`) |

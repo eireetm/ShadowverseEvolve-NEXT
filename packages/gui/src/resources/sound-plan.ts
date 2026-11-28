@@ -19,8 +19,8 @@ export const SFX = {
   /** Cards drawn. */
   draw: [],
   /**
-   * A card put into a hand in public (searched and revealed, taken from a cemetery) is shown on the table
-   * (game/animation/reveal.ts): the other player's turning face up, one's own shaking.
+   * A card put into a hand in public (searched and revealed, taken from a cemetery), or a card of a hand revealed, is shown on
+   * the table (game/animation/reveal.ts): the other player's turning face up, one's own shaking.
    */
   search: [],
   /** A spell played. */
@@ -108,10 +108,14 @@ export interface SoundContext {
 
 const PLAYED: Partial<Record<CardType, SfxName>> = { spell: "spell", follower: "follower", amulet: "amulet" };
 
-/** A card an update put into a hand in public (GameUpdate.toHand), and whether it is hidden there for the person (face down). */
+/**
+ * A card an update put into a hand in public (GameUpdate.toHand) or revealed in a hand (GameUpdate.handReveals, `inHand`), and
+ * whether it is hidden there for the person (face down).
+ */
 export interface RevealedCard {
   id: CardId;
   hidden: boolean;
+  inHand?: boolean;
 }
 
 /** The numbers of a card to look up: the printing, then the definition (no duplicates, none empty). */
@@ -196,10 +200,11 @@ export function planSounds(entries: readonly LogEntry[], ctx: SoundContext, skip
   }
   if (plan.selections.length > 0) cue("target", Math.min(...plan.selections.map((s) => s.at)));
   // Cards put into a hand in public, as the table shows them: once each has landed (its flight may wait for an arrow
-  // pointing at it, game/animation/reveal.ts); one's own, face up anyway, is only shaken with the animations on.
+  // pointing at it, game/animation/reveal.ts), a hand's revealed cards once the flights have landed; one's own, face up
+  // anyway, is only shaken with the animations on.
   if (revealed.length > 0) {
     const landing = new Map(planFlights(entries).flatMap((f) => (f.card !== null ? [[f.card, flightDelay(f, plan) + TIMING.flight] as const] : [])));
-    for (const { id, hidden } of revealed) if (hidden || ctx.timed) cue("search", landing.get(id) ?? 0);
+    for (const { id, hidden, inHand } of revealed) if (hidden || ctx.timed) cue("search", inHand ? TIMING.flight : (landing.get(id) ?? 0));
   }
   return cues;
 }

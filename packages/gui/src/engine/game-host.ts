@@ -53,7 +53,7 @@ import { knownController } from "./protocol";
 import { abilityOf, normalPlayCost, playableCards, PSEUDO_DEF } from "./core-internals";
 import { ProcessingTracker } from "./processing";
 import { diceLanded, flightDelay, planFlights, planTimeline } from "../game/animation/plan";
-import { revealedToHand, type Revealing } from "./reveals";
+import { revealedIds, revealedToHand, type Revealing } from "./reveals";
 import { TotalClock, TurnClock } from "./turn-clock";
 import { findCard, forEachCard, withoutMemory } from "./view-utils";
 
@@ -352,6 +352,8 @@ export class GameHost {
    */
   private readonly revealing: Revealing = new Map();
   private toHand: ToHandCard[] = [];
+  /** The cards revealed since the last update (reveals.ts revealedIds): those still in a hand are shown like toHand's. */
+  private handReveals: CardId[] = [];
   private revealUntil = 0;
   private revealFor = 0;
   /** What the decisions are part of (engine/processing.ts): display only. */
@@ -522,6 +524,7 @@ export class GameHost {
     this.seeing = null;
     this.revealing.clear();
     this.toHand = [];
+    this.handReveals = [];
     this.revealUntil = 0;
     this.revealFor = 0;
     this.processing.reset();
@@ -695,7 +698,10 @@ export class GameHost {
     this.followLooks(events);
     // Followed in inputs played again too (what is revealed goes on), shown only from the game being played.
     const added = revealedToHand(events, this.revealing);
-    if (!this.replaying) this.toHand.push(...added);
+    if (!this.replaying) {
+      this.toHand.push(...added);
+      this.handReveals.push(...revealedIds(events));
+    }
   }
 
   /** How much longer the table shows a card put into a hand in public (revealUntil); 0 when it doesn't. */
@@ -794,8 +800,9 @@ export class GameHost {
       const index = this.inputs.length;
       const next = this.remoteQueue.get(index);
       if (!next) break;
-      // A card the other program's answers just put into a hand in public is shown before its next answer is played.
-      if (this.toHand.length > 0 && this.settings.revealPauseMs > 0) this.publish(false);
+      // A card the other program's answers just put into a hand in public, or revealed in a hand, is shown before its next
+      // answer is played.
+      if ((this.toHand.length > 0 || this.handReveals.length > 0) && this.settings.revealPauseMs > 0) this.publish(false);
       const left = this.revealLeft();
       if (left > 0) {
         this.cancelTimer = this.scheduler.schedule(() => {
@@ -1489,6 +1496,17 @@ export class GameHost {
       const waits = planFlights(this.log).flatMap((f) => (f.card !== null && hidden.has(f.card) ? [flightDelay(f, plan)] : []));
       holds.push(this.settings.revealPauseMs + Math.max(0, ...waits));
     }
+    // Cards revealed where they are in a hand (CR 5.21) and still there, each once: shown like those, from when the update's
+    // flights have landed (no flight of their own); one the person can't see there holds the next answers as long.
+    const handReveals: ToHandCard[] = [];
+    for (const id of new Set(this.handReveals)) {
+      const player = ([0, 1] as const).find((p) => view.players[p].hand.some((h) => h.id === id));
+      const card = game.state.cards[id];
+      if (player !== undefined && card) handReveals.push({ player, id, card: { def: card.def, printing: card.printing } });
+    }
+    this.handReveals = [];
+    const hiddenReveal = handReveals.some((c) => view.players[c.player].hand.some((h) => h.id === c.id && h.hidden));
+    if (hiddenReveal && this.settings.revealPauseMs > 0) holds.push(this.settings.revealPauseMs);
     // Dice rolled (CR 5.20): the table shows each die tumbling onto its number, one after another (board/DiceRoll.tsx); the
     // next answers wait until the last has landed. Not for a table shown anew, which shows none, nor when it shows no dice.
     const dice = this.log.filter((e) => e.event.type === "dieRolled").length;
@@ -1507,6 +1525,7 @@ export class GameHost {
       announcement: this.announcement,
       looked: this.looked,
       ...(toHand.length > 0 ? { toHand } : {}),
+      ...(handReveals.length > 0 ? { handReveals } : {}),
       watch: this.watchState(),
       online: this.onlineState(),
       perspective,

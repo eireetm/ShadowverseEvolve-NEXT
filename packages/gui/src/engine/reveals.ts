@@ -12,6 +12,16 @@ import type { ToHandCard } from "./protocol";
  */
 export type Revealing = Map<CardId, { shuffled: boolean }>;
 
+/**
+ * The cards these events reveal (CR 5.21), in order: the engine worker keeps those still in a hand when it publishes — revealed
+ * where they are (a hand's cards revealed for a cost or by an effect: CP05-013, BP04-022, a whole hand BP06-118), shown like
+ * the cards put into a hand in public. A card revealed elsewhere is another card once it is in a hand (CR 4.1.4: another id):
+ * revealedToHand's.
+ */
+export function revealedIds(events: readonly GameEvent[]): CardId[] {
+  return events.flatMap((event) => (event.type === "cardsRevealed" ? event.cards.map((card) => card.id) : []));
+}
+
 /** The cards these events put into a hand in public, in order; `revealing` is kept up from one answer's events to the next. */
 export function revealedToHand(events: readonly GameEvent[], revealing: Revealing): ToHandCard[] {
   const out: ToHandCard[] = [];

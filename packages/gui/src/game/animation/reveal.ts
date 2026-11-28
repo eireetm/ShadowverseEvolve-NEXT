@@ -1,8 +1,9 @@
 // Cards put into a hand in public (GameUpdate.toHand: searched, revealed and taken from a deck, taken from a cemetery) are
-// shown a moment where they went. The other player's, hidden in their hand, turns face up there, larger, shakes twice and
-// turns back; one's own, face up anyway, shakes twice. Without animations the other player's stays face up as long as the
-// game waits for it (REVEAL_PAUSE_MS, plus the time its flight would have waited: flightDelay). Outside React's state of
-// the table: the hand asks which cards are being shown.
+// shown a moment where they went, and so are cards of a hand revealed where they are (GameUpdate.handReveals: a cost or an
+// effect revealing cards of a hand, CR 5.21), once the update's flights have landed. The other player's, hidden in their
+// hand, turns face up there, larger, shakes twice and turns back; one's own, face up anyway, shakes twice. Without animations
+// the other player's stays face up as long as the game waits for it (REVEAL_PAUSE_MS, plus the time its flight would have
+// waited: flightDelay). Outside React's state of the table: the hand asks which cards are being shown.
 import type { CardId } from "@sve/core";
 import { useSyncExternalStore } from "react";
 import type { CardInfo, GameUpdate } from "../../engine/protocol";
@@ -43,16 +44,19 @@ function later(ms: number, fn: () => void): void {
 }
 
 /**
- * Show the cards an update put into a hand in public, each from when it is there: `landing` has when the cards that fly in
- * (AnimationLayer) land, with the animations on.
+ * Show the cards an update put into a hand in public, each from when it is there (`landing` has when the cards that fly in,
+ * AnimationLayer, land, with the animations on), and the cards of a hand it revealed, once its flights have landed.
  */
 export function showToHand(update: GameUpdate, animations: boolean, landing: ReadonlyMap<CardId, number>): void {
-  if (done.has(update) || !update.toHand) return;
+  if (done.has(update) || (!update.toHand && !update.handReveals)) return;
   done.add(update);
-  for (const { player, id, card } of update.toHand) {
+  const cards = [
+    ...(update.toHand ?? []).map((c) => ({ ...c, start: landing.get(c.id) ?? 0 })),
+    ...(update.handReveals ?? []).map((c) => ({ ...c, start: TIMING.flight })),
+  ];
+  for (const { player, id, card, start } of cards) {
     const view = update.view.players[player].hand.find((h) => h.id === id);
     if (!view) continue;
-    const start = landing.get(id) ?? 0;
     if (!view.hidden) {
       if (!animations) continue;
       later(start, () => set(id, { card, phase: "shake" }));

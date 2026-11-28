@@ -61,10 +61,11 @@ export function playLeaderVoice(update: GameUpdate, player: PlayerId, kind: Card
  */
 export function playUpdateSounds(update: GameUpdate, previous: PlayerView | null, catalog: Catalog | null, lastAnnouncement: number | null): void {
   if (update.logReset) return;
-  // The cards put into a hand in public that the table shows (game/animation/reveal.ts), face down there or not.
-  const revealed = (update.toHand ?? []).flatMap((c) => {
+  // The cards put into a hand in public, and the cards of a hand revealed, that the table shows (game/animation/reveal.ts),
+  // face down there or not.
+  const revealed = [...(update.toHand ?? []).map((c) => ({ ...c, inHand: false })), ...(update.handReveals ?? []).map((c) => ({ ...c, inHand: true }))].flatMap((c) => {
     const card = update.view.players[c.player].hand.find((h) => h.id === c.id);
-    return card ? [{ id: c.id, hidden: card.hidden }] : [];
+    return card ? [{ id: c.id, hidden: card.hidden, inHand: c.inHand }] : [];
   });
   const cues = planSounds(
     update.log,

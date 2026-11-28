@@ -153,9 +153,9 @@ export function AnimationLayer({ update }: { update: GameUpdate }) {
   useLayoutEffect(() => {
     const snapshot = takeSnapshot();
     const plan = planTimeline(update.log, update.announcement?.source ?? null);
-    // 6. Cards put into a hand in public, each once it has landed; a new table shows none.
+    // 6. Cards put into a hand in public, each once it has landed, and cards of a hand revealed; a new table shows none.
     if (update.logReset) clearShown();
-    else if (update.toHand) {
+    else if (update.toHand || update.handReveals) {
       showToHand(update, animations, new Map(planFlights(update.log).flatMap((f) => (f.card ? [[f.card, flightDelay(f, plan) + TIMING.flight] as const] : []))));
     }
     if (!animations || !snapshot || update.logReset) return;

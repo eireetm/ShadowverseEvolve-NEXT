@@ -410,6 +410,12 @@ export interface GameUpdate {
    * face up. Public information only, once. Absent in older messages.
    */
   toHand?: ToHandCard[];
+  /**
+   * Cards of a hand this update revealed where they are (CR 5.21: a cost or an effect revealing cards of a hand), still there:
+   * the table shows them as it shows toHand's, the other player's face up. Public information only, once. Absent in older
+   * messages.
+   */
+  handReveals?: ToHandCard[];
   /** A replay being watched (null: a game being played). */
   watch: WatchState | null;
   /**
