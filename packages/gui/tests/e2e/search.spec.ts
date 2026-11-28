@@ -72,6 +72,29 @@ test("a card put into a hand in public: the opponent's turns face up a moment, o
   expect(problems).toEqual([]);
 });
 
+/**
+ * Note on the page, frame by frame, the most of the opponent's cards turned face up at once, and how far neighbours among them
+ * ever covered each other or stood apart (pixels; side by side: neither).
+ */
+async function watchRow(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __row: { most: number; overlap: number; gap: number } };
+    w.__row = { most: 0, overlap: 0, gap: 0 };
+    const end = performance.now() + 120_000;
+    const frame = () => {
+      const boxes = [...document.querySelectorAll<HTMLElement>(".sve-hand-opponent .sve-card-revealed")].map((e) => e.getBoundingClientRect());
+      boxes.sort((a, b) => a.left - b.left);
+      w.__row.most = Math.max(w.__row.most, boxes.length);
+      for (let i = 1; i < boxes.length; i++) {
+        w.__row.overlap = Math.max(w.__row.overlap, boxes[i - 1]!.right - boxes[i]!.left);
+        w.__row.gap = Math.max(w.__row.gap, boxes[i]!.left - boxes[i - 1]!.right);
+      }
+      if (performance.now() < end) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
 // CP05-013 Anthuria (a 3-cost Forestcraft Fire follower): Fanfare, reveal 3 Fire cards from your hand: an Element into the EX
 // area, leader +2. A deck of it, served here as a deck file (the unlimited format).
 const FIRE_DECK = { format: "sve-deck", version: 1, name: "Fire", leader: "SD01-LD01", main: { "CP05-013": 40 }, evolve: {} };
@@ -125,7 +148,8 @@ test("cards of a hand revealed where they are: shown as a card put into a hand i
   expect(await seen(page, theirs)).toBe(false);
 
   // The opponent's (a bot), on its turn: Anthuria, three Fire cards of its hand revealed: they turn face up there a moment,
-  // then back like the rest of its hand.
+  // side by side (none over another), then back like the rest of its hand.
+  await watchRow(page);
   await page.getByTestId("table-end").click();
   // (Its turn takes a while: its pauses, and the waits while its reveals are shown. The person's quick windows are passed.)
   for (let i = 0; i < 120 && !(await seen(page, theirs)); i++) {
@@ -134,6 +158,10 @@ test("cards of a hand revealed where they are: shown as a card put into a hand i
     await page.waitForTimeout(250);
   }
   expect(await seen(page, theirs)).toBe(true);
+  const row = await page.evaluate(() => (window as unknown as { __row: { most: number; overlap: number; gap: number } }).__row);
+  expect(row.most).toBeGreaterThanOrEqual(3);
+  expect(row.overlap).toBeLessThanOrEqual(1);
+  expect(row.gap).toBeLessThanOrEqual(1);
   await expect(page.locator(".sve-hand-opponent .sve-card-revealed")).toHaveCount(0, { timeout: 5_000 });
   expect(problems).toEqual([]);
 });

@@ -295,6 +295,25 @@ function Mat({ update, side, opponent, marks, slots, phone }: { update: GameUpda
 }
 
 /**
+ * Where the cards of a hand drawn face up at once stand (animation/reveal.ts: several revealed by one effect, searched
+ * together): side by side, none over another, each wholly seen — in a row centred where they are in the hand (`indices`,
+ * whose places are `step` apart, `cardWidth` wide), kept within the hand's room (`room` wide, centred on the hand's
+ * `handWidth`). Each is as wide as a card revealed alone, or narrower when the room can't hold them all. In CSS terms, as a
+ * theme may set that width (--sve-reveal-width): the card's own --sve-card-width (styles/app.css .sve-reveal-row).
+ */
+function revealRow(indices: readonly number[], step: number, cardWidth: number, handWidth: number, room: number) {
+  const n = indices.length;
+  const center = indices.reduce((sum, i) => sum + i * step + cardWidth / 2, 0) / n;
+  const [lo, hi] = [(handWidth - room) / 2, (handWidth + room) / 2];
+  const w = "var(--sve-card-width)";
+  const first = `clamp(${lo}px, ${center}px - ${n} * ${w} / 2, ${hi}px - ${n} * ${w})`;
+  return {
+    place: (k: number): CSSProperties | undefined =>
+      k < 0 ? undefined : ({ left: `calc(${first} + ${k} * ${w})`, "--sve-reveal-fit": `${room / n}px` } as CSSProperties),
+  };
+}
+
+/**
  * A hand outside the mat: yours fanned (a card rises under the pointer), the opponent's backs turned around. On a phone held
  * sideways (`folding`) your hand is folded small in a corner, its cards covered by a button that spreads it (phone/hand.ts);
  * spread, its large cards stand in a row along the bottom of the screen (styles/phone.css) and are played as anywhere else.
@@ -333,6 +352,12 @@ function HandStrip({
   const spreadWidth = Math.max(40, Math.min(layout.handOpenCardWidth, (screen - 16 - 6 * Math.max(0, n - 1)) / Math.max(1, n)));
   // Cards put into a hand in public, being shown (animation/reveal.ts): one hidden here is drawn face up meanwhile.
   const shown = useShownCards();
+  // Several drawn face up at once stand side by side, none over another, so that each is wholly seen (revealRow).
+  const facing = cards.flatMap((card, i) => {
+    const s = shown.get(card.id);
+    return s && card.hidden && s.phase !== "down" ? [i] : [];
+  });
+  const row = facing.length > 1 && !spread ? revealRow(facing, step, cardWidth, n > 0 ? step * (n - 1) + cardWidth : 0, layout.handWidth) : null;
   return (
     <div
       className={`sve-hand-strip ${opponent ? "sve-hand-opponent" : "sve-hand-own"}${hand.arranging && animations ? " sve-hand-arranging" : ""}`}
@@ -348,7 +373,9 @@ function HandStrip({
           const style = { ...(spread ? {} : { left: i * step }), zIndex: i + 1, "--fan-tilt": `${tilt}deg`, "--fan-sink": `${sink}px` } as CSSProperties;
           const s = shown.get(card.id);
           if (s && card.hidden && s.phase !== "down") {
-            return <CardTile key={card.id} info={s.card} cardId={card.id} className={`${className} sve-card-revealed sve-reveal-${s.phase}`} style={style} />;
+            const place = row?.place(facing.indexOf(i));
+            const look = `${className} sve-card-revealed sve-reveal-${s.phase}${place ? " sve-reveal-row" : ""}`;
+            return <CardTile key={card.id} info={s.card} cardId={card.id} className={look} style={place ? { ...style, ...place } : style} />;
           }
           const showing = !s ? "" : s.phase === "down" ? " sve-reveal-down" : s.phase === "shake" ? " sve-card-searched" : "";
           return <TableCard key={card.id} update={update} card={card} side={side} marks={marks} className={className + showing} style={style} />;

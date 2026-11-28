@@ -1157,6 +1157,17 @@ option {
   --sve-card-width: var(--sve-reveal-width, calc(var(--sve-card-base) * 1.6));
 }
 
+/* Several turned face up at once stand side by side, none over another (game/board/Table.tsx revealRow): each as wide as one
+   alone, narrower when the hand's room can't hold them all (--sve-reveal-fit); their places are their `left`. */
+.sve-hand-opponent .sve-card-revealed.sve-reveal-row {
+  --sve-card-width: min(var(--sve-reveal-width, calc(var(--sve-card-base) * 1.25)), var(--sve-reveal-fit));
+  margin-left: 0;
+}
+
+.sve-table[data-compact] .sve-hand-opponent .sve-card-revealed.sve-reveal-row {
+  --sve-card-width: min(var(--sve-reveal-width, calc(var(--sve-card-base) * 1.6)), var(--sve-reveal-fit));
+}
+
 .sve-card-revealed .sve-card-face,
 .sve-card-searched .sve-card-face {
   box-shadow:
