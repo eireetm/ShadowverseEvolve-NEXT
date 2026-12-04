@@ -12,12 +12,12 @@ import { thisTurn } from "../state/turn-counts";
 import { quickWindow } from "./quick";
 
 /**
- * CR 8.4.2.1 — has the follower remained on its controller's field since the start of the
- * turn? (`enteredFieldTurn` is set whenever a card is put onto a field.)
+ * CR 8.4.2.1 — has the follower remained on its controller's field since the start of the turn: neither put onto the field this
+ * turn nor stolen or given to them (5.22)?
  */
 function onFieldSinceTurnStart(g: G, id: CardId): boolean {
   const c = g.state.cards[id];
-  return c !== undefined && c.enteredFieldTurn !== null && c.enteredFieldTurn < g.state.turn;
+  return c !== undefined && c.enteredFieldTurn !== null && Math.max(c.enteredFieldTurn, c.controlChangedTurn ?? 0) < g.state.turn;
 }
 
 /**
@@ -122,9 +122,10 @@ export function* performAttack(g: G, attacker: CardId, target: CardId): Proc<voi
   yield* confirmationTiming(g);
   // 8.4.7 / 8.4.8 the non-active player may play Quick cards and abilities
   yield* quickWindow(g, "attack");
-  // 8.4.9 damage, if the attacking follower is still on the field
-  if (isOnField(g.state, attacker)) {
-    const inCombat = !targetIsLeader && isOnField(g.state, target);
+  // 8.4.9 damage, if the attacking follower is still on the field. One that was changed into an amulet on the way isn't a follower
+  // any more (5.25.1): it deals no damage and takes none, and it hasn't fought, so that Bane does nothing (11.3.2; BP05-001 ruling).
+  if (isFollowerOnField(g, attacker)) {
+    const inCombat = !targetIsLeader && isFollowerOnField(g, target);
     const damage: DamageInstance[] = [
       // CR 5.14.3.1 attack damage (also combat damage when the target is a follower, 5.14.3.2)
       { source: attacker, controller: player, target, amount: combatDamageOf(g, attacker), kind: "attack", by: fieldDamageSource(g, attacker) },

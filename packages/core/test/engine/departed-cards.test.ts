@@ -6,10 +6,12 @@ import { TEST_CARDS, TEST_SCRIPTS } from "../helpers";
 
 // CR 10.7.7, 10.6.2.8.2.1 — a pending automatic ability is played and resolves although its card has left the field since. How that
 // card came onto the field ("put onto the field from [zone]", 5.5.3) has happened all the same: a Fanfare that asks does the same
-// whether the card is still there or not. (GameState.departed; the counts of "[N] times per turn": per-turn-limits.test.ts.)
-const { defineCard, spell } = script;
+// whether the card is still there or not. "This follower's attack" is the last one it had there (10.11.1). (GameState.departed; the
+// counts of "[N] times per turn": per-turn-limits.test.ts.)
+const { atStartOfOpponentsMainPhase, defineCard, spell } = script;
 const CARDS: CardDefinition[] = [
   testAmulet("PIT", 1), // once per turn, when a follower enters your field, evolves or attacks, put it into the cemetery
+  testAmulet("NIGHTFALL", 1), // at the start of each opponent's main phase, put your followers into the cemetery
   testSpell("RAISE", 0), // put a card from your cemetery onto your field
 ];
 const SCRIPTS: Record<string, CardScript> = {
@@ -29,6 +31,7 @@ const SCRIPTS: Record<string, CardScript> = {
       },
     ],
   }),
+  NIGHTFALL: defineCard({ abilities: [atStartOfOpponentsMainPhase({ *resolve(fx) { yield* fx.bury(fx.game.followers(fx.controller)); } })] }),
   RAISE: defineCard({
     abilities: [spell({ targets: [{ count: 1, candidates: (g, c) => g.cards(c, "cemetery") }], *resolve(fx) { yield* fx.putOntoField(fx.targets[0]!); } })],
   }),
@@ -108,18 +111,29 @@ describe("a Fanfare played after its card left the field (CR 10.7.7)", () => {
   });
 
   it.each<{ def: string; what: string; spec: DriveSpec; act: (t: Driver) => Driver; result: (t: Driver) => unknown; expected: unknown }>([
-    // "X equals this follower's attack": gone from the field, it has none.
-    { def: "BP01-005", what: "no damage", spec: { me: { field: ["BP01-004"], evolveDeck: ["BP01-005"] }, opp: V5 }, act: (t) => t.evolve("BP01-004").pending("PIT").choose("2"), result: defenseOfV5, expected: 5 },
-    { def: "BP02-015", what: "no damage", spec: { me: { field: ["BP02-014"], evolveDeck: ["BP02-015"] }, opp: V5 }, act: (t) => t.evolve("BP02-014").pending("PIT"), result: defenseOfV5, expected: 5 },
-    { def: "BP03-008", what: "no damage", spec: { me: { field: ["BP03-008"] } }, act: (t) => t.attack("BP03-008", "opp:leader").pending("PIT"), result: (t) => go(t).leader("opp"), expected: 20 },
+    // "X equals this follower's attack": the last one it had on the field, 1, 3 and 6 (CR 10.11.1).
+    { def: "BP01-005", what: "1 damage", spec: { me: { field: ["BP01-004"], evolveDeck: ["BP01-005"] }, opp: V5 }, act: (t) => t.evolve("BP01-004").pending("PIT").choose("2"), result: defenseOfV5, expected: 4 },
+    { def: "BP02-015", what: "3 damage", spec: { me: { field: ["BP02-014"], evolveDeck: ["BP02-015"] }, opp: V5 }, act: (t) => t.evolve("BP02-014").pending("PIT"), result: defenseOfV5, expected: 2 },
     {
       def: "BP13-055",
-      what: "nobody summoned",
+      what: "summons a follower of that cost",
       spec: { me: { field: ["BP13-054"], evolveDeck: ["BP13-055"], cemetery: ["BP13-061"], playPoints: 4 } },
       act: (t) => t.evolve("BP13-054").pending("PIT"),
       result: (t) => go(t).field(),
-      expected: ["PIT"],
+      expected: ["PIT", "BP13-061"],
     },
+    // "+1 attack. Then, if this has at least 5 attack": the +1 does nothing any more (1.3.2), so its last 3 isn't enough, 5 is.
+    { def: "BP03-008", what: "no damage with 3 attack", spec: { me: { field: ["BP03-008"] } }, act: (t) => t.attack("BP03-008", "opp:leader").pending("PIT"), result: (t) => go(t).leader("opp"), expected: 20 },
+    {
+      def: "BP03-008",
+      what: "2 damage with 5 attack",
+      spec: { me: { field: ["BP03-008"], hand: ["BUFF-SOME", "BUFF-SOME"] } },
+      act: (t) => t.play("BUFF-SOME").pick("BP03-008").play("BUFF-SOME").pick("BP03-008").attack("BP03-008", "opp:leader").pending("PIT"),
+      result: (t) => go(t).leader("opp"),
+      expected: 18,
+    },
+    // "X equals the amulet's cost", here 1, of an amulet that has left the field.
+    { def: "BP02-092", what: "1 damage for the amulet that has left", spec: { me: { hand: ["AMULET"], field: ["BP02-092"] }, opp: V5 }, act: (t) => t.play("AMULET").pending("PIT"), result: defenseOfV5, expected: 4 },
     // "Another Fable follower on your field": yours, whether this card is still there or not.
     { def: "BP03-018", what: "nothing to place a counter on", spec: { me: { hand: ["BP03-018"], field: ["BP03-033"], playPoints: 7 } }, act: (t) => t.play("BP03-018").pending("PIT"), result: (t) => go(t).field(), expected: ["PIT", "BP03-033"] },
     { def: "BP03-022", what: "nothing to place a counter on", spec: { me: { hand: ["BP03-022"], field: ["BP03-033"] } }, act: (t) => t.play("BP03-022").pending("PIT"), result: (t) => go(t).field(), expected: ["PIT", "BP03-033"] },
@@ -139,10 +153,21 @@ describe("a Fanfare played after its card left the field (CR 10.7.7)", () => {
     expect(result(act(d({ ...spec, me: { playPoints: 2, ...spec.me, field: ["PIT", ...(spec.me?.field ?? [])] } })))).toEqual(expected);
   });
 
+  it("'if this is reserved' asks what it was on the field last (CR 10.11.1; BP15-102)", () => {
+    // The opponent's main phase: NIGHTFALL buries BP15-102 first; its own ability then keeps V5 from attacking if it was reserved.
+    const attacks = (engaged: boolean) => {
+      const t = d({ me: { field: ["NIGHTFALL", { card: "BP15-102", engaged }] }, opp: { field: ["V5"], deck: ["V1"] } }).end();
+      go(t.pending("NIGHTFALL"));
+      return [t.field(), t.attackTargets("opp:V5").length];
+    };
+    expect([attacks(false), attacks(true)]).toEqual([[["NIGHTFALL"], 0], [["NIGHTFALL"], 1]]);
+  });
+
   it("what is known of the cards that left is kept for the turn only", () => {
     const t = d({ me: { field: ["PIT"], hand: ["V1", "KILL"], deck: ["V1", "V1"] }, opp: { field: ["V1"], deck: ["V1", "V1"] } });
-    expect(go(t.play("KILL")).game.state.departed).toBeUndefined(); // an enemy follower that was there before, with nothing to ask about
-    expect(Object.values(go(t.play("V1")).game.state.departed ?? {})).toEqual([{ enteredFrom: "hand" }]);
+    const gone = () => Object.values(go(t).game.state.departed ?? {});
+    const onField = { attack: 2, defense: 2, engaged: false };
+    expect([t.play("KILL") && gone(), t.play("V1") && gone()]).toEqual([[{ onField }], [{ onField }, { onField, enteredFrom: "hand" }]]);
     expect(go(t.end()).game.state.departed).toBeUndefined();
   });
 });

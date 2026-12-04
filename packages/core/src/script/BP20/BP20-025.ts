@@ -22,7 +22,7 @@ const refill: AutomaticAbility = {
           m.to.zone === "cemetery" &&
           m.before !== null &&
           m.before.controller !== me.controller &&
-          game.db.get(m.before.abilityDef).type === "follower" &&
+          m.before.type === "follower" &&
           game.tookDamageThisTurnFrom(m.card, me.card),
       )
       .map((m) => ({ card: m.newCard ?? m.card! }));

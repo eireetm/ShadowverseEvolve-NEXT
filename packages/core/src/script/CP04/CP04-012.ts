@@ -19,7 +19,7 @@ export default defineCard({
         { engageSelf: true },
         {
           *resolve(fx) {
-            yield* fx.gainText(fx.self, MUST_ATTACK, "endOfOpponentsNextTurn");
+            yield* fx.gainText(fx.self, MUST_ATTACK, "opponentsNextTurn");
           },
         },
       ),

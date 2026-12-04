@@ -27,7 +27,7 @@ export default defineCard({
               move.from?.zone === "field" &&
               move.to.zone === "cemetery" &&
               move.before?.controller === me.controller &&
-              game.db.get(move.before.abilityDef).type === "follower" &&
+              move.before.type === "follower" &&
               game.db.get(move.before.abilityDef).class === "Dragoncraft",
           )
           .map((move) => ({ card: move.newCard ?? move.card! }));

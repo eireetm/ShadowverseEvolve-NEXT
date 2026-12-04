@@ -127,8 +127,7 @@ export const GRANT_ABILITIES: Record<GrantedAbilityId, AbilityDef> = {
     targets: [enemyFollower()],
     *resolve(fx) {
       const target = fx.targets[0]?.[0];
-      if (target === undefined || fx.game.card(fx.self)?.zone !== "field") return; // gone from the field, it has no attack
-      yield* fx.dealDamage(target, fx.game.info(fx.self).attack ?? 0);
+      if (target !== undefined) yield* fx.dealDamage(target, fx.game.lastOnField(fx.self)?.attack ?? 0); // its last one if it has left (CR 10.11.1)
     },
   },
   // BP12-029/030 (given by Lilje, Butler of the Mists to each Azord, Duke of the Mists on its

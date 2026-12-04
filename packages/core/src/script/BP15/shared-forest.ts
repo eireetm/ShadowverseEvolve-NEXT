@@ -18,7 +18,8 @@ export const piercyeFrost: AutomaticAbility = whenYourFollowerEvolves({
 
 /**
  * BP15-006 / 007 "During your turn, whenever a token follower is put from your field into the cemetery, select an
- * enemy follower on the field and give it {[attack]}-1/{[defense]}-1."
+ * enemy follower on the field and give it {[attack]}-1/{[defense]}-1." (Also for tokens that leave together with this card:
+ * look-back, CR 10.7.4.2.)
  */
 export const puppeteerCurse: AutomaticAbility = whenYourFollowerLeaves(
   {
@@ -27,5 +28,5 @@ export const puppeteerCurse: AutomaticAbility = whenYourFollowerLeaves(
       yield* fx.giveStats(fx.targets[0]![0]!, -1, -1);
     },
   },
-  { to: "cemetery", onlyYourTurn: true, filter: (m, g) => g.db.get(m.def).token },
+  { to: "cemetery", onlyYourTurn: true, includeSelf: true, filter: (m, g) => g.db.get(m.def).token },
 );

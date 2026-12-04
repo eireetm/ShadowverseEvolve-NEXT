@@ -5,7 +5,7 @@
 // Strike - Banish 3 Umamusume followers with Storm from your cemetery: Deal each enemy follower on the field damage equal to this
 // follower's attack. (In the cemetery a card has its printed Storm only: Air Shakur's "while ..." isn't valid there — ruling.)
 import { banishFromYour } from "../costs";
-import { defineCard, onRace, serveAbility, strike } from "../helpers";
+import { attackOfThis, defineCard, onRace, serveAbility, strike } from "../helpers";
 import { plusOneThis, umamusumeFollower } from "./shared";
 
 export default defineCard({
@@ -20,9 +20,7 @@ export default defineCard({
     strike({
       cost: banishFromYour(["cemetery"], (g, id) => umamusumeFollower(g, id) && g.hasKeyword(id, "storm"), 3),
       *resolve(fx) {
-        const g = fx.game;
-        if (g.card(fx.self)?.zone !== "field") return;
-        yield* fx.dealDamageEach(g.followers(g.opponent(fx.controller)), Math.max(0, g.statsOf(fx.self).attack ?? 0));
+        yield* fx.dealDamageEach(fx.game.followers(fx.game.opponent(fx.controller)), attackOfThis(fx));
       },
     }),
   ],

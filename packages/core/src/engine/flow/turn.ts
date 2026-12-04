@@ -53,16 +53,18 @@ export function* mainPhase(g: G): Proc<void> {
  * CR 7.4.9 — the turn concludes; the non-active player becomes the active player, unless a
  * player takes another turn first (CR 5.28: the most recent instruction first, 5.28.1.1).
  * CR 5.26.2 — a player whose next turn is skipped does not begin it: the turn after it begins
- * instead (BP05-086 ruling: the opponent takes another turn).
+ * instead (BP05-086 ruling: the opponent takes another turn). After a skipped extra turn that is
+ * the next extra one, if there is any (5.28.1.1).
  */
 export function endTurn(g: G): void {
-  let next = g.state.extraTurns.pop() ?? opponentOf(g.state.activePlayer);
-  while (g.state.players[next].skipNextTurn) {
-    g.state.players[next].skipNextTurn = false;
+  const { state } = g;
+  let next = state.extraTurns.pop() ?? opponentOf(state.activePlayer);
+  while (state.players[next].skipNextTurn) {
+    state.players[next].skipNextTurn = false;
     g.emit({ type: "turnSkipped", player: next });
-    next = opponentOf(next);
+    next = state.extraTurns.pop() ?? opponentOf(next);
   }
-  g.state.activePlayer = next;
+  state.activePlayer = next;
 }
 
 /**

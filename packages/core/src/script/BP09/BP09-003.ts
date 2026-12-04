@@ -4,9 +4,8 @@
 // during an attack doesn't change the attack target — rulings.)
 // Strike - Select an enemy follower on the field and deal it damage equal to this follower's attack.
 import type { Keyword } from "../../model/keyword";
-import { defineCard, strike } from "../helpers";
+import { damageEqualToAttack, defineCard, strike } from "../helpers";
 import { enemyFollower } from "../targets";
-import { damageEqualToAttack } from "./shared";
 
 export default defineCard({
   field: {

@@ -191,8 +191,8 @@ export type GameEvent =
     }
   /** A leader's defense changed by `delta` (damage, CR 5.14; or "give +/-X", 5.27). */
   | { type: "leaderDefenseChanged"; player: PlayerId; defense: number; delta: number }
-  /** CR 5.16 / 12.2.4. */
-  | { type: "evolved"; card: CardId; evolveCard: CardId; superEvolved: boolean }
+  /** CR 5.16 / 12.2.4. `follower`: it was a follower as it evolved, not one that was changed into an amulet (CR 5.25.1). */
+  | { type: "evolved"; card: CardId; evolveCard: CardId; superEvolved: boolean; follower: boolean }
   /**
    * CR 12.18.4 — `card` (now in the EX area) underwent fusion by its Fuse ability; `fused` are the
    * cards fused in the process (12.18.4.1), now in the cemetery. E.g. BP19-048 "When this card is

@@ -43,7 +43,7 @@ export default defineCard({
             label: "An enemy follower can't attack during its controller's next turn",
             targets: [enemyFollower()],
             *resolve(fx) {
-              yield* fx.cannotAttack(fx.targets[0]![0]!, "endOfOpponentsNextTurn");
+              yield* fx.cannotAttack(fx.targets[0]![0]!, "opponentsNextTurn");
             },
           },
           {

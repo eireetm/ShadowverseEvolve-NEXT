@@ -1,7 +1,7 @@
 import type { DefId } from "../../model/card";
 import type { CardId, PlayerId } from "../../model/ids";
 import type { AbilityDef, ActivatedAbility, AutomaticAbility, EarthRiteSpec, Mode } from "../../script/types";
-import { buryCards, setEngaged } from "../actions/cards";
+import { setEngaged } from "../actions/cards";
 import { canPayLeaderDefense, changeLeaderDefense } from "../actions/leader";
 import { canPayPlayPoints, payPlayPoints, spendPoints } from "../actions/points";
 import { activationPlayPoints, earthRiteSources, nextAbilityModifiersFor, payEarthRite } from "../costs";
@@ -23,6 +23,7 @@ import { EQUIP_PREFIX } from "./equipment";
 import { recordUnionBurst, unionBurstValid } from "./union-burst";
 import { activationBlocked } from "../state/effects";
 import { recordUse, usesThisTurn } from "../state/access";
+import { moveCards } from "../state/zones";
 import type { GrantedAbilityId } from "../../model/state";
 
 /**
@@ -284,7 +285,7 @@ export function* playActivatedAbility(g: G, player: PlayerId, card: CardId, inde
   if (!free) {
     if (cost.leaderDefense) changeLeaderDefense(g, player, -cost.leaderDefense);
     if (activationsPerTurn(ability) !== null) recordUse(g.state, card, abilityKey(def, index));
-    if (cost.burySelf && g.state.cards[card]) self = buryCards(g, [card])[0] ?? card; // "this card" after it moved (4.1.4.1)
+    if (cost.burySelf && g.state.cards[card]) self = moveCards(g, [{ card, to: "cemetery" }], "effect")[0] ?? card; // "this card" after it moved (4.1.4.1)
     if (earthRite) yield* payEarthRite(g, player, ability.earthRite?.count ?? 1, card);
     // 10.6.2.7 — an advanced activated ability counts as this turn's evolve ability (12.16.3, 8.3.2.1)
     if (ability.advanced) g.state.players[player].evolveAbilityTurn = g.state.turn;

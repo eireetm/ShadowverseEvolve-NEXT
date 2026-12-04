@@ -19,9 +19,9 @@ export interface CardScript {
   /** Keyword abilities printed on the card (CR 12, 13). */
   keywords?: readonly Keyword[];
   /**
-   * Keywords the card has under a condition, in every zone (e.g. BP12-058 "While Overflow is
-   * active for you, this card has Quick", which matters in the hand). Like `keywordsFor`, it
-   * must not call `game.info()` (that would recurse).
+   * Keywords the card has under a condition ("While ..., this has Storm"). The engine counts them on the field only (CR 10.3.5), but
+   * Quick in every zone (12.3.6; BP12-058 "While Overflow is active for you, this card has Quick"). Like `keywordsFor`, it must not
+   * call `game.info()` (that would recurse).
    */
   selfKeywords?(game: GameReader, self: CardId): readonly Keyword[];
   /**
@@ -180,8 +180,8 @@ export interface FieldPassives {
    */
   activationCostOf?(game: GameReader, self: CardId, card: CardId, ability: ActivatedAbility, player: PlayerId): number;
   /**
-   * Keywords this card gives to `card`, e.g. "your Dragon tokens have Rush". Must only use
-   * `game.card()` / `game.db` (not `game.info()`), because it is part of computing info.
+   * Keywords this card gives to `card`, a card on the field (the engine asks for those only, CR 4.4.3), e.g. "your Dragon tokens have
+   * Rush". Must only use `game.card()` / `game.db` (not `game.info()`), because it is part of computing info.
    */
   keywordsFor?(game: GameReader, self: CardId, card: CardId): readonly Keyword[];
   /** "Your followers deal damage equal to their defense" — attack damage only (BP01-129 ruling). */

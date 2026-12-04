@@ -213,7 +213,11 @@ export function* playEvolveAbility(g: G, p: PlayerId, action: EvolveAction): Pro
 export function evolveCard(g: G, fieldCard: CardId, evolveDeckCard: CardId, superEvolve: boolean, backFace = false): CardId | null {
   const c = g.state.cards[fieldCard];
   if (!c || c.zone !== "field") return null;
-  if (characteristics(g, fieldCard).evolved) return null; // 5.16.4
+  const before = characteristics(g, fieldCard);
+  if (before.evolved) return null; // 5.16.4
+  // CR 5.25.1 — changed into an amulet, it evolves as one: no follower has evolved (BP05-001, ECP02-061 rulings). A follower
+  // that becomes an amulet by evolving (BP08-090) was a follower as it evolved (BP09-112 ruling).
+  const follower = before.type === "follower";
   const [linked] = moveCards(g, [{ card: evolveDeckCard, to: "evolveZone", player: c.controller, backFace }], "evolve");
   if (linked === undefined) throw new EngineError("evolve card vanished");
   c.evolvedWith = linked;
@@ -232,8 +236,8 @@ export function evolveCard(g: G, fieldCard: CardId, evolveDeckCard: CardId, supe
     });
     c.superEvolved = true;
   }
-  thisTurn(g.state, c.controller).evolved += 1; // BP16-018 "if a follower on your field evolved this turn"
-  g.emit({ type: "evolved", card: fieldCard, evolveCard: linked, superEvolved: superEvolve });
+  if (follower) thisTurn(g.state, c.controller).evolved += 1; // BP16-018 "if a follower on your field evolved this turn"
+  g.emit({ type: "evolved", card: fieldCard, evolveCard: linked, superEvolved: superEvolve, follower });
   if (superEvolve) recordStatsGained(g, fieldCard, 1, 1); // 12.2.4.1 (BP11-114 ruling: it gains attack and defense)
   return linked;
 }

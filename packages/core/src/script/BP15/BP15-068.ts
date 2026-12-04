@@ -15,8 +15,8 @@ export default defineCard({
     }),
     strike({
       *resolve(fx) {
-        if (fx.game.card(fx.self)?.zone !== "field") return;
-        yield* fx.giveLeaderDefense(fx.controller, Math.max(0, fx.game.info(fx.self).defense ?? 0));
+        // Its last defense if it has left the field (CR 10.11.1).
+        yield* fx.giveLeaderDefense(fx.controller, Math.max(0, fx.game.lastOnField(fx.self)?.defense ?? 0));
       },
     }),
   ],

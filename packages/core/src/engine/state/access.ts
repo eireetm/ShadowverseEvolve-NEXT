@@ -51,9 +51,13 @@ export function cardOrDeparted(state: GameState, id: CardId): CardInstance | Dep
   return state.cards[id] ?? state.departed?.[id];
 }
 
-/** A card object leaves its zone for good (CR 4.1.4): what can still be asked about it stays known by its id until the turn ends. */
-export function keepDeparted(state: GameState, card: CardInstance): void {
+/**
+ * A card object leaves its zone for good (CR 4.1.4): what can still be asked about it stays known by its id until the turn ends.
+ * `onField`: the stats it had there, when it leaves the field.
+ */
+export function keepDeparted(state: GameState, card: CardInstance, onField: { attack: number | null; defense: number | null } | null): void {
   const kept: DepartedCard = {};
+  if (onField) kept.onField = { attack: onField.attack, defense: onField.defense, engaged: card.engaged };
   for (const key in card.abilityUses) {
     const use = card.abilityUses[key]!;
     if (use.turn === state.turn && key !== ATTACKS_KEY) (kept.abilityUses ??= {})[key] = { ...use };

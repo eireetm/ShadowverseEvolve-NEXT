@@ -3,9 +3,8 @@
 // {[fanfare]} Select an enemy follower on the field and deal it damage equal to this follower's
 // attack. (Its attack when the ability resolves: another ability that raised it first counts —
 // ruling.)
-import { defineCard, fanfare } from "../helpers";
+import { damageEqualToAttack, defineCard, fanfare } from "../helpers";
 import { enemyFollower } from "../targets";
-import { damageEqualToAttack } from "./shared";
 
 export default defineCard({
   keywords: ["rush"],

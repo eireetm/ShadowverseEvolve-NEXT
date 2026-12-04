@@ -25,7 +25,7 @@ const smallCondemnedFell = (m: CardMove, g: GameReader, player: PlayerId, self: 
   m.before !== null &&
   m.before.controller === player &&
   m.newCard !== null &&
-  g.db.get(m.before.abilityDef).type === "follower" &&
+  m.before.type === "follower" &&
   (m.before.traits ?? []).includes("八獄") &&
   (g.db.get(m.def).cost ?? Infinity) <= 3;
 

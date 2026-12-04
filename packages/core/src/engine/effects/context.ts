@@ -85,9 +85,12 @@ export interface EffectContext {
   dealDamageEach(targets: readonly CardId[], amount: number): Proc<void>;
   /** CR 5.14 different amounts of ability damage dealt at the same time. */
   dealDamages(instances: readonly { target: CardId; amount: number }[]): Proc<void>;
-  /** CR 5.6 */
+  /**
+   * CR 5.6. Returns those of `cards` that were "destroyed this way", by the same ids: not one that can't be destroyed, nor one
+   * banished instead (CR 10.10.1.1).
+   */
   destroy(cards: readonly CardId[]): Proc<CardId[]>;
-  /** CR 5.34 put into the owners' cemeteries (not destroying). */
+  /** CR 5.34 put into the owners' cemeteries (not destroying). Returns those of `cards` that were "buried this way", as `destroy`. */
   bury(cards: readonly CardId[]): Proc<CardId[]>;
   /** CR 5.7 */
   banish(cards: readonly CardId[]): Proc<CardId[]>;
@@ -184,8 +187,8 @@ export interface EffectContext {
   topToEx(count: number, player?: PlayerId): Proc<CardId[]>;
   /** CR 5.21 */
   reveal(cards: readonly CardId[]): Proc<void>;
-  /** CR 5.17 */
-  transform(cards: readonly CardId[], tokenName: string): Proc<CardId[]>;
+  /** CR 5.17 transform the cards into tokens of that name, or `cards[i]` into one named `tokenName[i]`. */
+  transform(cards: readonly CardId[], tokenName: string | readonly string[]): Proc<CardId[]>;
   /** CR 5.5.2.1 summon tokens by name; with `overflowToEx`, those that do not fit go to the EX area. */
   summon(tokenNames: readonly string[], opts?: { player?: PlayerId; overflowToEx?: boolean }): Proc<CardId[]>;
   /** CR 5.5.2 put tokens into an EX area. */
@@ -712,7 +715,7 @@ export function makeEffectContext(g: G, init: EffectInit): EffectContext {
       revealCards(g, ctrl, cards);
     },
     *transform(cards, tokenName) {
-      return yield* transformCards(g, cards, token(tokenName), ctrl);
+      return yield* transformCards(g, cards, cards.map((_, i) => token(typeof tokenName === "string" ? tokenName : tokenName[i]!)), ctrl);
     },
     *summon(tokenNames, opts = {}) {
       const player = opts.player ?? ctrl;

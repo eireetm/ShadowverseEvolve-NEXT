@@ -48,15 +48,15 @@ export const sanguineCycle = atStartOfYourEndPhase({
 /**
  * BP02-092 / BP02-093: "Whenever an amulet is put onto your field, select an enemy follower on the
  * field and deal it X damage. X equals the amulet's cost." Once per amulet (CR 10.7.2.1 — ruling);
- * the cost is the printed cost (CR 2.5.1).
+ * the cost is the printed cost (CR 2.5.1), also of an amulet that has left the field since (10.11.1).
  */
 export const amuletEntersDamage = whenCardEntersYourField(
   {
     targets: [enemyFollower()],
     *resolve(fx) {
-      const amulet = fx.game.card(fx.data!.card!);
-      const x = amulet ? (fx.game.db.get(amulet.def).cost ?? 0) : 0;
-      yield* fx.dealDamage(fx.targets[0]![0]!, x);
+      const entered = fx.event?.type === "cardsMoved" ? fx.event.moves.find((m) => m.newCard === fx.data!.card) : undefined;
+      const x = entered ? fx.game.db.get(entered.def).cost : null;
+      yield* fx.dealDamage(fx.targets[0]![0]!, x ?? 0);
     },
   },
   { type: "amulet" },

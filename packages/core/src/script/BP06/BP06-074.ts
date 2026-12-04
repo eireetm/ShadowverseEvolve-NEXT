@@ -28,7 +28,7 @@ export default defineCard({
           yield* fx.giveStats(fx.self, 1, 0);
         },
       },
-      { includeSelf: true, filter: (m, g) => g.db.get(m.before!.abilityDef).traits.includes("妖怪") },
+      { includeSelf: true, filter: (m) => m.before?.traits?.includes("妖怪") === true },
     ),
   ],
 });

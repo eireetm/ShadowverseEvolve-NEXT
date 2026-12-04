@@ -38,13 +38,6 @@ export const forestSpellNames = (g: GameReader, p: PlayerId): number =>
 /** "If there are at least 5 Forestcraft spells with different names in your cemetery". */
 export const fiveForestSpellNames = (g: GameReader, p: PlayerId): boolean => forestSpellNames(g, p) >= 5;
 
-/** "Deal X damage to a [selected] follower, where X is this follower's attack" (BP09-003, 031, 064). */
-export function* damageEqualToAttack(fx: EffectContext): Proc<void> {
-  const target = fx.targets[0]?.[0];
-  if (target === undefined || fx.game.card(fx.self)?.zone !== "field") return;
-  yield* fx.dealDamage(target, fx.game.info(fx.self).attack ?? 0);
-}
-
 /**
  * "While this card is on your field, any Forest Bat you play costs 1 less" (BP09-070 and its
  * back face; two of them make it 2 less — ruling).

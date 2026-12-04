@@ -224,7 +224,8 @@ export function collectTriggers(g: G, event: GameEvent): void {
         for (const data of matches(ability, event, subject, reader, blocked)) {
           if (ability.triggerIf && !ability.triggerIf(reader, controller, follower)) continue;
           for (let k = instances(g, event, controller); k > 0; k--) {
-            if (!withinPerTurnLimit(g, ability, follower, `${abilityKey(def, index)}@${token}`)) break;
+            // Each token's for itself; one that follows a stolen follower is still the same (zoneSeq: CR 5.22.4, 11.11.2).
+            if (!withinPerTurnLimit(g, ability, follower, `${abilityKey(def, index)}@${t.zoneSeq}`)) break;
             addPending(g, controller, follower, def, index, event, data);
           }
         }

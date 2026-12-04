@@ -19,11 +19,10 @@ export default defineCard({
     fanfare({
       *resolve(fx) {
         const g = fx.game;
-        const buried = bigMachina(g, fx.controller);
-        const costs = buried.map((id) => g.info(id).cost);
-        yield* fx.bury(buried);
-        if (costs.includes(6)) yield* fx.summon(["Assault Tentacle"]);
-        if (!costs.includes(7)) return;
+        const costs = new Map(bigMachina(g, fx.controller).map((id) => [id, g.info(id).cost]));
+        const buried = (yield* fx.bury([...costs.keys()])).map((id) => costs.get(id)); // not one banished instead (CR 10.10.1.1)
+        if (buried.includes(6)) yield* fx.summon(["Assault Tentacle"]);
+        if (!buried.includes(7)) return;
         yield* fx.dealDamageEach(g.followers(g.opponent(fx.controller)), 4);
         for (const id of g.followers(fx.controller)) if (id !== fx.self && machina(g, id)) yield* fx.giveStats(id, 2, 2);
       },

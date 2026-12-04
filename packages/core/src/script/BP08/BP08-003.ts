@@ -4,7 +4,7 @@
 // Once on each of your turns, when a Puppet you control leaves the field, put a Lloyd token into your
 // EX area. (Lloyd and Victoria are Puppets on the field. It triggers when this card leaves together
 // with the Puppet, and once in your turn however many leave — rulings, CR 10.7.4.2.)
-import { defineCard, onEvolve, whenYourFollowerLeaves } from "../helpers";
+import { defineCard, onEvolve, whenYourCardLeaves } from "../helpers";
 
 export default defineCard({
   abilities: [
@@ -13,7 +13,7 @@ export default defineCard({
         yield* fx.summon(["Puppet", "Puppet"]);
       },
     }),
-    whenYourFollowerLeaves(
+    whenYourCardLeaves(
       {
         oncePerTurn: true,
         *resolve(fx) {

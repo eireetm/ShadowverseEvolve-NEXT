@@ -9,6 +9,6 @@ import { enemyFollower } from "../targets";
 export const frostwardLock: TimingSpec = {
   targets: [enemyFollower()],
   *resolve(fx) {
-    yield* fx.cannotAttack(fx.targets[0]![0]!, "endOfOpponentsNextTurn");
+    yield* fx.cannotAttack(fx.targets[0]![0]!, "opponentsNextTurn");
   },
 };

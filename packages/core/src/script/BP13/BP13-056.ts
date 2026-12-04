@@ -16,7 +16,7 @@ export default defineCard({
     atStartOfYourEndPhase({
       targets: [enemyFollower({ count: 2, upTo: true })],
       *resolve(fx) {
-        for (const id of fx.targets[0] ?? []) yield* fx.cannotAttack(id, "endOfOpponentsNextTurn");
+        for (const id of fx.targets[0] ?? []) yield* fx.cannotAttack(id, "opponentsNextTurn");
       },
     }),
     activated(

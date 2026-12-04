@@ -38,7 +38,7 @@ describe("CR 12.2 evolve ability / CR 5.16 evolve", () => {
     const linked = only(g.state.players[0].zones.evolveZone);
     expect(c.evolvedWith).toBe(linked);
     expect(g.state.players[0].zones.evolveDeck).toHaveLength(0);
-    expect(events).toContainEqual({ type: "evolved", card: evolver, evolveCard: linked, superEvolved: false });
+    expect(events).toContainEqual({ type: "evolved", card: evolver, evolveCard: linked, superEvolved: false, follower: true });
   });
 
   it("12.2.3 — one evolution point may replace one play point", () => {

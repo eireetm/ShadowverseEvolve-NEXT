@@ -22,8 +22,7 @@ export default defineCard({
         *resolve(fx) {
           const target = fx.targets[0]![0]!;
           yield* fx.engage([target]);
-          // Its controller is the opponent, whose next turn is the one after this one.
-          yield* fx.box(target, "endOfOpponentsNextTurn");
+          yield* fx.box(target, "throughOpponentsNextTurn"); // its controller is the opponent
         },
       },
     ),

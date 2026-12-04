@@ -227,15 +227,16 @@ export function characteristics(env: Env, id: CardId): Characteristics {
     }
   }
   let reader: ReturnType<typeof makeReader> | null = null;
-  // Keywords the card gives itself under a condition, in any zone (BP12-058 "While Overflow is
-  // active for you, this card has Quick").
+  // Keywords the card gives itself under a condition. Abilities of followers and amulets work on the field only (CR 10.3.5): in
+  // the deck, the hand or the cemetery it isn't "a follower with Storm" (BP03-025, BP03-092, CP01-005 rulings). Quick works where
+  // the card can be played (12.3.6; BP12-058 "While Overflow is active for you, this card has Quick").
   if (lostAt === null && script?.selfKeywords) {
     reader ??= makeReader(env);
-    for (const k of script.selfKeywords(reader, id)) addKeyword(k);
+    for (const k of script.selfKeywords(reader, id)) if (c.zone === "field" || k === "quick") addKeyword(k);
   }
-  // Keywords given by passive abilities of cards on the field (e.g. BP01-091) and of crests in an EX
-  // area (CR 10.3.6), and of cards in an EX area whose passives work there too (CR 10.3.5, BP13-003).
-  for (const p of [0, 1] as const) {
+  // Keywords given to cards on the field (CR 4.4.3: "your Dragons" are those there) by passive abilities of cards on the field (e.g.
+  // BP01-091) and of crests in an EX area (10.3.6), and of cards in an EX area whose passives work there too (10.3.5, BP13-003).
+  for (const p of c.zone === "field" ? ([0, 1] as const) : []) {
     for (const f of passiveSources(env, p)) {
       const passive = activeScript(env, f)?.field?.keywordsFor;
       if (!passive || lost(getCard(state, f).zoneSeq)) continue;

@@ -2,21 +2,12 @@
 // {[act]} {[cost01]}, {[engage]}: Select an enemy leader or enemy follower on the field and deal it
 // damage equal to this follower's attack.
 // {[act]} {[cost03]}, {[engage]}: Select an enemy amulet on the field and banish it.
-import { activated, defineCard } from "../helpers";
+import { activated, damageEqualToAttack, defineCard } from "../helpers";
 import { enemyCardOnField, enemyLeaderOrFollower, isAmulet } from "../targets";
 
 export default defineCard({
   abilities: [
-    activated(
-      { playPoints: 1, engageSelf: true },
-      {
-        targets: [enemyLeaderOrFollower()],
-        *resolve(fx) {
-          if (fx.game.card(fx.self)?.zone !== "field") return;
-          yield* fx.dealDamage(fx.targets[0]![0]!, fx.game.info(fx.self).attack ?? 0);
-        },
-      },
-    ),
+    activated({ playPoints: 1, engageSelf: true }, { targets: [enemyLeaderOrFollower()], resolve: damageEqualToAttack }),
     activated(
       { playPoints: 3, engageSelf: true },
       {

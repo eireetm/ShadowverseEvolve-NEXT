@@ -26,13 +26,12 @@ export const marwynnHeal = (): AutomaticAbility =>
 
 /**
  * BP15-102 / 103 "At the start of each opponent's main phase, select an enemy follower on the field. If this is
- * reserved, the selected follower can't attack enemies this turn."
+ * reserved, the selected follower can't attack enemies this turn." (As it was last, if it has left the field: CR 10.11.1.)
  */
 export const despairLock = (): AutomaticAbility =>
   atStartOfOpponentsMainPhase({
     targets: [enemyFollower()],
     *resolve(fx) {
-      if (fx.game.card(fx.self)?.zone !== "field" || fx.game.card(fx.self)?.engaged !== false) return;
-      yield* fx.cannotAttack(fx.targets[0]![0]!, "endOfTurn");
+      if (fx.game.lastOnField(fx.self)?.engaged === false) yield* fx.cannotAttack(fx.targets[0]![0]!, "endOfTurn");
     },
   });

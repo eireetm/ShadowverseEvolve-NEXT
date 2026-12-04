@@ -1,6 +1,6 @@
 import type { DefId } from "../../model/card";
 import type { CardId, PlayerId } from "../../model/ids";
-import type { MoveCause, MoveReason } from "../../events/types";
+import type { CardMove, MoveCause, MoveReason } from "../../events/types";
 import { randomInt, shuffleInPlace } from "../../rng/rng";
 import { activeScript, passiveSources } from "../state/characteristics";
 import type { G } from "../runtime/context";
@@ -10,7 +10,7 @@ import { getCard } from "../state/access";
 import { hasKeyword, isFollowerOnField } from "../state/characteristics";
 import { exAreaLimit, fieldLimit } from "../state/limits";
 import { forgetKnown, forgetZone, noteKnown } from "../state/knowledge";
-import { createCards, crestNames, moveCards } from "../state/zones";
+import { createCards, crestNames, moveCards, performMoves } from "../state/zones";
 import { makeReader } from "../query";
 
 /**
@@ -22,7 +22,7 @@ export function stealCard(g: G, card: CardId, newController: PlayerId): CardId |
   if (!c || c.zone !== "field" || c.controller === newController) return null;
   const room = fieldLimit(g, newController) - g.state.players[newController].zones.field.length;
   if (room <= 0) return null;
-  const [id] = moveCards(g, [{ card, to: "field", player: newController, keepEffects: true, keepState: true }], "effect");
+  const [id] = moveCards(g, [{ card, to: "field", player: newController, keepState: true }], "effect");
   return id ?? null;
 }
 
@@ -110,19 +110,22 @@ export function cannotBeDestroyedByAbilities(g: G, id: CardId): boolean {
   return typeof p === "function" ? p(makeReader(g), id) : p === true;
 }
 
-/** CR 5.6 — destroy cards on the field: move them to their owners' cemeteries. */
+/** The cards these moves put into the cemetery, by the ids they had before (CR 10.10.1.1: one banished instead wasn't put there). */
+const putIntoCemetery = (moves: readonly CardMove[]): CardId[] => moves.flatMap((m) => (m.to.zone === "cemetery" ? [m.card!] : []));
+
+/** CR 5.6 — destroy cards on the field: move them to their owners' cemeteries. Returns those of them destroyed this way. */
 export function destroyCards(g: G, cards: readonly CardId[]): CardId[] {
   // CR 1.3.3 — "This card can't be destroyed by abilities" prohibits destroying it here (this
   // is only called for effects; rules handling destroys through moveCards directly).
   const onField = cards.filter((id) => g.state.cards[id]?.zone === "field" && !cannotBeDestroyedByAbilities(g, id));
   if (onField.length === 0) return [];
-  return moveCards(g, onField.map((card) => ({ card, to: "cemetery" as const })), "destroy");
+  return putIntoCemetery(performMoves(g, onField.map((card) => ({ card, to: "cemetery" as const })), "destroy"));
 }
 
-/** CR 5.34 — bury: put cards into their owners' cemeteries without destroying them. */
+/** CR 5.34 — bury: put cards into their owners' cemeteries without destroying them. Returns those of them buried this way. */
 export function buryCards(g: G, cards: readonly CardId[]): CardId[] {
   const present = cards.filter((id) => g.state.cards[id] !== undefined);
-  return present.length === 0 ? [] : moveCards(g, present.map((card) => ({ card, to: "cemetery" as const })), "effect");
+  return present.length === 0 ? [] : putIntoCemetery(performMoves(g, present.map((card) => ({ card, to: "cemetery" as const })), "effect"));
 }
 
 /**
@@ -276,18 +279,17 @@ export function* createTokens(
 }
 
 /**
- * CR 5.17 — transform: banish the cards, then create one token of `tokenDef` in the zone
- * each card was in (BP01-001 ruling). Returns the created tokens.
+ * CR 5.17 — transform: banish the cards, together, then create in the zone each of them was in its token, one for each card
+ * banished this way: `tokenDefs[i]` for `cards[i]` (BP08-011 "one into a Lloyd token and the other into a Victoria token").
+ * Returns the created tokens.
  */
-export function* transformCards(g: G, cards: readonly CardId[], tokenDef: DefId, chooser: PlayerId): Proc<CardId[]> {
-  const places = cards
-    .filter((id) => g.state.cards[id] !== undefined)
-    .map((id) => ({ player: getCard(g.state, id).controller, zone: getCard(g.state, id).zone }));
+export function* transformCards(g: G, cards: readonly CardId[], tokenDefs: readonly DefId[], chooser: PlayerId): Proc<CardId[]> {
+  const places = cards.map((id) => ({ id, player: g.state.cards[id]?.controller, zone: g.state.cards[id]?.zone }));
   banishCards(g, cards);
   const created: CardId[] = [];
-  for (const place of places) {
-    if (place.zone !== "field" && place.zone !== "ex") continue;
-    created.push(...(yield* createTokens(g, chooser, place.player, [tokenDef], place.zone)));
+  for (const [i, { id, player, zone }] of places.entries()) {
+    if (player === undefined || (zone !== "field" && zone !== "ex") || g.state.cards[id] !== undefined) continue; // not banished
+    created.push(...(yield* createTokens(g, chooser, player, [tokenDefs[i]!], zone)));
   }
   return created;
 }

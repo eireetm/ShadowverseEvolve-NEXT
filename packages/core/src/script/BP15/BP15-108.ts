@@ -3,7 +3,7 @@
 // At the start of each opponent's main phase, deal each enemy follower on the field damage equal to this follower's
 // attack.
 import { playPointsCost } from "../costs";
-import { atStartOfOpponentsMainPhase, defineCard, fanfare } from "../helpers";
+import { atStartOfOpponentsMainPhase, attackOfThis, defineCard, fanfare } from "../helpers";
 
 export default defineCard({
   abilities: [
@@ -15,9 +15,7 @@ export default defineCard({
     }),
     atStartOfOpponentsMainPhase({
       *resolve(fx) {
-        const g = fx.game;
-        if (g.card(fx.self)?.zone !== "field") return;
-        yield* fx.dealDamageEach(g.followers(g.opponent(fx.controller)), g.info(fx.self).attack ?? 0);
+        yield* fx.dealDamageEach(fx.game.followers(fx.game.opponent(fx.controller)), attackOfThis(fx));
       },
     }),
   ],

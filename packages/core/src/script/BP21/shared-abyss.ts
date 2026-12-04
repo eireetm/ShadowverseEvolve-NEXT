@@ -1,7 +1,7 @@
 // Shared pieces of BP21 Abysscraft card scripts (not a card: the file name has no set prefix).
 import type { EffectContext } from "../../engine/effects/context";
 import type { Proc } from "../../engine/runtime/proc";
-import { activated, followerStrike, whenYouRollADie } from "../helpers";
+import { activated, attackOfThis, followerStrike, whenYouRollADie } from "../helpers";
 import { enemyFollower } from "../targets";
 
 /** "Do the following N times. "Roll a 6-sided die."" (BP21-074, 078, 080; CR 5.20.) */
@@ -37,7 +37,6 @@ export const rollOncePerTurn = activated(
 /** BP21-085 / 086 "Follower Strike - Deal each enemy leader damage equal to this follower's attack." (Counted as it resolves.) */
 export const bonebreakerStrike = followerStrike({
   *resolve(fx) {
-    const attack = fx.game.card(fx.self)?.zone === "field" ? (fx.game.info(fx.self).attack ?? 0) : 0;
-    if (attack > 0) yield* fx.dealDamageEach([fx.game.leader(fx.game.opponent(fx.controller))], attack);
+    yield* fx.dealDamageEach([fx.game.leader(fx.game.opponent(fx.controller))], attackOfThis(fx));
   },
 });

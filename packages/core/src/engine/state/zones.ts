@@ -2,7 +2,7 @@ import type { CardDatabase } from "../../data/database";
 import { MAGICAL_ITEM } from "../../data/universes";
 import type { CardType, DefId, PrintingId } from "../../model/card";
 import { opponentOf, type CardId, type PlayerId } from "../../model/ids";
-import { LINK_ZONES, type CardInstance, type GameState, type PlayerZone, type UncapKind, type ZoneName } from "../../model/state";
+import type { CardInstance, GameState, PlayerZone, UncapKind, ZoneName } from "../../model/state";
 import type { CardMove, MoveCause, MoveReason } from "../../events/types";
 import { EngineError } from "../errors";
 import type { G } from "../runtime/context";
@@ -50,9 +50,8 @@ export interface MoveSpec {
    *  moves others to the cemetery in the same simultaneous step, CR 11.1.3). */
   reason?: MoveReason;
   /**
-   * CR 5.22 — keep damage, counters, evolution and the engaged state. The card is not treated
-   * as newly put onto the field. `enteredFieldTurn` is still set to this turn: the card has
-   * not remained under the new controller since the turn started (CR 8.4.2.1).
+   * A change of control (CR 5.22; the equipment and treasures of a stolen follower, 11.11.2, CR JP 11.12.2): the card goes to the same
+   * zone of the other player. It isn't a new card (5.22.4): see `underNewControl`.
    */
   keepState?: boolean;
   /** The card whose ability moves it (CardMove.cause). */
@@ -164,6 +163,25 @@ function freshInstance(
     playedFrom: null,
     enteredFrom: null,
   };
+}
+
+/**
+ * CR 5.22.4 — a card whose control changes isn't newly put onto the field and keeps all its information and states: damage, counters,
+ * evolution, the uses of its abilities, how it came onto the field, effects (10.9.2), links (lost only when it leaves the field, 14.2.1.3)
+ * — and what names it goes on meaning it: pending abilities and delayed triggers (BP03-109 rulings), what happened this turn. It
+ * gets a new id, as by every move, which takes the place of the old one in the whole state.
+ */
+function underNewControl(state: GameState, old: CardInstance, controller: PlayerId): CardInstance {
+  const card: CardInstance = { ...old, id: `c${nextSeq(state)}`, controller };
+  if (card.zone === "field") card.controlChangedTurn = state.turn; // CR 8.4.2.1
+  const rename = (x: object): void => {
+    for (const [key, value] of Object.entries(x)) {
+      if (value === old.id) (x as Record<string, unknown>)[key] = card.id;
+      else if (value !== null && typeof value === "object") rename(value);
+    }
+  };
+  rename(state);
+  return card;
 }
 
 /** CR 13.3.2.2 — a card with Stack is put onto the field with one Stack counter. */
@@ -280,10 +298,10 @@ export function withCardInResolution<T>(g: Env, card: CardId, player: PlayerId, 
  * (CR 4.1.4). Emits one `cardsMoved` event, so automatic abilities see all moves of the
  * batch together (CR 10.7.4.2). Tokens that land in a zone where they cannot exist are
  * eliminated right after the move (CR 9.1.4.4).
- * Returns the new ids, in spec order, of the cards that actually moved (a move replaced by
- * Stack, CR 13.3.2.2, is left out).
+ * Returns the moves, in spec order: not those that Stack replaced (CR 13.3.2.2, the card stays), and
+ * a card banished instead of being put into the cemetery (10.10.1) as it was moved.
  */
-export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReason): CardId[] {
+export function performMoves(g: G, allSpecs: readonly MoveSpec[], reason: MoveReason): CardMove[] {
   const { state } = g;
   const specs = withoutDuplicateCrests(
     g,
@@ -344,54 +362,29 @@ export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReaso
   });
 
   const moves: CardMove[] = [];
-  const newIds: CardId[] = [];
   const eliminated: CardId[] = [];
   specs.forEach((spec, i) => {
     const old = olds[i]!;
     detach(state, old);
     delete state.cards[old.id];
-    if (!spec.keepState) keepDeparted(state, old); // its abilities may trigger with this move or be pending (CR 10.7.4.2, 10.7.7)
+    if (!spec.keepState) keepDeparted(state, old, fieldInfos[i]!); // its abilities may trigger with this move or be pending (CR 10.7.4.2, 10.7.7)
     const toPlayer = spec.player ?? old.owner;
-    const card = freshInstance(state, old.printing, old.def, old.owner, toPlayer, spec.to, spec);
-    initFieldCounters(g, card);
+    const card = spec.keepState ? underNewControl(state, old, toPlayer) : freshInstance(state, old.printing, old.def, old.owner, toPlayer, spec.to, spec);
+    if (!spec.keepState) initFieldCounters(g, card);
     const exToField = old.zone === "ex" && spec.to === "field"; // CR 4.8.3.3, BP03-102 ruling
     if ((spec.keepCounters || exToField) && Object.keys(old.counters).length > 0) {
       card.counters = { ...card.counters, ...old.counters };
     }
     if (spec.linkTo !== undefined) card.linkedTo = spec.linkTo;
     if (spec.uncaps !== undefined) card.uncaps = [...spec.uncaps];
-    // CR 4.1.4 — a card that moved zones is a new card: one that rode, went to the hand and came back may ride again
-    // (CR 14.4.9.2 "this card this game" — the official answer on CP03-009, 2026-10). Only a change of control keeps it.
-    if (spec.keepState) {
-      if (old.rideUsed) card.rideUsed = true;
-      // CR 14.2.1.3 / 14.4.9.4 / 14.5.2.4 — links are lost only when it leaves the field, not on a change of control.
-      for (const p of [0, 1] as const) {
-        for (const z of LINK_ZONES) {
-          for (const x of state.players[p].zones[z]) if (state.cards[x]!.linkedTo === old.id) state.cards[x]!.linkedTo = card.id;
-        }
-      }
-      // A treasure moved to its follower's controller's uncap zone (CR JP 11.12.2) keeps what it did.
-      if (old.uncaps !== undefined) card.uncaps = [...old.uncaps];
-      card.raced = old.raced;
-      card.raceSeq = old.raceSeq;
-      if (old.givenDrive) card.givenDrive = true;
-      // CR 5.22 — a stolen card is not newly put onto the field and keeps its state.
-      card.damage = old.damage;
-      card.counters = { ...old.counters };
-      card.evolvedWith = old.evolvedWith;
-      card.evolvedTurn = old.evolvedTurn;
-      card.superEvolved = old.superEvolved;
-      card.abilityUses = { ...old.abilityUses };
-      card.engaged = old.engaged;
-      // CR 8.4.2.1 — it has not remained under the new controller since the turn started.
-      card.enteredFieldTurn = state.turn;
-      card.enteredFrom = null;
-    } else if (spec.to === "resolution" && (spec.reason ?? reason) === "play") {
+    // Nothing else of a card that moved zones stays: it is a new card (CR 4.1.4), so one that rode, went to the hand and came back
+    // may ride again (CR 14.4.9.2 "this card this game" — the official answer on CP03-009, 2026-10).
+    if (spec.to === "resolution" && (spec.reason ?? reason) === "play") {
       card.playedFrom = old.zone; // CR 5.5.3 the zone the card is played from
-    } else if (spec.to === "field") {
+    } else if (spec.to === "field" && !spec.keepState) {
       card.enteredFrom = old.zone === "resolution" ? (old.playedFrom ?? old.zone) : old.zone;
       if (old.zone !== "resolution" || (spec.reason ?? reason) !== "resolve") card.enteredByAbility = true; // BP21-023
-      if (spec.cause) card.enteredBy = spec.cause; // ECP01-006
+      if (spec.cause) card.enteredBy = { ...spec.cause }; // ECP01-006
     }
     attach(state, card, spec.position);
     visibleAfter.push(PLAYERS.map((p) => cardVisibleTo(card, p)));
@@ -403,7 +396,7 @@ export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReaso
     }
 
     if (spec.keepEffects || exToField) {
-      for (const e of state.effects) if (e.target === old.id) e.target = card.id;
+      for (const e of state.effects) if (e.target === old.id) e.target = card.id; // (after a change of control none names the old id)
     } else if (state.effects.some((e) => e.target === old.id)) {
       state.effects = state.effects.filter((e) => e.target !== old.id);
     }
@@ -420,7 +413,6 @@ export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReaso
       before: befores[i]!,
       ...(spec.cause ? { cause: spec.cause } : {}),
     });
-    newIds.push(card.id);
     const printed = g.db.get(old.def);
     if (printed.token && !tokenMayExist(printed.type, spec.to)) eliminated.push(card.id); // CR 9.1.4.4
     // "This turn" counts for card conditions (turn-counts.ts).
@@ -442,7 +434,8 @@ export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReaso
       const info = fieldInfos[i]!;
       thisTurn(state, old.controller).leftField.push({ names: [...info.names], type: info.type, traits: [...info.traits] });
     }
-    if (why === "destroy" && old.zone === "field" && g.db.get(befores[i]!.abilityDef).type === "follower") {
+    // A follower destroyed: what it was on the field counts (CR 10.7.4.1.2, 5.25.1), as below.
+    if (why === "destroy" && fieldTypes[i] === "follower") {
       thisTurn(state, old.controller).followersDestroyed += 1; // CR 5.6
     }
     // CR 14.3.2.1 — a Magical Item banished from the EX area (CP02-007).
@@ -468,12 +461,17 @@ export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReaso
   if (eliminated.length > 0) eliminateTokens(g, eliminated);
   // CR 9.2.2 — an advanced card moved anywhere else (a cemetery, hand, deck, banished) is put
   // into its owner's evolve deck faceup right after the move, before the rest of the process.
-  const strays = newIds.filter((id) => {
-    const c = state.cards[id];
-    return c !== undefined && g.db.get(c.def).advanced === true && !ADVANCED_ZONES.includes(c.zone);
+  const strays = moves.flatMap((m) => {
+    const c = state.cards[m.newCard!];
+    return c !== undefined && g.db.get(c.def).advanced === true && !ADVANCED_ZONES.includes(c.zone) ? [c.id] : [];
   });
   if (strays.length > 0) moveCards(g, strays.map((card) => ({ card, to: "evolveDeck", faceUp: true })), "rules");
-  return newIds;
+  return moves;
+}
+
+/** Move cards simultaneously (`performMoves`); returns the new ids of the cards that moved, in spec order. */
+export function moveCards(g: G, specs: readonly MoveSpec[], reason: MoveReason): CardId[] {
+  return performMoves(g, specs, reason).map((m) => m.newCard!);
 }
 
 /** CR 9.1.3 — remove tokens from the game. */

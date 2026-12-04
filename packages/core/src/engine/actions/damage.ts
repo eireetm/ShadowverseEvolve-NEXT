@@ -39,37 +39,49 @@ interface DamageReplacement {
   apply(amount: number): number;
   /** A persistent effect used up by replacing the damage, e.g. BP05-017 "the next time". */
   usesUp?: string;
+  /** Effects with the same one do the same: they are used in the order they were made (BP20-103 ruling). */
+  same?: string;
 }
+
+/** More than any damage: a passive that doesn't change it is no limit. */
+const ANY_DAMAGE = 1_000_000;
 
 interface DamageOutcome {
   amount: number;
   usedUp: string[];
 }
 
-/** The results of applying the replacement effects in every order (CR 10.10.2). */
+/**
+ * The results of applying the replacement effects in every order (CR 10.10.2), each once (10.10.2.3) and only to damage it
+ * changes: a limit ("takes 3 instead of 4 or more") has nothing to replace while the damage is below it, and applies once
+ * another effect has raised it (10.10.1; BP10-092 and BP06-074 rulings).
+ */
 function outcomes(amount: number, replacements: readonly DamageReplacement[]): DamageOutcome[] {
   const results = new Map<string, DamageOutcome>();
+  // CR 1.3.2.2 — once the damage is 0 or less, it is not dealt at all: later replacement
+  // effects have nothing to apply to (BP06-074 ruling).
+  const applicable = (current: number, left: readonly DamageReplacement[]) =>
+    current <= 0
+      ? []
+      : left.filter((r, i) => r.apply(current) !== current && (r.same === undefined || left.findIndex((x) => x.same === r.same) === i));
   const visit = (current: number, left: readonly DamageReplacement[], usedUp: string[]) => {
-    // CR 1.3.2.2 — once the damage is 0 or less, it is not dealt at all: later replacement
-    // effects have nothing to apply to (BP06-074 ruling).
-    if (current <= 0 || left.length === 0) {
+    const next = applicable(current, left);
+    if (next.length === 0) {
       const outcome = { amount: Math.max(0, current), usedUp: [...usedUp].sort() };
       results.set(`${outcome.amount}|${outcome.usedUp.join(",")}`, outcome);
-      return;
     }
-    left.forEach((r, i) => {
-      const rest = left.filter((_, j) => j !== i);
-      visit(r.apply(current), rest, r.usesUp ? [...usedUp, r.usesUp] : usedUp);
-    });
+    for (const r of next) visit(r.apply(current), left.filter((x) => x !== r), r.usesUp ? [...usedUp, r.usesUp] : usedUp);
   };
   // Many orders only when a few effects apply at once; with too many, keep the listed order.
   if (replacements.length > 6) {
     let current = amount;
+    let left = replacements;
     const usedUp: string[] = [];
-    for (const r of replacements) {
-      if (current <= 0) break;
-      current = r.apply(current);
-      if (r.usesUp) usedUp.push(r.usesUp);
+    for (let r = applicable(current, left)[0]; r !== undefined; r = applicable(current, left)[0]) {
+      const used = r;
+      current = used.apply(current);
+      left = left.filter((x) => x !== used);
+      if (used.usesUp) usedUp.push(used.usesUp);
     }
     return [{ amount: Math.max(0, current), usedUp }];
   }
@@ -116,9 +128,11 @@ export function* dealDamage(g: G, instances: readonly DamageInstance[]): Proc<Da
     const combat = d.kind === "combat" || (d.kind === "attack" && !toLeader);
     const info = (amount: number): DamageInfo => ({ ...d, amount, combat });
     const replacements: DamageReplacement[] = [];
-    /** A passive's change, if it changes this damage at all. */
-    const passive = (change: ((amount: number) => number) | undefined) => {
-      if (change && change(d.amount) !== 0) replacements.push({ apply: (a) => a + change(a) });
+    /** Passives that don't change this damage as it is: limits may, once another effect has raised it. */
+    const idle: ((amount: number) => number)[] = [];
+    const passive = (change: (amount: number) => number) => {
+      if (change(d.amount) !== 0) replacements.push({ apply: (a) => a + change(a) });
+      else idle.push(change);
     };
     const src = d.source !== null ? state.cards[d.source] : undefined;
     if (d.sourceDealsNoDamage) replacements.push({ apply: () => 0 });
@@ -166,13 +180,16 @@ export function* dealDamage(g: G, instances: readonly DamageInstance[]): Proc<Da
       }
       if (e.change.kind === "reduceNextDamage" && !usedUp.has(e.id)) {
         const amount = e.change.amount;
-        replacements.push({ apply: (a) => a - amount, usesUp: e.id }); // BP20-103
+        replacements.push({ apply: (a) => a - amount, usesUp: e.id, same: `next -${amount} ${e.until}` }); // BP20-103
       }
     }
     const once = state.effects.find(
       (e) => e.target === d.target && e.change.kind === "preventNextDamage" && effectInForce(state, e) && !usedUp.has(e.id),
     );
     if (once) replacements.push({ apply: () => 0, usesUp: once.id });
+    if (idle.length > 0 && replacements.some((r) => r.apply(d.amount) > d.amount)) {
+      for (const change of idle) if (change(ANY_DAMAGE) !== 0) replacements.push({ apply: (a) => a + change(a) });
+    }
 
     const results = outcomes(d.amount, replacements);
     let result = results[0]!;
@@ -206,7 +223,7 @@ export function* dealDamage(g: G, instances: readonly DamageInstance[]): Proc<Da
     const all = i === dealt.length - 1 ? { batch } : {};
     g.emit({ type: "damageDealt", source: d.source, target: d.target, amount: d.amount, kind: d.kind, combat: d.combat, ...by(d), ...all });
     const c = state.cards[d.target]!;
-    if (c.zone === "field") thisTurn(state, c.controller).followersDamagedBy.push({ source: d.source, target: d.target, ...by(d) }); // BP20-025, 069; ECP01-020
+    if (c.zone === "field") thisTurn(state, c.controller).followersDamagedBy.push({ source: d.source, target: d.target, ...(d.by ? { by: { ...d.by } } : {}) }); // BP20-025, 069; ECP01-020
     if (c.zone === "leader") {
       const defense = state.players[c.controller].leaderDefense;
       g.emit({ type: "leaderDefenseChanged", player: c.controller, defense, delta: -d.amount });

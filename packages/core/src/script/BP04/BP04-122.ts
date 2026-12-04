@@ -8,21 +8,14 @@
 // card has at least 6 soul counters.
 import type { GameEvent } from "../../events/types";
 import type { TriggerSubject } from "../types";
-import type { GameReader } from "../../engine/query";
 import { activated, defineCard } from "../helpers";
 import { isFollower } from "../targets";
 
-function followersToCemetery(e: GameEvent, me: TriggerSubject, game: GameReader) {
+function followersToCemetery(e: GameEvent, me: TriggerSubject) {
   // Not when this card itself leaves at the same time: it could not hold the counter.
   if (me.lookBack || e.type !== "cardsMoved") return [];
   return e.moves
-    .filter(
-      (m) =>
-        m.from?.zone === "field" &&
-        m.to.zone === "cemetery" &&
-        m.before?.controller === me.controller &&
-        game.db.get(m.before.abilityDef).type === "follower",
-    )
+    .filter((m) => m.from?.zone === "field" && m.to.zone === "cemetery" && m.before?.controller === me.controller && m.before.type === "follower")
     .map(() => ({}));
 }
 

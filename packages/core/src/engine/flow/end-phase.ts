@@ -37,8 +37,8 @@ export function* endPhase(g: G): Proc<void> {
     yield* confirmationTiming(g);
   }
 
-  // 7.4.8 "until the end of the turn" effects end; "... and during each opponent's next turn"
-  // effects end with the first turn of the controller's opponent after their creation turn.
+  // 7.4.8 "until the end of the turn" effects end; those for the opponent's next turn (EffectDuration)
+  // end with the first turn of the controller's opponent after their creation turn.
   const { turn } = g.state;
   // "This turn" next-play cost changes (BP03-038) and delayed triggers (BP03-089) end too, and
   // so do restrictions on this player's turn (BP05-006).
@@ -46,8 +46,6 @@ export function* endPhase(g: G): Proc<void> {
   g.state.restrictions = g.state.restrictions.filter((r) => !(r.player === player && turn > r.createdTurn));
   g.state.delayed = g.state.delayed.filter((d) => d.until !== "endOfTurn");
   g.state.effects = g.state.effects.filter(
-    (e) =>
-      e.until !== "endOfTurn" &&
-      !(e.until === "endOfOpponentsNextTurn" && e.controller !== player && turn > e.createdTurn),
+    (e) => e.until === null || (e.until !== "endOfTurn" && (e.controller === player || turn === e.createdTurn)),
   );
 }

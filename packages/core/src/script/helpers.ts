@@ -173,14 +173,26 @@ export function whenFollowerEntersYourField(
 }
 
 /**
- * "Whenever one of your [matching] followers evolves" / "Whenever a [matching] follower on your field evolves"
- * (CR 5.16.1.3; super-evolving is evolving, 12.2.4). Data: the evolved follower.
+ * "Whenever a [card name] on your field evolves" (CR 5.16.1.3; super-evolving is evolving, 12.2.4), also one that was changed
+ * into an amulet (5.25.3). Data: the evolved card.
  */
-export function whenYourFollowerEvolves(spec: TimingSpec, filter?: (game: GameReader, card: CardId) => boolean): AutomaticAbility {
+export const whenYourCardEvolves = (spec: TimingSpec, filter: (game: GameReader, card: CardId) => boolean) => whenEvolves(spec, filter, false);
+
+/**
+ * "Whenever one of your [matching] followers evolves" / "Whenever a [matching] follower on your field evolves": not one that was
+ * changed into an amulet (CR 5.25.1; BP05-001 ruling). Data: the evolved follower.
+ */
+export const whenYourFollowerEvolves = (spec: TimingSpec, filter?: (game: GameReader, card: CardId) => boolean) => whenEvolves(spec, filter, true);
+
+function whenEvolves(spec: TimingSpec, filter: ((game: GameReader, card: CardId) => boolean) | undefined, follower: boolean): AutomaticAbility {
   return automatic(
     "other",
     (e, me, game) =>
-      !me.lookBack && e.type === "evolved" && game.card(e.card)?.controller === me.controller && (filter?.(game, e.card) ?? true)
+      !me.lookBack &&
+      e.type === "evolved" &&
+      (e.follower || !follower) &&
+      game.card(e.card)?.controller === me.controller &&
+      (filter?.(game, e.card) ?? true)
         ? // `count`: which evolution on this field this turn it was (BP18-003 "If it's the 1st time ...").
           [{ card: e.card, count: game.evolutionsThisTurn(me.controller) }]
         : false,
@@ -320,7 +332,7 @@ export function whenEnemyFollowerToCemetery(spec: TimingSpec, opts: { onlyYourTu
             m.to.zone === "cemetery" &&
             m.before !== null &&
             m.before.controller !== me.controller &&
-            game.db.get(m.before.abilityDef).type === "follower",
+            m.before.type === "follower", // as it was there (CR 10.7.4.1.2): not one changed into an amulet (5.25.1)
         )
         .map((m) => ({ card: m.newCard ?? m.card!, ...(m.before?.attack !== undefined ? { count: m.before.attack } : {}) }));
     },
@@ -336,10 +348,10 @@ export function whenEnemyFollowerToCemetery(spec: TimingSpec, opts: { onlyYourTu
 export function whenFollowerToCemetery(spec: TimingSpec): AutomaticAbility {
   return automatic(
     "other",
-    (e, me, game) => {
+    (e, me) => {
       if (me.zone !== "field") return false;
       return moves(e)
-        .filter((m) => m.from?.zone === "field" && m.to.zone === "cemetery" && m.before !== null && game.db.get(m.before.abilityDef).type === "follower")
+        .filter((m) => m.from?.zone === "field" && m.to.zone === "cemetery" && m.before?.type === "follower")
         .map((m) => ({ card: m.newCard ?? m.card! }));
     },
     spec,
@@ -386,39 +398,36 @@ export function whenThisIsFused(spec: TimingSpec, by: (game: GameReader, card: C
 
 /**
  * "Whenever a [matching] card is put into your EX area" (BP10-094; BP11-008 "a Mount card") — once
- * per card, from any zone, created tokens too, during either player's turn (BP10-094 ruling).
- * Data: the card.
+ * per card, from any zone, created tokens too, during either player's turn (BP10-094 ruling), and
+ * when this card leaves the field at the same time (look-back, CR 10.7.4.2). Data: the card.
  */
 export function whenCardPutIntoYourEx(spec: TimingSpec, filter?: (game: GameReader, card: CardId) => boolean): AutomaticAbility {
   return automatic(
     "other",
     (e, me, game): readonly TriggerData[] =>
-      me.lookBack
-        ? []
-        : moves(e)
-            .filter(
-              (m) =>
-                m.to.zone === "ex" &&
-                m.to.player === me.controller &&
-                m.from?.zone !== "ex" &&
-                m.newCard !== null &&
-                (filter === undefined || (game.card(m.newCard) !== undefined && filter(game, m.newCard))),
-            )
-            .map((m) => ({ card: m.newCard! })),
+      moves(e)
+        .filter(
+          (m) =>
+            m.to.zone === "ex" &&
+            m.to.player === me.controller &&
+            m.from?.zone !== "ex" &&
+            m.newCard !== null &&
+            (filter === undefined || (game.card(m.newCard) !== undefined && filter(game, m.newCard))),
+        )
+        .map((m) => ({ card: m.newCard! })),
     spec,
   );
 }
 
 /**
  * "When 1 or more of your cards leave the EX area" (BP22-017): once for the cards that leave your EX area together, however
- * they leave — played (CR 10.6.2.1), put onto the field, banished, transformed (BP22-017 rulings). `fx.data.count`: how many
- * left.
+ * they leave — played (CR 10.6.2.1), put onto the field, banished, transformed (BP22-017 rulings) — also when this card leaves
+ * the field with them (look-back, 10.7.4.2). `fx.data.count`: how many left.
  */
 export function whenYourCardsLeaveEx(spec: TimingSpec): AutomaticAbility {
   return automatic(
     "other",
     (e, me) => {
-      if (me.lookBack) return false;
       const n = moves(e).filter((m) => m.from?.zone === "ex" && m.from.player === me.controller && m.to.zone !== "ex").length;
       return n > 0 ? [{ count: n }] : false;
     },
@@ -506,7 +515,7 @@ export function whenYourFollowerLeaves(
             (opts.to === undefined || m.to.zone === opts.to) &&
             m.before !== null &&
             m.before.controller === me.controller &&
-            game.db.get(m.before.abilityDef).type === "follower" &&
+            m.before.type === "follower" &&
             !(opts.another && m.card === me.card) &&
             (opts.filter?.(m, game) ?? true),
         )
@@ -587,7 +596,7 @@ export function whenDamagedEnemyFollowerToCemetery(spec: TimingSpec, from: (by: 
             m.card !== null &&
             m.before !== null &&
             m.before.controller !== me.controller &&
-            game.db.get(m.before.abilityDef).type === "follower" &&
+            m.before.type === "follower" &&
             game.damageSourcesThisTurn(m.card).some((by) => by.controller === me.controller && from(by)),
         )
         .map((m) => ({ card: m.newCard ?? m.card! }));
@@ -697,7 +706,7 @@ export function whenAnyPlayerDiscards(spec: TimingSpec): AutomaticAbility {
 
 /**
  * "Whenever a [matching] card you control leaves the field" — once per card (BP11-002 "a Mount
- * card", BP12-088 "an amulet"). `filter` sees the look-back information (`m.before`, with the
+ * card", BP12-088 "an amulet", BP08-003 "a Puppet"). `filter` sees the look-back information (`m.before`, with the
  * card's type and traits there). It also triggers when this card leaves at the same time (CR
  * 10.7.4.2); `includeSelf` also counts this card's own leaving. Data: the card after the move.
  */
@@ -848,17 +857,10 @@ export function whenYouPlay(spec: TimingSpec, filter: (game: GameReader, card: C
 export function whenEnemyFollowerDestroyed(spec: TimingSpec): AutomaticAbility {
   return automatic(
     "other",
-    (e, me, game) => {
+    (e, me) => {
       if (me.zone !== "field") return false;
       return moves(e)
-        .filter(
-          (m) =>
-            m.reason === "destroy" &&
-            m.from?.zone === "field" &&
-            m.from.player !== me.controller &&
-            m.before !== null &&
-            game.db.get(m.before.abilityDef).type === "follower",
-        )
+        .filter((m) => m.reason === "destroy" && m.from?.zone === "field" && m.from.player !== me.controller && m.before?.type === "follower")
         .map((m) => ({ card: m.newCard ?? m.card!, player: m.from!.player }));
     },
     spec,
@@ -879,7 +881,7 @@ export function whenAnotherAmuletLeaves(spec: TimingSpec, opts: { onlyYourTurn?:
           m.from?.zone === "field" &&
           m.to.zone !== "field" &&
           m.before?.controller === me.controller &&
-          game.db.get(m.before.abilityDef).type === "amulet",
+          m.before.type === "amulet",
       ),
     spec,
   );
@@ -921,6 +923,17 @@ export function* lookAtTopCards(
   if (opts.rest === "cemetery") yield* fx.bury(left);
   else yield* fx.bottomInAnyOrder(left);
   return moved;
+}
+
+/**
+ * "This follower's attack", for an amount (less than 0 is none, CR 1.3.2.2): what it is as the effect resolves, or what it was on the
+ * field last when the follower has left it (10.11.1, as in the CSD03b-010 and BP05-057 rulings).
+ */
+export const attackOfThis = (fx: EffectContext): number => Math.max(0, fx.game.lastOnField(fx.self)?.attack ?? 0);
+
+/** "Deal it damage equal to this follower's attack", for an ability with one target. */
+export function* damageEqualToAttack(fx: EffectContext): Proc<void> {
+  yield* fx.dealDamage(fx.targets[0]![0]!, attackOfThis(fx));
 }
 
 /**

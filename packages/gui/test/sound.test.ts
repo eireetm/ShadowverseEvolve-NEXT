@@ -101,7 +101,7 @@ describe("the sounds of an update", () => {
     const cues = planSounds(
       [
         entry({ type: "cardsMoved", moves: [move("a1", "c1", zone(1, "field"), zone(1, "cemetery"), "destroy", "A"), move(null, "t1", null, zone(0, "field"), "effect")] }),
-        entry({ type: "evolved", card: "f1", evolveCard: "e1", superEvolved: true }),
+        entry({ type: "evolved", card: "f1", evolveCard: "e1", superEvolved: true, follower: true }),
         entry({ type: "leaderDefenseChanged", player: 0, defense: 18, delta: 2 }),
         entry({ type: "gameEnded", result: { winner: 1, reason: "defense" } as never }),
       ],
@@ -123,7 +123,7 @@ describe("the sounds of an update", () => {
   it("an activated ability played (CR 10.1.1.1); not an evolve ability (it sounds as it evolves), nor an automatic one", () => {
     const played = (ability: LogEntry["ability"]): LogEntry => ({ ...entry({ type: "abilityPlayed", player: 0, source: "f1", sourceDef: "F", ability: 1 }), ability });
     expect(planSounds([played({ kind: "activated" })], context())).toEqual([{ sfx: "activated", at: 0 }]);
-    const evolved = entry({ type: "evolved", card: "f1", evolveCard: "e1", superEvolved: false });
+    const evolved = entry({ type: "evolved", card: "f1", evolveCard: "e1", superEvolved: false, follower: true });
     expect(planSounds([played({ kind: "activated", evolve: true }), evolved], context())).toEqual([{ sfx: "evolve", at: 0 }]);
     // An automatic ability; an entry of an older message, which doesn't say.
     expect(planSounds([played({ kind: "automatic" }), played(undefined)], context())).toEqual([]);

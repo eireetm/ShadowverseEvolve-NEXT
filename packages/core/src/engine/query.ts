@@ -89,6 +89,11 @@ export interface GameReader {
    */
   statsOf(id: CardId): { attack: number | null; defense: number | null };
   /**
+   * What an effect reads of a card on the field: its attack, its defense and whether it is engaged, or as they were there last when
+   * it has left the field this turn (CR 10.11.1 "final card information"; the id it had there). Null for any other card.
+   */
+  lastOnField(id: CardId): { attack: number | null; defense: number | null; engaged: boolean } | null;
+  /**
    * CR 5.24.1 — the card's original attack and defense: printed on the card whose information it
    * has (an evolved follower's evolve card, 5.16.1.2; the visible face, 2.14.3.1), e.g. BP19-107
    * "change its defense to its original value".
@@ -334,6 +339,10 @@ export function makeReader(env: Env): GameReader {
     followersToCemeteryThisTurn: (p) => countsThisTurn(state(), p).followersToCemetery,
     typeAndTraits: (id) => typeAndTraits(env, id),
     statsOf: (id) => currentStats(env, id),
+    lastOnField: (id) => {
+      const c = state().cards[id];
+      return c?.zone === "field" ? { ...currentStats(env, id), engaged: c.engaged } : (state().departed?.[id]?.onField ?? null);
+    },
     originalStats: (id) => {
       const d = env.db.get(infoDefId(env, id));
       return { attack: d.attack, defense: d.defense };
@@ -373,10 +382,8 @@ export function makeReader(env: Env): GameReader {
     drivePointsToRide: (p) => drivePointsToRide(env, p),
     canRide: (id) => canRide(env, id),
     attacksThisTurnWith: (p, trait) => countsThisTurn(state(), p).attackerTraits.filter((traits) => traitMatches(traits, trait)).length,
-    gainedDefenseThisTurn: (id) => {
-      const c = state().cards[id];
-      return c !== undefined && countsThisTurn(state(), c.controller).defenseGained.includes(id);
-    },
+    // Both players' lists, here and below: it may have been the other's when it gained them (CR 5.22.4).
+    gainedDefenseThisTurn: (id) => ([0, 1] as const).some((p) => countsThisTurn(state(), p).defenseGained.includes(id)),
     returnedToHandThisTurn: (p) => countsThisTurn(state(), p).returnedToHand,
     cardsReturnedToHandThisTurn: (p) => countsThisTurn(state(), p).returnedCards,
     cardsPlayedThisTurn: (p) => countsThisTurn(state(), p).played,
@@ -411,10 +418,7 @@ export function makeReader(env: Env): GameReader {
       return c !== undefined && !(c.zone === "field" && c.controller !== p && characteristics(env, id).keywords.includes("aura"));
     },
     isBoxed: (id) => isBoxed(state(), id),
-    gainedStatsThisTurn: (id) => {
-      const c = state().cards[id];
-      return c !== undefined && countsThisTurn(state(), c.controller).statsGained.includes(id);
-    },
+    gainedStatsThisTurn: (id) => ([0, 1] as const).some((p) => countsThisTurn(state(), p).statsGained.includes(id)),
     usesThisTurn: (id, key) => usesThisTurn(state(), id, key),
     attacksThisTurn: (id) => usesThisTurn(state(), id, ATTACKS_KEY),
     unionBurstsThisTurn: (p) => countsThisTurn(state(), p).unionBursts,

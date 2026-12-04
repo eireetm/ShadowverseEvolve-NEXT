@@ -64,8 +64,13 @@ export interface CardInstance {
   zoneSeq: number;
   /** Damage marked on the card; its defense is reduced by this amount (CR 2.8.2, 5.14.1). */
   damage: number;
-  /** Turn number when the card was put onto the field it is on (CR 8.4.2.1). */
+  /** Turn number when the card was put onto the field (CR 8.4.2.1; a change of control isn't that, 5.22.4). */
   enteredFieldTurn: number | null;
+  /**
+   * Turn number of the last change of the control of a card on the field (CR 5.22), if any: it hasn't remained on its controller's
+   * field since the start of that turn (8.4.2.1).
+   */
+  controlChangedTurn?: number;
   /** Turn number of the most recent evolution (CR 8.4.2.1 "it evolved that turn"). */
   evolvedTurn: number | null;
   /** Evolve-zone card linked to this field card (CR 5.16.1). */
@@ -88,8 +93,8 @@ export interface CardInstance {
   playedFrom: ZoneName | null;
   /**
    * While this object is on the field: the zone it was put onto the field from. A card played
-   * from hand or the EX area records that zone, not the resolution zone (CR 5.5.3). Null when
-   * the card was not newly put onto the field (CR 5.22 steal keeps its previous state).
+   * from hand or the EX area records that zone, not the resolution zone (CR 5.5.3). Null for a card
+   * that was never put there (a token created on the field).
    */
   enteredFrom: ZoneName | null;
   /**
@@ -115,8 +120,7 @@ export interface CardInstance {
   givenDrive?: boolean;
   /**
    * CR 14.4.9.2 — this card's Ride ability has been activated this game. A card that moves zones is a new card (CR 4.1.4)
-   * without it — the official answer: one that rode and came back from the hand may ride again; a change of control
-   * (CR 5.22) keeps it.
+   * without it — the official answer: one that rode and came back from the hand may ride again.
    */
   rideUsed?: boolean;
   /**
@@ -147,9 +151,14 @@ export interface CardInstance {
  * What can still be asked about a card object after it left its zone (GameState.departed):
  *  - how often its abilities were used this turn ("[N] times per turn", CR 10.7.2.2, is the ability's also as its card leaves:
  *    ECP01-020 fighting to the death; BP13-073 "one that you haven't chosen this turn");
- *  - how it came onto the field this turn, which its Fanfare asks ("wasn't put onto the field from hand", CR 5.5.3: BP07-012).
+ *  - how it came onto the field this turn, which its Fanfare asks ("wasn't put onto the field from hand", CR 5.5.3: BP07-012);
+ *  - `onField`: the attack and defense it had on the field (null: none) and whether it was engaged there (CR 10.11.1 "final card
+ *    information"), e.g. "damage equal to this follower's attack" of an ability played after it left. Its counters are neither
+ *    information nor a placement state: they are gone (BP15-021 ruling).
  */
-export type DepartedCard = Partial<Pick<CardInstance, "abilityUses" | "enteredFrom" | "enteredBy" | "playedWith">>;
+export type DepartedCard = Partial<Pick<CardInstance, "abilityUses" | "enteredFrom" | "enteredBy" | "playedWith">> & {
+  onField?: { attack: number | null; defense: number | null; engaged: boolean };
+};
 
 export interface PlayerState {
   id: PlayerId;
@@ -326,12 +335,16 @@ export interface PersistentEffect {
 }
 
 /**
- * - "endOfTurn": "for the rest of this turn", removed in CR 7.4.8;
- * - "endOfOpponentsNextTurn": "for the rest of this turn and during each opponent's next turn"
- *   (BP02-090): applies in the creation turn and in the next turn of the controller's opponent,
- *   removed at the end of that turn.
+ * How long a persistent effect applies (CR 10.2.1.2):
+ * - "endOfTurn": "for the rest of this turn", removed in CR 7.4.8.
+ * The others are removed at the end of the next turn of the controller's opponent. A turn of one's own may come before that one
+ * (an extra turn, 5.28, or the opponent's is skipped, 5.26):
+ * - "endOfOpponentsNextTurn": "for the rest of this turn and during each opponent's next turn" (BP02-090): not in a turn of one's
+ *   own in between (BP08-024 ruling);
+ * - "opponentsNextTurn": "during its controller's next turn" (BP03-013): in that turn only, so not yet in the turn it is made in;
+ * - "throughOpponentsNextTurn": "until the end of its controller's next turn" (BP11-018): all the time until then.
  */
-export type EffectDuration = "endOfTurn" | "endOfOpponentsNextTurn" | null;
+export type EffectDuration = "endOfTurn" | "endOfOpponentsNextTurn" | "opponentsNextTurn" | "throughOpponentsNextTurn" | null;
 
 export type EffectChange =
   /** CR 5.27 give +/-X attack and defense (numeric change, CR 10.9.1.4). */
