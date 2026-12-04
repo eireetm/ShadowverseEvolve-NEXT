@@ -56,7 +56,7 @@ function mustAttackFirst(g: G, player: PlayerId, actions: readonly MainAction[])
   const opp = opponentOf(player);
   const reader = makeReader(g);
   if (!passiveSources(g, opp).some((id) => activeScript(g, id)?.field?.forcesEnemyAttacks?.(reader, id) === true)) return false;
-  return actions.some((a) => a.type === "attack" && usesThisTurn(g.state, g.state.cards[a.attacker]!, ATTACKS_KEY) === 0);
+  return actions.some((a) => a.type === "attack" && usesThisTurn(g.state, a.attacker, ATTACKS_KEY) === 0);
 }
 
 function* performMainAction(g: G, player: PlayerId, action: Exclude<MainAction, { type: "endMainPhase" }>): Proc<void> {

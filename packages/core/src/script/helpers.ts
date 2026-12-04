@@ -565,8 +565,8 @@ export function enteredByAbility(fx: EffectContext): boolean {
  * ability is played, e.g. for its number of options.
  */
 export function enteredByCardThat(g: GameReader, self: CardId, match: (by: MoveCause) => boolean): boolean {
-  const by = g.card(self)?.enteredBy;
-  return by !== undefined && match(by);
+  const by = g.enteredBy(self);
+  return by !== null && match(by);
 }
 
 /**

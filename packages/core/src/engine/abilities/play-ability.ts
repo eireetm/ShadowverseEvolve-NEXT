@@ -170,7 +170,7 @@ export function canPlayActivated(
   if (timing === "quick" && !ability.quick) return false; // CR 12.3.3
   if (ability.unionBurst && !unionBurstValid(g, player)) return false; // CR 14.5.1.2
   const perTurn = activationsPerTurn(ability);
-  if (perTurn !== null && usesThisTurn(g.state, c, abilityKey(def, index)) >= perTurn) return false;
+  if (perTurn !== null && usesThisTurn(g.state, card, abilityKey(def, index)) >= perTurn) return false;
   if (activationBlocked(g.state, card, false)) return false; // BP03-039/040
   if (ability.condition && !ability.condition(makeReader(g), player, card)) return false; // "can be activated if ..."
   // CR 12.16.3 / 8.3.2.1 — an advanced activated ability is equivalent to an evolve ability: one of
@@ -283,8 +283,7 @@ export function* playActivatedAbility(g: G, player: PlayerId, card: CardId, inde
   if (cost.custom) yield* cost.custom.pay(makeEffectContext(g, init));
   if (!free) {
     if (cost.leaderDefense) changeLeaderDefense(g, player, -cost.leaderDefense);
-    const c = g.state.cards[card];
-    if (activationsPerTurn(ability) !== null && c) recordUse(g.state, c, abilityKey(def, index));
+    if (activationsPerTurn(ability) !== null) recordUse(g.state, card, abilityKey(def, index));
     if (cost.burySelf && g.state.cards[card]) self = buryCards(g, [card])[0] ?? card; // "this card" after it moved (4.1.4.1)
     if (earthRite) yield* payEarthRite(g, player, ability.earthRite?.count ?? 1, card);
     // 10.6.2.7 — an advanced activated ability counts as this turn's evolve ability (12.16.3, 8.3.2.1)

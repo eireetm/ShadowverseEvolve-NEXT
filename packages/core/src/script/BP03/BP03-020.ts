@@ -9,7 +9,7 @@ export default defineCard({
     { ...evolveAbility(1), condition: (g, p) => g.cards(p, "hand").length <= 2 },
     fanfare({
       *resolve(fx) {
-        const mine = fx.game.info(fx.self).name;
+        const mine = fx.game.db.get(fx.sourceDef).name; // also when it has left the field
         yield* fx.search((id) => hasTrait("ヒーロー")(fx.game, id) && fx.game.info(id).name !== mine);
       },
     }),

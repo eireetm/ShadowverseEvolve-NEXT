@@ -1,5 +1,5 @@
 import type { CardDatabase } from "../data/database";
-import type { DamageSource } from "../events/types";
+import type { DamageSource, MoveCause } from "../events/types";
 import type { CardType, DefId, Universe } from "../model/card";
 import type { CardId, PlayerId } from "../model/ids";
 import { opponentOf } from "../model/ids";
@@ -7,7 +7,7 @@ import type { Keyword } from "../model/keyword";
 import type { CardInstance, GameState, LinkZone, PlayerZone, ReturnedCard, UncapKind, ZoneName } from "../model/state";
 import type { CardScript } from "../script/types";
 import type { Env } from "./state/access";
-import { ATTACKS_KEY, leaderOf, usesThisTurn } from "./state/access";
+import { ATTACKS_KEY, cardOrDeparted, leaderOf, usesThisTurn } from "./state/access";
 import { equipmentOf, equippedFollower } from "./abilities/equipment";
 import { abilitiesLostAt, activeScript, characteristics, currentStats, infoDefId, isBoxed, isFollowerOnField, namesOf, passiveSources, typeAndTraits, type Characteristics } from "./state/characteristics";
 import { exAreaLimit, fieldLimit } from "./state/limits";
@@ -111,8 +111,13 @@ export interface GameReader {
   faceUpEvolveDeck(player: PlayerId): CardId[];
   /** CR 4.6.3 - facedown cards in the player's evolve deck area. */
   faceDownEvolveDeck(player: PlayerId): CardId[];
-  /** Zone a field card was put onto the field from (CR 5.5.3). Null when it was not newly put there. */
+  /**
+   * Zone a field card was put onto the field from (CR 5.5.3), also when it has left since this turn: its Fanfare is still played
+   * (10.7.7). Null when it was not newly put there.
+   */
   enteredFrom(id: CardId): ZoneName | null;
+  /** The card whose ability put a field card there (CardInstance.enteredBy; ECP01-006), also when it has left since this turn. */
+  enteredBy(id: CardId): MoveCause | null;
   /** Was the field card put onto the field by an ability, not by being played (BP21-023; summoned tokens too)? */
   enteredByAbility(id: CardId): boolean;
   /** The results of the dice the player rolled this turn, in order (CR 5.20; BP21-076, 081). */
@@ -153,7 +158,7 @@ export interface GameReader {
   magicalItemsBanishedThisTurn(player: PlayerId): number;
   /** CR 14.4.7.3.1 — has this follower been given Drive? */
   givenDrive(id: CardId): boolean;
-  /** The play option a card on the field was played with and what its process recorded (CP03-084), or null. */
+  /** The play option a field card was played with and what its process recorded (CP03-084), also when it has left since this turn. */
   playedWith(id: CardId): { option: string | null; memory: Readonly<Record<string, string | number | boolean | null>> } | null;
   /** Facedown Drive Point cards in the player's evolve deck, which a Ride uses (CR 14.4.9.2). */
   drivePointsToRide(player: PlayerId): CardId[];
@@ -235,7 +240,7 @@ export interface GameReader {
   isBoxed(id: CardId): boolean;
   /** Has the card gained attack or defense this turn (BP11-035; an effect's +X or a super-evolution)? */
   gainedStatsThisTurn(id: CardId): boolean;
-  /** How often `key` was recorded for this card this turn (`fx.recordUse`, e.g. BP11-092's options). */
+  /** How often `key` was recorded for this card this turn (`fx.recordUse`, e.g. BP11-092's options), also when it has left its zone. */
   usesThisTurn(id: CardId, key: string): number;
   /** How many times this card object has attacked this turn (CR 8.4.5; CP04-012). */
   attacksThisTurn(id: CardId): number;
@@ -340,7 +345,8 @@ export function makeReader(env: Env): GameReader {
     enteredFieldThisTurn: (id) => state().cards[id]?.zone === "field" && state().cards[id]!.enteredFieldTurn === state().turn,
     faceUpEvolveDeck: (p) => ps(p).zones.evolveDeck.filter((id) => state().cards[id]!.faceUp),
     faceDownEvolveDeck: (p) => ps(p).zones.evolveDeck.filter((id) => !state().cards[id]!.faceUp),
-    enteredFrom: (id) => state().cards[id]?.enteredFrom ?? null,
+    enteredFrom: (id) => cardOrDeparted(state(), id)?.enteredFrom ?? null,
+    enteredBy: (id) => cardOrDeparted(state(), id)?.enteredBy ?? null,
     enteredByAbility: (id) => state().cards[id]?.enteredByAbility === true,
     diceRolledThisTurn: (p) => countsThisTurn(state(), p).diceRolled,
     deckUniverse: (p) => ps(p).universe,
@@ -363,7 +369,7 @@ export function makeReader(env: Env): GameReader {
     magicalItemsInEx: (p) => ps(p).zones.ex.filter((id) => env.db.get(state().cards[id]!.def).name === MAGICAL_ITEM),
     magicalItemsBanishedThisTurn: (p) => countsThisTurn(state(), p).magicalItemsBanished,
     givenDrive: (id) => state().cards[id]?.givenDrive === true,
-    playedWith: (id) => state().cards[id]?.playedWith ?? null,
+    playedWith: (id) => cardOrDeparted(state(), id)?.playedWith ?? null,
     drivePointsToRide: (p) => drivePointsToRide(env, p),
     canRide: (id) => canRide(env, id),
     attacksThisTurnWith: (p, trait) => countsThisTurn(state(), p).attackerTraits.filter((traits) => traitMatches(traits, trait)).length,
@@ -409,14 +415,8 @@ export function makeReader(env: Env): GameReader {
       const c = state().cards[id];
       return c !== undefined && countsThisTurn(state(), c.controller).statsGained.includes(id);
     },
-    usesThisTurn: (id, key) => {
-      const c = state().cards[id];
-      return c === undefined ? 0 : usesThisTurn(state(), c, key);
-    },
-    attacksThisTurn: (id) => {
-      const c = state().cards[id];
-      return c === undefined ? 0 : usesThisTurn(state(), c, ATTACKS_KEY);
-    },
+    usesThisTurn: (id, key) => usesThisTurn(state(), id, key),
+    attacksThisTurn: (id) => usesThisTurn(state(), id, ATTACKS_KEY),
     unionBurstsThisTurn: (p) => countsThisTurn(state(), p).unionBursts,
     uncapsThisTurn: (p) => countsThisTurn(state(), p).uncaps,
     discardedCardsThisTurn: (p) => countsThisTurn(state(), p).discardedCards,

@@ -1095,8 +1095,7 @@ export function makeEffectContext(g: G, init: EffectInit): EffectContext {
       return picked;
     },
     recordUse(key) {
-      const card = g.state.cards[init.self];
-      if (card) recordUse(g.state, card, key);
+      recordUse(g.state, init.self, key);
     },
     *optionalCost(cost) {
       if (!cost.canPay(fx.game, ctrl, init.self)) return false;

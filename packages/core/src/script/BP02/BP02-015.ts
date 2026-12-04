@@ -10,6 +10,7 @@ export default defineCard({
     onEvolve({
       targets: [enemyFollower()],
       *resolve(fx) {
+        if (fx.game.card(fx.self)?.zone !== "field") return; // gone from the field, it has no attack
         yield* fx.dealDamage(fx.targets[0]![0]!, fx.game.info(fx.self).attack ?? 0);
       },
     }),

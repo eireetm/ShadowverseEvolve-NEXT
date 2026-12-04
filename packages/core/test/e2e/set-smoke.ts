@@ -1,9 +1,8 @@
 import { expect, it } from "vitest";
-import type { Answer, CardDefinition, DeckList, GameSession, PlayerId } from "../../src";
+import { createEngine, script, type Answer, type CardDefinition, type CardId, type CardScript, type DeckList, type GameReader, type GameSession, type MainAction, type PlayerId } from "../../src";
 import { randomInt, seedRng, shuffleInPlace } from "../../src/rng/rng";
-import { ALL_CARDS, SETS, type SupportedSet } from "../../src/sets";
-import { checkInvariants, playOut, randomAgent, randomAnswer, scenario, type Agent, type ScenarioSide } from "../../src/testing";
-import { poolEngine } from "../helpers";
+import { ALL_CARDS, ALL_SCRIPTS, SETS, type SupportedSet } from "../../src/sets";
+import { checkInvariants, playOut, randomAgent, randomAnswer, scenario, testAmulet, type Agent, type ScenarioSide } from "../../src/testing";
 
 /**
  * Extra cards for the player in the busy scenario, so that cards with narrow requirements
@@ -35,15 +34,37 @@ export interface SmokeExtras {
  */
 const SMOKE_CREST = "BP20-T11";
 
+/** The other cards on the player's field that have a waiting ability. */
+const waitingOnField = (g: GameReader, player: PlayerId, self: CardId): CardId[] =>
+  g.cards(player, "field").filter((id) => id !== self && g.state.pending.some((p) => p.source === id));
+/**
+ * An amulet beside which abilities are played after their card has left the field (CR 10.7.7): it waits together with whatever any
+ * event triggers and, played first, puts the other cards on its controller's field whose abilities wait into the cemetery.
+ */
+const PIT = testAmulet("PIT", 1);
+const PIT_SCRIPT: CardScript = script.defineCard({
+  abilities: [
+    {
+      kind: "automatic",
+      timing: "other",
+      trigger: (e, me, g) => !me.lookBack && e.type !== "abilityPlayed" && !g.state.pending.some((p) => p.source === me.card),
+      *resolve(fx) {
+        yield* fx.bury(waitingOnField(fx.game, fx.controller, fx.self));
+      },
+    },
+  ],
+});
+
 /**
  * Whole-set checks (every card script of one set, or of a few small sets together, runs in random situations):
  *  1. every card is played / evolved / activated in a busy scenario with random choices;
- *  2. random games between random decks built from the set.
+ *  2. every card's abilities are played after the card has left the field: none may need it to be there;
+ *  3. random games between random decks built from the set.
  * All invariants are checked after every input, and games must restore identically from a
  * snapshot. The engine holds the whole card pool (later sets reuse earlier tokens).
  */
 export function setSmokeTests(sets: SupportedSet | readonly SupportedSet[], opts: { games: number; extras?: SmokeExtras }): void {
-  const engine = poolEngine();
+  const engine = createEngine({ cards: [...ALL_CARDS, PIT], scripts: { ...ALL_SCRIPTS, PIT: PIT_SCRIPT } });
   const extras = opts.extras ?? {};
   // Small sets (starter decks, special packs) are checked together: their cards make one pool.
   const list: readonly SupportedSet[] = typeof sets === "string" ? [sets] : sets;
@@ -84,27 +105,32 @@ export function setSmokeTests(sets: SupportedSet | readonly SupportedSet[], opts
     return pool.slice(0, n).map((c) => c.id);
   };
 
+  /**
+   * The card a card is on the field with: itself, or what evolves into it. An evolved card normally shares its base's name
+   * (CR 5.16.1.1.1); some are evolved into by an evolve ability that names part of their name instead (BP03-056 -> BP03-058, and
+   * from an earlier set: BP03-056 -> BP04-061), or names them (a face of a double-faced card, BP09-004 -> BP09-005 and its back
+   * face BP09-005_back). (Not a token of the same English name: BP01-T12 "Mimi" is a spell token, CP04-104's base is CP04-103
+   * "Mimi".)
+   */
+  const baseOf = (card: CardDefinition): CardDefinition | undefined =>
+    card.evolved
+      ? (ALL_CARDS.find((d) => d.name === card.name && !d.evolved && !d.token) ??
+        ALL_CARDS.find((d) =>
+          (engine.scripts[d.id]?.abilities ?? []).some(
+            (a) =>
+              a.kind === "activated" &&
+              ((a.evolveNameIncludes !== undefined && card.name.includes(a.evolveNameIncludes)) || (a.evolveInto?.includes(card.name) ?? false)),
+          ),
+        ))
+      : card;
+
   it(`${set}: every card can be played, evolved or activated in a busy scenario`, () => {
     const skipped: string[] = [];
     for (const card of defs) {
       if (card.type === "leader" || extras.notInScenario?.[card.id] !== undefined) continue;
       // Evolve-deck resources (Carrot, Drive Point) are used by other cards' serve / ride abilities, not by themselves.
       if (card.evolved && card.type === "spell") continue;
-      // An evolved card normally shares its base's name (CR 5.16.1.1.1); some are evolved into
-      // by an evolve ability that names part of their name instead (BP03-056 -> BP03-058, and
-      // from an earlier set: BP03-056 -> BP04-061), or names them (a face of a double-faced card,
-      // BP09-004 -> BP09-005 and its back face BP09-005_back).
-      // (Not a token of the same English name: BP01-T12 "Mimi" is a spell token, CP04-104's base is CP04-103 "Mimi".)
-      const base = card.evolved
-        ? (ALL_CARDS.find((d) => d.name === card.name && !d.evolved && !d.token) ??
-          ALL_CARDS.find((d) =>
-            (engine.scripts[d.id]?.abilities ?? []).some(
-              (a) =>
-                a.kind === "activated" &&
-                ((a.evolveNameIncludes !== undefined && card.name.includes(a.evolveNameIncludes)) || (a.evolveInto?.includes(card.name) ?? false)),
-            ),
-          ))
-        : card;
+      const base = baseOf(card);
       // The physical card of a back face is its front (CR 2.14.2).
       const physical = card.frontFace ?? card.id;
       if (!base) throw new Error(`${card.id} has no base card`);
@@ -209,6 +235,66 @@ export function setSmokeTests(sets: SupportedSet | readonly SupportedSet[], opts
       }
     }
     expect(skipped).toEqual([]);
+  }, 60_000);
+
+  // SMOKE_BOARDS=20 tries more boards per card, for abilities that need a narrow situation.
+  it(`${set}: every ability also resolves when its card has left the field (CR 10.7.7, 10.6.2.8.2.1)`, () => {
+    for (const card of defs) {
+      const abilities = engine.scripts[card.id]?.abilities ?? [];
+      const own = abilities.flatMap((a, i) => (a.kind === "automatic" && a.timing !== "lastWords" && !a.delayed && (a.validIn?.includes("field") ?? true) ? [i] : []));
+      const base = baseOf(card);
+      if (own.length === 0 || !base || !["follower", "amulet"].includes(base.type)) continue;
+      for (let board = 0; board < Number(process.env.SMOKE_BOARDS ?? 2); board++) {
+        const seed = `${card.id}:gone:${board}`;
+        const g = scenario(engine, {
+          seed,
+          players: [
+            {
+              hand: [...(base.token || base.advanced ? [] : [base.id, base.id]), ...pick(`${seed}:hand`, playable, 3)],
+              // An evolved card: one board to evolve into it (On Evolve), one with it.
+              field: [card.evolved && board % 2 === 1 ? { card: base.id, evolvedInto: card.id } : base.id, "BP01-T10", "PIT"],
+              evolveDeck: [...(card.evolved ? [card.frontFace ?? card.id] : []), ...resources.flatMap((r) => [r.id, r.id, r.id])],
+              ...(universe ? { universe } : {}),
+              ex: ["BP01-T03", "BP01-T11"],
+              cemetery: [...pick(`${seed}:spells`, spells, 10), ...pick(`${seed}:cem`, playable, 8)],
+              deck: pick(`${seed}:deck`, playable, 12),
+              playPoints: 10,
+              maxPlayPoints: 10,
+              evolutionPoints: 2,
+              leaderDefense: 9,
+            },
+            {
+              hand: ["BP01-179", "BP01-042"],
+              field: ["BP01-146", { card: "BP01-173", engaged: true }, { card: "BP01-138", engaged: true }],
+              deck: pick(`${seed}:opp`, playable, 8),
+              playPoints: 3,
+            },
+          ],
+          config: { autoResolve: ["quick"] },
+        });
+        const rng = seedRng(seed);
+        const left = new Set(own);
+        for (let step = 0, turns = 0; step < 150 && g.decision && turns < 3; step++) {
+          const d = g.decision;
+          if (left.size === 0 && d.type === "mainPhase") break; // all of them were played, and resolved
+          if (d.type === "selectPending") {
+            const pending = d.options.map((o) => g.state.pending.find((p) => p.id === o)!);
+            const next = pending.find((p) => p.sourceDef === PIT.id) ?? pending[randomInt(rng, pending.length)]!;
+            if (next.sourceDef === card.id && !g.state.cards[next.source]) left.delete(next.ability);
+            g.act({ type: "selectPending", id: next.id });
+          } else if (d.type === "mainPhase") {
+            // The card itself first: evolve it, attack with it, play or activate it; then anything.
+            const cardOf = (a: MainAction) => (a.type === "attack" ? a.attacker : "card" in a ? a.card : null);
+            const mine = d.actions.filter((a) => g.state.cards[cardOf(a) ?? ""]?.def === base.id);
+            const from = [mine.filter((a) => a.type === "evolve"), mine.filter((a) => a.type === "attack"), mine, d.actions].find((xs) => xs.length > 0)!;
+            const action = from[randomInt(rng, from.length)]!;
+            if (action.type === "endMainPhase") turns += 1;
+            g.act({ type: "mainPhase", action });
+          } else g.act(randomAnswer(rng, d));
+        }
+        assertOk(g);
+      }
+    }
   }, 60_000);
 
   // SMOKE_GAMES=3000 runs a longer fuzz: rare crashes need thousands of games (BP03-027 needed ~2000).

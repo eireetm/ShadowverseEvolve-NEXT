@@ -11,7 +11,7 @@ export default defineCard({
     fanfare({
       *resolve(fx) {
         const max = fx.game.state.players[fx.controller].maxPlayPoints;
-        const mine = fx.game.info(fx.self).name;
+        const mine = fx.game.db.get(fx.sourceDef).name; // also when it has left the field
         yield* fx.search(
           (id) =>
             isFollower(fx.game, id) &&

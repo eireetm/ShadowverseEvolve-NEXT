@@ -15,6 +15,7 @@ export function* startPhase(g: G): Proc<void> {
   const player = state.activePlayer;
   const ps = state.players[player];
   state.turn += 1;
+  delete state.departed; // asked only in the turn they left
   state.phase = "start";
   ps.turnsPassed += 1; // 3.3.2
   g.emit({ type: "turnStarted", turn: state.turn, player });

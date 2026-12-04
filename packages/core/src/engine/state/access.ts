@@ -1,6 +1,6 @@
 import type { CardDatabase } from "../../data/database";
 import type { CardId, PlayerId } from "../../model/ids";
-import type { CardInstance, GameState, PlayerState, PlayerZone } from "../../model/state";
+import type { CardInstance, DepartedCard, GameState, PlayerState, PlayerZone } from "../../model/state";
 import type { ScriptRegistry } from "../../script/types";
 import { EngineError } from "../errors";
 
@@ -46,15 +46,36 @@ export function isLeader(state: GameState, id: CardId): boolean {
   return c !== undefined && c.zone === "leader";
 }
 
-/** Times ability `key` ("<def>#<index>") of this card object was used this turn (CR 10.7.2.2). */
-export function usesThisTurn(state: GameState, card: CardInstance, key: string): number {
-  const u = card.abilityUses[key];
+/** The card object, or what can still be asked about it when it left its zone this turn (GameState.departed). */
+export function cardOrDeparted(state: GameState, id: CardId): CardInstance | DepartedCard | undefined {
+  return state.cards[id] ?? state.departed?.[id];
+}
+
+/** A card object leaves its zone for good (CR 4.1.4): what can still be asked about it stays known by its id until the turn ends. */
+export function keepDeparted(state: GameState, card: CardInstance): void {
+  const kept: DepartedCard = {};
+  for (const key in card.abilityUses) {
+    const use = card.abilityUses[key]!;
+    if (use.turn === state.turn && key !== ATTACKS_KEY) (kept.abilityUses ??= {})[key] = { ...use };
+  }
+  if (card.enteredFieldTurn === state.turn) {
+    if (card.enteredFrom !== null) kept.enteredFrom = card.enteredFrom;
+    if (card.enteredBy) kept.enteredBy = card.enteredBy;
+    if (card.playedWith) kept.playedWith = card.playedWith;
+  }
+  if (Object.keys(kept).length > 0) (state.departed ??= {})[card.id] = kept;
+}
+
+/** Times ability `key` ("<def>#<index>") of card object `id` was used this turn (CR 10.7.2.2), also when it has left its zone since. */
+export function usesThisTurn(state: GameState, id: CardId, key: string): number {
+  const u = cardOrDeparted(state, id)?.abilityUses?.[key];
   return u !== undefined && u.turn === state.turn ? u.count : 0;
 }
 
-/** Count one use of ability `key` of this card object in the current turn. */
-export function recordUse(state: GameState, card: CardInstance, key: string): void {
-  card.abilityUses[key] = { turn: state.turn, count: usesThisTurn(state, card, key) + 1 };
+/** Count one use of ability `key` of card object `id` in the current turn, also when it has left its zone. */
+export function recordUse(state: GameState, id: CardId, key: string): void {
+  const card = cardOrDeparted(state, id) ?? ((state.departed ??= {})[id] = {});
+  (card.abilityUses ??= {})[key] = { turn: state.turn, count: usesThisTurn(state, id, key) + 1 };
 }
 
 /**

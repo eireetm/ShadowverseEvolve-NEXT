@@ -2,20 +2,16 @@
 // Assail.
 // {[fanfare]} If another Fable follower is on your field, give this Rush.
 // Follower Strike: If the enemy follower has 5 defense or less, draw a card, then discard a card.
-import type { CardId } from "../../model/ids";
-import type { GameReader } from "../../engine/query";
 import { defineCard, fanfare, followerStrike } from "../helpers";
 import { hasTrait } from "../targets";
-
-const otherFable = (g: GameReader, self: CardId) =>
-  g.followers(g.controller(self)).some((id) => id !== self && hasTrait("童話")(g, id));
 
 export default defineCard({
   keywords: ["assail"],
   abilities: [
     fanfare({
       *resolve(fx) {
-        if (otherFable(fx.game, fx.self)) yield* fx.giveKeyword(fx.self, "rush");
+        const g = fx.game;
+        if (g.followers(fx.controller).some((id) => id !== fx.self && hasTrait("童話")(g, id))) yield* fx.giveKeyword(fx.self, "rush");
       },
     }),
     followerStrike({

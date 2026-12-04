@@ -127,7 +127,7 @@ export const GRANT_ABILITIES: Record<GrantedAbilityId, AbilityDef> = {
     targets: [enemyFollower()],
     *resolve(fx) {
       const target = fx.targets[0]?.[0];
-      if (target === undefined) return;
+      if (target === undefined || fx.game.card(fx.self)?.zone !== "field") return; // gone from the field, it has no attack
       yield* fx.dealDamage(target, fx.game.info(fx.self).attack ?? 0);
     },
   },

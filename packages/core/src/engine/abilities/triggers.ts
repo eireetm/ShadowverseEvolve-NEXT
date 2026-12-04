@@ -1,7 +1,7 @@
 import type { DefId } from "../../model/card";
 import type { CardId, PlayerId } from "../../model/ids";
 import type { GrantedAbilityId, PendingAbility, PlayerZone, TriggerData } from "../../model/state";
-import type { GameEvent } from "../../events/types";
+import type { CardMove, GameEvent } from "../../events/types";
 import type { AutomaticAbility, TriggerSubject } from "../../script/types";
 import { cloneJson } from "../../util/json";
 import type { G } from "../runtime/context";
@@ -21,7 +21,15 @@ interface Candidate {
   abilityDef: DefId;
   /** Object the pending ability refers to as "this card" (CR 4.1.4.1: after the move). */
   source: CardId;
+  /** Object whose ability it is (holderOf): what "[N] times per turn" counts for. */
+  holder: CardId;
 }
+
+/**
+ * The card object whose abilities trigger with look-back information as a card moves (CR 10.7.4): the one that leaves its zone.
+ * The card it becomes is a new one (4.1.4) — but after a change of control it is still the same (5.22: its uses go with it).
+ */
+const holderOf = (m: CardMove): CardId => (m.from?.zone === m.to.zone ? m.newCard! : m.card!);
 
 /**
  * Zones scanned for automatic abilities that work outside the field (`validIn`, a crest's in the EX area, CR 10.3.6, an
@@ -73,15 +81,15 @@ function matches(ability: AutomaticAbility, event: GameEvent, subject: TriggerSu
 
 /**
  * CR 10.7.2.2 — "[N] times per turn" ("once per turn": N = 1): the ability becomes pending at most
- * N times per turn, counted per card object (BP01-013, BP07-036 rulings). Counts this trigger when
- * it is allowed.
+ * N times per turn, counted per card object (BP01-013, BP07-036 rulings): `holder`, the object that
+ * has the ability, or had it when it triggers as it leaves (10.7.4.2: "once on each of your turns"
+ * then too, BP08-003 ruling Q1). Counts this trigger when it is allowed.
  */
-function withinPerTurnLimit(g: G, ability: AutomaticAbility, source: CardId, key: string): boolean {
+function withinPerTurnLimit(g: G, ability: AutomaticAbility, holder: CardId, key: string): boolean {
   const limit = ability.timesPerTurn ?? (ability.oncePerTurn ? 1 : undefined);
-  const card = g.state.cards[source];
-  if (limit === undefined || !card) return true;
-  if (usesThisTurn(g.state, card, key) >= limit) return false;
-  recordUse(g.state, card, key);
+  if (limit === undefined) return true;
+  if (usesThisTurn(g.state, holder, key) >= limit) return false;
+  recordUse(g.state, holder, key);
   return true;
 }
 
@@ -120,13 +128,13 @@ export function collectTriggers(g: G, event: GameEvent): void {
   for (const p of [0, 1] as PlayerId[]) {
     for (const id of state.players[p].zones.field) {
       if (abilitiesLostAt(state, id) !== null) continue;
-      candidates.push({ subject: { card: id, controller: p, zone: "field", lookBack: false }, abilityDef: infoDefId(g, id), source: id });
+      candidates.push({ subject: { card: id, controller: p, zone: "field", lookBack: false }, abilityDef: infoDefId(g, id), source: id, holder: id });
     }
     for (const zone of OTHER_ZONES) {
       for (const id of state.players[p].zones[zone]) {
         const def = state.cards[id]!.def;
         if (!scripts[def]?.abilities?.some((a) => a.kind === "automatic" && abilityZones(g, def, a).includes(zone))) continue;
-        candidates.push({ subject: { card: id, controller: p, zone, lookBack: false }, abilityDef: def, source: id });
+        candidates.push({ subject: { card: id, controller: p, zone, lookBack: false }, abilityDef: def, source: id, holder: id });
       }
     }
   }
@@ -137,6 +145,7 @@ export function collectTriggers(g: G, event: GameEvent): void {
         subject: { card: m.card, controller: m.before.controller, zone: m.from.zone, lookBack: true },
         abilityDef: m.before.abilityDef,
         source: m.newCard ?? m.card,
+        holder: holderOf(m),
       });
     }
   }
@@ -153,7 +162,7 @@ export function collectTriggers(g: G, event: GameEvent): void {
         // checked when the ability is played (play-ability.ts, BP10-109 ruling).
         if (ability.triggerIf && !ability.triggerIf(reader, c.subject.controller, c.source)) continue;
         for (let k = instances(g, event, c.subject.controller); k > 0; k--) {
-          if (!withinPerTurnLimit(g, ability, c.source, abilityKey(c.abilityDef, index))) break;
+          if (!withinPerTurnLimit(g, ability, c.holder, abilityKey(c.abilityDef, index))) break;
           addPending(g, c.subject.controller, c.source, c.abilityDef, index, event, data);
         }
       }
@@ -234,6 +243,7 @@ export function collectTriggers(g: G, event: GameEvent): void {
         if (ability.kind !== "automatic") continue;
         for (const data of matches(ability, event, subject, reader, blocked)) {
           if (ability.triggerIf && !ability.triggerIf(reader, m.before.controller, m.newCard ?? m.card)) continue;
+          if (!withinPerTurnLimit(g, ability, holderOf(m), abilityKey(`${GRANT_PREFIX}${grant}`, 0))) break;
           addPending(g, m.before.controller, m.newCard ?? m.card, `${GRANT_PREFIX}${grant}`, 0, event, data);
         }
       }

@@ -77,7 +77,8 @@ export interface CardInstance {
   /**
    * How often an ability of this object was used in turn `turn`, keyed "<def>#<index>": "once per
    * turn" activated abilities (e.g. BP01-013) and automatic abilities that become pending a
-   * limited number of times per turn (CR 10.7.2.2, e.g. BP07-036 "4 times per turn").
+   * limited number of times per turn (CR 10.7.2.2, e.g. BP07-036 "4 times per turn"). Once it has
+   * left its zone: GameState.departed.
    */
   abilityUses: Record<string, { turn: number; count: number }>;
   /**
@@ -141,6 +142,14 @@ export interface CardInstance {
    */
   knownBy?: PlayerId[];
 }
+
+/**
+ * What can still be asked about a card object after it left its zone (GameState.departed):
+ *  - how often its abilities were used this turn ("[N] times per turn", CR 10.7.2.2, is the ability's also as its card leaves:
+ *    ECP01-020 fighting to the death; BP13-073 "one that you haven't chosen this turn");
+ *  - how it came onto the field this turn, which its Fanfare asks ("wasn't put onto the field from hand", CR 5.5.3: BP07-012).
+ */
+export type DepartedCard = Partial<Pick<CardInstance, "abilityUses" | "enteredFrom" | "enteredBy" | "playedWith">>;
 
 export interface PlayerState {
   id: PlayerId;
@@ -629,6 +638,12 @@ export interface GameState {
   revealed: CardId[];
   attack: AttackState | null;
   fights: FightRecord[];
+  /**
+   * The card objects that left their zone this turn, by the id they had there. A card is a new one where it goes (CR 4.1.4), but an
+   * ability of the old one can still become pending as it leaves (10.7.4.2) and is played after it left (10.7.7). Gone when the
+   * next turn starts; absent when there is nothing to keep.
+   */
+  departed?: Record<CardId, DepartedCard>;
   result: GameResult | null;
   anchor: Anchor | null;
 }

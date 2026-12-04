@@ -6,7 +6,7 @@ import { LINK_ZONES, type CardInstance, type GameState, type PlayerZone, type Un
 import type { CardMove, MoveCause, MoveReason } from "../../events/types";
 import { EngineError } from "../errors";
 import type { G } from "../runtime/context";
-import { getCard, nextSeq, type Env } from "./access";
+import { getCard, keepDeparted, nextSeq, type Env } from "./access";
 import { activeScript, characteristics, grantedAbilitiesOf, namesOf, passiveSources, typeAndTraits } from "./characteristics";
 import { effectInForce } from "./effects";
 import { forgetZone, seenBy } from "./knowledge";
@@ -350,6 +350,7 @@ export function moveCards(g: G, allSpecs: readonly MoveSpec[], reason: MoveReaso
     const old = olds[i]!;
     detach(state, old);
     delete state.cards[old.id];
+    if (!spec.keepState) keepDeparted(state, old); // its abilities may trigger with this move or be pending (CR 10.7.4.2, 10.7.7)
     const toPlayer = spec.player ?? old.owner;
     const card = freshInstance(state, old.printing, old.def, old.owner, toPlayer, spec.to, spec);
     initFieldCounters(g, card);
