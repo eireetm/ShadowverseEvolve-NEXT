@@ -22,6 +22,7 @@
     "rules:index": "tsx tools/rules-index.ts",
     "cards:status": "tsx tools/card-status.ts",
     "card": "tsx tools/show-card.ts",
+    "qa": "tsx tools/search-rulings.ts",
     "scripts:index": "tsx tools/gen-script-index.ts",
     "bench": "tsx tools/bench.ts",
     "bot:arena": "tsx tools/bot-arena.ts",
