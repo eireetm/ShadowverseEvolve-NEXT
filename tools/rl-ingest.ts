@@ -8,11 +8,11 @@
  * recorded (each legal, the same end), it finished, and it isn't already in the dataset (its seed).
  * P percent of the games (default 3), chosen by their seeds, are also played again from the seed alone with the job's bots:
  * the answers must be the same one by one (the bots are deterministic), which catches a file that was changed. With a kit
- * of the same job, rules code and bots — the folder given with --kit, or a SVEN-train-* folder beside the repository — on N
+ * of the same job, rules code and bots — the folder given with --kit, or a SVEN-train-* folder in AiTraining beside the repository — on N
  * processes at once (default: half the processor threads, fewer when memory is short), since the bots go on changing while
  * friends play an older kit; without such a kit, with this repository's bots when they are the games' (one process); and
  * otherwise not at all (said in the report, as are games whose check failed to run). Games taken are appended to
- * <out>/games.jsonl.gz (default: rl-runs/<job> beside the repository, one folder per job); a report (<out>/ingest-<time>.json,
+ * <out>/games.jsonl.gz (default: AiTraining/rl-runs/<job> beside the repository, one folder per job); a report (<out>/ingest-<time>.json,
  * and printed) says how many games of each volunteer and of each file were taken and why the others weren't.
  */
 import { spawn } from "node:child_process";
@@ -77,12 +77,16 @@ const isGame = (g: unknown): g is JobGame =>
   Array.isArray((g as JobGame).inputs) &&
   Array.isArray((g as JobGame).decks);
 
+/** The SVEN-train-* kit folders, kept in AiTraining beside the repository (none when that folder isn't there). */
+const KITS = join(ROOT, "..", "AiTraining");
+const kitFolders = (): string[] => (existsSync(KITS) ? readdirSync(KITS) : []).filter((n) => n.startsWith("SVEN-train-")).map((n) => join(KITS, n));
+
 /**
  * The jobs a recorded game can be checked against: this repository's, and the job.json of each kit of the same job and rules
- * code beside the repository (a kit carries the decks as they were when it was built: a sample deck edited since doesn't make
+ * code in AiTraining beside the repository (a kit carries the decks as they were when it was built: a sample deck edited since doesn't make
  * its games look changed by hand). Edit a job's decks or bots only under a new job id.
  */
-const kitJobs: Job[] = (option("--kit") ? [resolve(option("--kit")!)] : readdirSync(join(ROOT, "..")).filter((n) => n.startsWith("SVEN-train-")).map((n) => join(ROOT, "..", n))).flatMap((dir) => {
+const kitJobs: Job[] = (option("--kit") ? [resolve(option("--kit")!)] : kitFolders()).flatMap((dir) => {
   try {
     const kitJob = JSON.parse(readFileSync(join(dir, "job.json"), "utf8")) as Job;
     return jobs.has(kitJob.id) && rulesOfRecorded(kitJob.engine) === fingerprint ? [kitJob] : [];
@@ -124,9 +128,9 @@ const chosen = (seed: string) => parseInt(createHash("sha256").update(seed).dige
 /** A seed's inputs played again: by seed, the inputs as JSON. */
 type Again = Map<string, string>;
 
-/** A kit folder of this job, rules code and bots: --kit, or a SVEN-train-* folder beside the repository. */
+/** A kit folder of this job, rules code and bots: --kit, or a SVEN-train-* folder in AiTraining beside the repository. */
 function kitOf(jobId: string, bot: string): string | null {
-  const candidates = option("--kit") ? [resolve(option("--kit")!)] : readdirSync(join(ROOT, "..")).filter((n) => n.startsWith("SVEN-train-")).map((n) => join(ROOT, "..", n));
+  const candidates = option("--kit") ? [resolve(option("--kit")!)] : kitFolders();
   for (const dir of candidates) {
     try {
       const kitJob = JSON.parse(readFileSync(join(dir, "job.json"), "utf8")) as Job;
@@ -201,7 +205,7 @@ const take = (g: JobGame, file: string) => {
   if (!taken.has(g.job)) taken.set(g.job, []);
   taken.get(g.job)!.push(g);
 };
-const outOf = (jobId: string) => resolve(option("--out") ?? join(ROOT, "..", "rl-runs", jobId));
+const outOf = (jobId: string) => resolve(option("--out") ?? join(ROOT, "..", "AiTraining", "rl-runs", jobId));
 const files = filesIn(source);
 let rechecked = 0;
 let unchecked = 0;
@@ -304,7 +308,7 @@ for (const [jobId, games] of taken) {
   writeFileSync(join(dir, `ingest-${stamp}.json`), JSON.stringify({ source: resolve(source), files: files.length, recheckPercent: recheck, rechecked, unchecked, failures, engine: fingerprint, bots, report, byFile }, null, 1));
   console.log(`${jobId}: ${games.length} games taken into ${join(dir, "games.jsonl.gz")}`);
 }
-console.log(`${files.length} files; engine ${fingerprint}, bots ${bots}; played again from the seed: ${rechecked}${unchecked > 0 ? `; ${unchecked} chosen but not checked (no kit of their job, rules and bots beside the repository: --kit; or its check failed)` : ""}`);
+console.log(`${files.length} files; engine ${fingerprint}, bots ${bots}; played again from the seed: ${rechecked}${unchecked > 0 ? `; ${unchecked} chosen but not checked (no kit of their job, rules and bots in AiTraining beside the repository: --kit; or its check failed)` : ""}`);
 for (const f of failures) console.log(`  a check that failed to run: ${f}`);
 const line = (r: Counts) => {
   const rejected = Object.entries(r.rejected)

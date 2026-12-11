@@ -270,7 +270,7 @@ function refText(r: CardRef, def: string): string {
 }
 
 // The check against the engine: recorded games if there are, else generated ones.
-const recorded = ["stage1-v1", "stage1-holdout-v1"].map((r) => join(ROOT, "..", "rl-runs", r, "games.jsonl.gz")).filter(existsSync);
+const recorded = ["stage1-v1", "stage1-holdout-v1"].map((r) => join(ROOT, "..", "AiTraining", "rl-runs", r, "games.jsonl.gz")).filter(existsSync);
 function* positions(): Generator<GameSession> {
   if (recorded.length > 0) {
     for (const file of recorded) {

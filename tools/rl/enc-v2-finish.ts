@@ -537,7 +537,7 @@ export function finishV2(input: FinishV2Input): { lines: [boolean, string][]; me
   return { lines, meta, checks: v2checks, picked };
 }
 
-/** One line of the run registry (D:\SVE\rl-runs\registry.jsonl). */
+/** One line of the run registry (D:\SVE\AiTraining\rl-runs\registry.jsonl). */
 export function appendRegistry(file: string, entry: Record<string, unknown>): void {
   mkdirSync(join(file, ".."), { recursive: true });
   writeFileSync(file, JSON.stringify(entry) + "\n", { flag: "a" });

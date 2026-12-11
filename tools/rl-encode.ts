@@ -25,7 +25,7 @@
  * the checks C1–C24 (tools/rl/enc-v2-writer.ts). --compare-with <dir> compares every file with another encoding of the same
  * games (C22: 1 and 8 processes give the same bytes); --compare-to <dir> lists features always 0 there but not here (C19);
  * --pick-from <enc-v1 dir> prints that encoding's picked positions under v2.
- * Every run adds a line to ../rl-runs/registry.jsonl (the command, the code, the input and output, the checks), except with
+ * Every run adds a line to ../AiTraining/rl-runs/registry.jsonl (the command, the code, the input and output, the checks), except with
  * --no-registry (tests).
  */
 import { execFileSync, fork } from "node:child_process";
@@ -1163,7 +1163,7 @@ if (option("--worker") !== null) {
     writeFileSync(join(out, "report.txt"), `${report}\n${py[0] ? "通过" : "不通过"}  ${py[1]}\n`, "utf8");
   }
   // The run registry: one line per rl:* run (not for tests: --no-registry).
-  if (!args.includes("--no-registry")) appendRegistry(join(ROOT, "..", "rl-runs", "registry.jsonl"), {
+  if (!args.includes("--no-registry")) appendRegistry(join(ROOT, "..", "AiTraining", "rl-runs", "registry.jsonl"), {
     date: new Date(started).toISOString(),
     tool: "rl:encode",
     command: `rl:encode ${args.join(" ")}`,

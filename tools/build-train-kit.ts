@@ -3,7 +3,7 @@
  * A folder for friends who lend their computers: start.bat runs train.mjs (tools/train/kit.ts with the engine and bots in one
  * file), which plays games of the job and saves them in training/ until the window is closed. job.json is the job of
  * tools/rl/jobs/<job>.json with its decks written out and the engine and bot fingerprints of the code built (npm run
- * rl:ingest takes games of that code only). The default folder is SVEN-train-<job>-<version> beside the repository; it must
+ * rl:ingest takes games of that code only). The default folder is AiTraining/SVEN-train-<job>-<version> beside the repository; it must
  * not exist yet, or be empty.
  */
 import { execFileSync } from "node:child_process";
@@ -29,7 +29,7 @@ if (!existsSync(jobPath)) {
 }
 const gui = join(ROOT, "packages", "gui");
 const version = (JSON.parse(readFileSync(join(gui, "package.json"), "utf8")) as { version: string }).version;
-const out = resolve(option("--out") ?? join(ROOT, "..", `SVEN-train-${jobName}-${version}`));
+const out = resolve(option("--out") ?? join(ROOT, "..", "AiTraining", `SVEN-train-${jobName}-${version}`));
 if (existsSync(out) && readdirSync(out).length > 0) {
   console.error(`${out} already exists and isn't empty: choose another --out, or delete that folder first.`);
   process.exit(1);

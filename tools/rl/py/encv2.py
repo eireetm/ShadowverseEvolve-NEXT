@@ -4,7 +4,7 @@ This is the reference reader: pooled() follows packages/bot/src/encoder-v2.ts po
 check_encv2.py can compare it with the TypeScript one (check C20). Training reads the same arrays (a faster gather can be
 checked against this one).
 
-  enc = EncV2("D:/SVE/rl-runs/stage1-v1/enc-v2")
+  enc = EncV2("D:/SVE/AiTraining/rl-runs/stage1-v1/enc-v2")
   s = enc.sample(0)          # glob [163], cards [nc, 103], piles [np, 4], gdef [ng, 25] (the sample's game's rows)
   x = enc.pooled([0, 1, 2])  # int64 [3, 6739]
 """
