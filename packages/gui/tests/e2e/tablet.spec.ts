@@ -75,8 +75,20 @@ test("a tablet: the menus scroll, the deck builder works by tapping, a card is d
   const lit = page.locator(".sve-hand-own .sve-card-action");
   for (let step = 0; step < 200 && (await lit.count()) === 0; step++) {
     const kind = (await bar.getAttribute("data-decision"))!;
-    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) await page.waitForTimeout(30);
-    else await answer(page, kind);
+    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+      await page.waitForTimeout(30);
+      continue;
+    }
+    if (kind === "announcement") {
+      await answer(page, kind);
+      continue;
+    }
+    // After an answer, wait until the table shows the next update (the input count moves on), as monkey.spec does: the two
+    // reads above can straddle it (the redraw just answered read while busy, then not busy any more), and the decision
+    // answered would be answered again — its button gone, the click waits forever.
+    const inputs = await bar.getAttribute("data-inputs");
+    await answer(page, kind);
+    await expect.poll(async () => bar.getAttribute("data-inputs"), { intervals: [10, 20, 50] }).not.toBe(inputs);
   }
   const hand = await page.locator(".sve-hand-own [data-card]").count();
   const card = (await lit.first().boundingBox())!;
