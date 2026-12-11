@@ -695,7 +695,7 @@ export const OPTION_TEXT: Readonly<Record<string, OptionText>> = {
   // BP22-090
   "Put the top 2 cards of your deck into your cemetery": { card: "BP22-090", cn: "将自己的牌堆顶2张卡置于墓场", ja: "自分のデッキの上2枚を墓場に置く" },
   "Recover 2 play points": { card: "BP22-090", cn: "将自己的PP回复2点", ja: "自分のPPを2回復する" },
-  // CP05 (pre-release, data/preview.ts: no English text yet).
+  // CP05 (the scripts' labels; implemented from the Japanese text, data/preview.ts until 2026-12-10).
   // CP05-001
   "Engage 2 Granblue followers with an original cost of 5 on your field: costs 5 less": { card: "CP05-001", cn: "将场上的原始消费为5的2个碧蓝幻想类型·从者《横置》：将消费-5", ja: "場の元のコスト5のグラブル・フォロワー2体をアクト：コストを-5する" },
   // CP05-029 (without it the shorter "Summon a {0}" pattern would match first)

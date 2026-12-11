@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP13",
- "printings": 240,
+ "printings": 241,
  "cards": [
   {
    "id": "BP13-001",
@@ -2070,7 +2070,8 @@
    "id": "BP13-087",
    "printings": [
     "BP13-087",
-    "PR-414"
+    "PR-414",
+    "PR-600"
    ],
    "name": "Sanguine Necklace",
    "names": {
@@ -2166,8 +2167,8 @@
    "id": "BP13-091",
    "printings": [
     "BP13-091",
-    "PR-415",
-    "BP22-R14"
+    "BP22-R14",
+    "PR-415"
    ],
    "name": "Lunerian Paladin",
    "names": {
@@ -2191,8 +2192,8 @@
    "id": "BP13-092",
    "printings": [
     "BP13-092",
-    "PR-416",
-    "BP22-R15"
+    "BP22-R15",
+    "PR-416"
    ],
    "name": "Lunerian Paladin",
    "names": {

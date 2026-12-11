@@ -1,39 +1,39 @@
 // Shared pieces of CP05 card scripts (not a card: the file name has no set prefix).
 //
-// CP05 (Granblue Fantasy) is a pre-release set (data/preview.ts, 2026-11-24): its cards are implemented from the Japanese
-// text (the Chinese text checked against it), and its card names are the Japanese ones until the English data is out, when
-// these constants become the English names. Every script names CP05 cards through them. Its rules (uncapping, treasures,
-// 全属性) are in the Japanese rules v1.29.0 only: they are cited "CR JP <number>".
+// CP05 (Granblue Fantasy) was a pre-release set from 2026-11-24 (data/preview.ts): its cards are implemented from the
+// Japanese text (the Chinese text checked against it). Since 2026-12-10 it is built from the scraped data, whose English
+// names (a community translation) are the card names. Every script names CP05 cards through these constants. Its rules
+// (uncapping, treasures, 全属性) are in the Japanese rules v1.29.0 only: they are cited "CR JP <number>".
 import type { CardId, PlayerId } from "../../model/ids";
 import type { GameReader } from "../../engine/query";
 import { hasTrait, isFollower, isQuickActivatedFollower, traitOf } from "../targets";
 
 // Treasures (CR JP 14.6.1) and the other tokens.
-export const FIRE_ELEMENT = "火晶のエレメント"; // CP05-T09
-export const WATER_ELEMENT = "水晶のエレメント"; // CP05-T10
-export const EARTH_ELEMENT = "土晶のエレメント"; // CP05-T11
-export const WIND_ELEMENT = "風晶のエレメント"; // CP05-T12
-export const LIGHT_ELEMENT = "光晶のエレメント"; // CP05-T13
-export const DARK_ELEMENT = "闇晶のエレメント"; // CP05-T14
-export const HIHIIROKANE = "ヒヒイロカネ"; // CP05-T15
-export const KUMUYU = "ガンパウダーミキサー・クムユ"; // CP05-T01
-export const FIL = "フィル"; // CP05-T02 (a spell token)
-export const LANCELOT = "俊英の双剣士・ランスロット"; // CP05-T03
-export const VANE = "不撓不屈の騎士・ヴェイン"; // CP05-T04
-export const SIEGFRIED = "竜殺しの騎士・ジークフリート"; // CP05-T05
-export const PERCIVAL = "炎帝・パーシヴァル"; // CP05-T06
-export const HAKUTAKU = "ハクタク"; // CP05-T07
-export const ARS_MAGNA = "アルス・マグナ"; // CP05-T08 (a spell token)
+export const FIRE_ELEMENT = "Fire Quartz"; // CP05-T09 火晶のエレメント
+export const WATER_ELEMENT = "Water Quartz"; // CP05-T10 水晶のエレメント
+export const EARTH_ELEMENT = "Earth Quartz"; // CP05-T11 土晶のエレメント
+export const WIND_ELEMENT = "Wind Quartz"; // CP05-T12 風晶のエレメント
+export const LIGHT_ELEMENT = "Light Quartz"; // CP05-T13 光晶のエレメント
+export const DARK_ELEMENT = "Dark Quartz"; // CP05-T14 闇晶のエレメント
+export const HIHIIROKANE = "Gold Brick"; // CP05-T15 ヒヒイロカネ
+export const KUMUYU = "Camieux, Gunpowder Gal"; // CP05-T01 ガンパウダーミキサー・クムユ
+export const FIL = "Fil"; // CP05-T02 フィル (a spell token)
+export const LANCELOT = "Lancelot, Twinfang Prodigy"; // CP05-T03 俊英の双剣士・ランスロット
+export const VANE = "Vane, Indomitable Knight"; // CP05-T04 不撓不屈の騎士・ヴェイン
+export const SIEGFRIED = "Siegfried, Dragonslayer"; // CP05-T05 竜殺しの騎士・ジークフリート
+export const PERCIVAL = "Percival, Lord of Flames"; // CP05-T06 炎帝・パーシヴァル
+export const HAKUTAKU = "Bai Ze"; // CP05-T07 ハクタク
+export const ARS_MAGNA = "Ars Magna"; // CP05-T08 アルス・マグナ (a spell token)
 
 // Cards other cards name.
-export const ZETA = "真紅の穿光・ゼタ"; // CP05-025
-export const ARTHUR = "眠れる輝竜・アーサー"; // CP05-033
-export const MORDRED = "眠れる獅子・モルドレッド"; // CP05-034
-export const ZOOEY = "大いなる調停者・ゾーイ"; // CP05-055
-export const MEG = "どこにでもいるフツーの女の子・メグ"; // CP05-059
-export const SEOX = "神狼・シス"; // CP05-072
-export const VIRA = "狂恋の華鎧・ヴィーラ"; // CP05-094
-export const GRAN_AND_DJEETA = "グラン＆ジータ"; // CP05-107
+export const ZETA = "Zeta, Crimson Lancer"; // CP05-025 真紅の穿光・ゼタ
+export const ARTHUR = "Arthur, Slumbering Dragon"; // CP05-033 眠れる輝竜・アーサー
+export const MORDRED = "Mordred, Slumbering Lion"; // CP05-034 眠れる獅子・モルドレッド
+export const ZOOEY = "Zooey, Arbiter of the Skies"; // CP05-055 大いなる調停者・ゾーイ
+export const MEG = "Meg, Girl Next Door"; // CP05-059 どこにでもいるフツーの女の子・メグ
+export const SEOX = "Seox, Heavenly Howl"; // CP05-072 神狼・シス
+export const VIRA = "Vira, Knight Fanatic"; // CP05-094 狂恋の華鎧・ヴィーラ
+export const GRAN_AND_DJEETA = "Gran & Djeeta"; // CP05-107 グラン＆ジータ
 
 /** The element of each attribute (CP05-T09 … T14), by the trait its ability selects. */
 export const ELEMENT_OF: Readonly<Record<string, string>> = {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { drive, type Driver, type DriveSpec } from "../../../src/testing";
 import { cardEngine } from "../../helpers";
 
-// CP05 Forestcraft (001–018, T01, T02). CP05 (Granblue Fantasy) is a pre-release set: its cards have their Japanese names.
+// CP05 Forestcraft (001–018, T01, T02). CP05 (Granblue Fantasy) is implemented from its Japanese text; the names here are Japanese.
 // V1 is 1c 2/2, V3 3c 3/4, V5 5c 5/5 (Neutral). Treasures in the EX area (CR JP 14.6.4): T09 火晶, T10 水晶, T11 土晶, T12 風晶,
 // T13 光晶, T14 闇晶 — an element uncaps a follower of its attribute, or final-uncaps instead one already uncapped with Final
 // Uncap; T15 ヒヒイロカネ uncaps a Granblue follower and also final-uncaps one with Final Uncap. 001 ソーン has Final Uncap: it

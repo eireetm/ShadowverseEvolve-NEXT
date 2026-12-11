@@ -1,13 +1,14 @@
 {
  "format": 2,
  "set": "BP21",
- "printings": 253,
+ "printings": 259,
  "cards": [
   {
    "id": "BP21-001",
    "printings": [
     "BP21-001",
-    "BP21-SL01"
+    "BP21-SL01",
+    "SCS02-001"
    ],
    "name": "Castelle, Budding Mage",
    "names": {
@@ -412,7 +413,8 @@
   {
    "id": "BP21-018",
    "printings": [
-    "BP21-018"
+    "BP21-018",
+    "PR-595"
    ],
    "name": "Wild Profusion",
    "names": {
@@ -969,7 +971,8 @@
   {
    "id": "BP21-041",
    "printings": [
-    "BP21-041"
+    "BP21-041",
+    "PR-607"
    ],
    "name": "Grea, Crimson Promise",
    "names": {
@@ -993,7 +996,8 @@
   {
    "id": "BP21-042",
    "printings": [
-    "BP21-042"
+    "BP21-042",
+    "PR-608"
    ],
    "name": "Grea, Crimson Promise",
    "names": {
@@ -2158,7 +2162,8 @@
    "id": "BP21-091",
    "printings": [
     "BP21-091",
-    "BP21-SL21"
+    "BP21-SL21",
+    "PR-647"
    ],
    "name": "Verdilia, Rogue Professor",
    "names": {
@@ -2182,7 +2187,8 @@
    "id": "BP21-092",
    "printings": [
     "BP21-092",
-    "BP21-SL22"
+    "BP21-SL22",
+    "PR-648"
    ],
    "name": "Verdilia, Rogue Professor",
    "names": {

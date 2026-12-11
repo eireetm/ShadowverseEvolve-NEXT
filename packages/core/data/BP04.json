@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP04",
- "printings": 243,
+ "printings": 245,
  "cards": [
   {
    "id": "BP04-001",
@@ -187,7 +187,8 @@
    "id": "BP04-010",
    "printings": [
     "BP04-010",
-    "BP04-P02"
+    "BP04-P02",
+    "PR-653"
    ],
    "name": "Sukuna, Brave and Small",
    "names": {
@@ -210,7 +211,8 @@
    "id": "BP04-011",
    "printings": [
     "BP04-011",
-    "BP04-P03"
+    "BP04-P03",
+    "PR-654"
    ],
    "name": "Sukuna, Brave and Small",
    "names": {

@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP19",
- "printings": 213,
+ "printings": 216,
  "cards": [
   {
    "id": "BP19-001",
@@ -881,6 +881,7 @@
    "printings": [
     "BP19-038",
     "BP19-SL10",
+    "SCS02-003",
     "PR-557"
    ],
    "name": "Sephie, Depraved Convict",
@@ -2108,7 +2109,8 @@
   {
    "id": "BP19-090",
    "printings": [
-    "BP19-090"
+    "BP19-090",
+    "PR-590"
    ],
    "name": "Howling Scream",
    "names": {
@@ -2603,7 +2605,8 @@
    "printings": [
     "BP19-111",
     "BP19-SL27",
-    "BP19-U07"
+    "BP19-U07",
+    "SCS02-009"
    ],
    "name": "Cutthroat, Discord Convict",
    "names": {

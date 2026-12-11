@@ -15,6 +15,8 @@ import { CardDataError } from "./errors";
 export { CardDataError };
 
 const EVOLVED_SUFFIX = " (Evolved)";
+/** The promotional set, whose printings come out throughout and reprint cards of every set (groupPrintings). */
+const PROMO_SET = "PR";
 
 export type { TextSource };
 
@@ -422,7 +424,9 @@ function printingRank(p: string): number {
  * to them. The canonical printing (definition id) is chosen by: earlier set in `supported`
  * (new sets are appended, so existing ids never change), then printings under the card's own
  * name before alternate-name printings (CR 2.13), then regular > token > leader > other
- * numbering, then lexical order.
+ * numbering, then lexical order. The promotional set PR keeps growing in the middle of the list:
+ * it ranks after the other supported sets, so a new promotional reprint of a later set's card
+ * (PR-592 of BP22-008, PR-622 of CP05-048) doesn't take that card's id.
  */
 export function groupPrintings(printings: readonly NormalizedPrinting[], supported: readonly string[]): GroupResult {
   // CR 5.16.1.1.1 — an evolved card without " (Evolved)" whose Japanese name is a base card's has lost the suffix
@@ -443,6 +447,7 @@ export function groupPrintings(printings: readonly NormalizedPrinting[], support
     else groups.set(key, [p]);
   }
   const setRank = (s: string) => {
+    if (s === PROMO_SET && supported.includes(s)) return supported.length - 0.5; // after the other supported sets
     const i = supported.indexOf(s);
     return i === -1 ? supported.length : i;
   };

@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP16",
- "printings": 251,
+ "printings": 255,
  "cards": [
   {
    "id": "BP16-001",
@@ -156,7 +156,8 @@
   {
    "id": "BP16-007",
    "printings": [
-    "BP16-007"
+    "BP16-007",
+    "PR-626"
    ],
    "name": "Lily, Crystallian Innocence",
    "names": {
@@ -1048,7 +1049,8 @@
    "id": "BP16-045",
    "printings": [
     "BP16-045",
-    "BP16-P11"
+    "BP16-P11",
+    "PR-591"
    ],
    "name": "Homework Time!",
    "names": {
@@ -1329,7 +1331,8 @@
    "id": "BP16-057",
    "printings": [
     "BP16-057",
-    "BP16-SL15"
+    "BP16-SL15",
+    "PR-587"
    ],
    "name": "Burnite, Anathema of Flame",
    "names": {
@@ -1353,7 +1356,8 @@
    "id": "BP16-058",
    "printings": [
     "BP16-058",
-    "BP16-SL16"
+    "BP16-SL16",
+    "PR-588"
    ],
    "name": "Burnite, Anathema of Flame",
    "names": {

@@ -229,22 +229,61 @@ export const DATA_FIXES: Readonly<Record<string, DataFix>> = {
   "CP04-SP12c": { treated_as: "Nozomi" },
   "CP04-U12": { treated_as: "Nozomi" },
   // CP05's SP / SSP / U printings of six cards carry another big name, with the card name in small type above it
-  // (D:\SVE\CP05\CP05-SP01.png: 狂恋の華鎧・ヴィーラ above 誓約の騎士・ヴィーラ＆カタリナ; SP02: 天司長の後継・サンダルフォン; U03:
-  // 天星剣王・シエテ; U05: 魔弾の射手・エッセル; U07: 大いなる調停者・ゾーイ; U11: グラン＆ジータ), and that card's texts, class,
-  // stats and traits — the same case as CP02's unit printings (decided by the project owner). Pre-release data
-  // (data/preview.ts): the card names are the Japanese ones until the English data is out.
+  // (assets/CP05-SP01/CP05-SP01.webp: 狂恋の華鎧・ヴィーラ above 誓約の騎士・ヴィーラ＆カタリナ; SP02: 天司長の後継・サンダルフォン;
+  // U03: 天星剣王・シエテ; U05: 魔弾の射手・エッセル; U07: 大いなる調停者・ゾーイ; U11: グラン＆ジータ), and that card's texts, class,
+  // stats and traits — the same case as CP02's unit printings (decided by the project owner).
   ...Object.fromEntries(
     (
       [
-        ["狂恋の華鎧・ヴィーラ", ["SP01", "SSP01a", "SSP01b"]],
-        ["天司長の後継・サンダルフォン", ["SP02", "SSP02a", "SSP02b"]],
-        ["天星剣王・シエテ", ["U03"]],
-        ["魔弾の射手・エッセル", ["U05"]],
-        ["大いなる調停者・ゾーイ", ["U07"]],
-        ["グラン＆ジータ", ["U11"]],
+        ["Vira, Knight Fanatic", ["SP01", "SSP01a", "SSP01b"]], // CP05-094
+        ["Sandalphon, Primarch Successor", ["SP02", "SSP02a", "SSP02b"]], // CP05-106
+        ["Seofon, Star Sword Sovereign", ["U03"]], // CP05-019
+        ["Tien, Treacherous Trigger", ["U05"]], // CP05-037
+        ["Zooey, Arbiter of the Skies", ["U07"]], // CP05-055
+        ["Gran & Djeeta", ["U11"]], // CP05-107
       ] as const
     ).flatMap(([name, printings]) => printings.map((p) => [`CP05-${p}`, { treated_as: name }])),
   ),
+  // CP05's evolved cards whose English name lacks the " (Evolved)" suffix (106's has a line break before it): the evolved card
+  // of the same Japanese name, type, stats and text (CR 5.16.1.1.1; the data names evolved cards "<name> (Evolved)").
+  ...Object.fromEntries(
+    (
+      [
+        ["Fiorito, Muscles in Bloom (Evolved)", ["032", "P24"]],
+        ["Arulumaya, Mystic Seer (Evolved)", ["046", "GBF32", "P34"]],
+        ["Sandalphon, Primarch Successor (Evolved)", ["106", "GBF67", "SL26"]],
+      ] as const
+    ).flatMap(([name_en, printings]) => printings.map((p) => [`CP05-${p}`, { name_en }])),
+  ),
+  // PR-630–646: Japan-only promotional printings of CP05 cards under another big name, with the card name in small type above
+  // it (assets/PR-644/PR-644.webp: 真紅の穿光・ゼタ above 真紅と群青・ゼタ＆ベアトリクス), and that card's text, class, stats and
+  // traits (the project owner, 2026-12-10: reprints of CP05 cards). Their scraped files had the Japanese name and text in the
+  // English fields only; they were completed by hand from the CP05 cards' files.
+  ...Object.fromEntries(
+    (
+      [
+        ["Arthur, Slumbering Dragon", ["630"]], // CP05-033 眠れる輝竜・アーサー
+        ["Mordred, Slumbering Lion", ["631"]], // CP05-034 眠れる獅子・モルドレッド
+        ["Elmott, Pyrestarter", ["632"]], // CP05-051 炎獄の葬送者・エルモート
+        ["Sophia, Pious Pilgrim", ["633", "634"]], // CP05-101 / 102 星跡の巡礼者・ソフィア
+        ["Cagliostro, Adorable Genius", ["635", "636"]], // CP05-041 / 042 開闢の錬金術師・カリオストロ
+        ["Vaseraga, Shadowed Scythe", ["637"]], // CP05-082 冥闇の剛刃・バザラガ
+        ["Vira, Knight Fanatic", ["638", "639"]], // CP05-093 / 094 狂恋の華鎧・ヴィーラ
+        ["Katalina, Sky Guardian", ["640"]], // CP05-111 蒼天の守護騎士・カタリナ
+        ["Vyrn, Li'l Red Dragon", ["641", "642"]], // CP05-108 / 109 小さき赤き竜・ビィ
+        ["Lyria, Azure Maiden", ["643"]], // CP05-110 蒼の少女・ルリア
+        ["Zeta, Crimson Lancer", ["644"]], // CP05-025 真紅の穿光・ゼタ
+        ["Meg, Girl Next Door", ["645"]], // CP05-059 どこにでもいるフツーの女の子・メグ
+        ["Gran & Djeeta", ["646"]], // CP05-107 グラン＆ジータ
+      ] as const
+    ).flatMap(([name, printings]) => printings.map((p) => [`PR-${p}`, { treated_as: name }])),
+  ),
+  // PR-624 prints 懇切の呪い・スージー with カースメーカー・スージー in small type above it (assets/PR-624/PR-624.webp), and its text,
+  // class, stats and traits: BP22-079 "Suzy, Hexcaster (Evolved)".
+  "PR-624": { treated_as: "Suzy, Hexcaster" },
+  // PR-626's English name spells the trait "Crystalian"; the card is BP16-007 "Lily, Crystallian Innocence" (the same Japanese
+  // name ピュアクリスタリア・リリィ, stats and text).
+  "PR-626": { name_en: "Lily, Crystallian Innocence" },
   // The leader 〔プリンセスフォーム〕ペコリーヌ is listed as Forestcraft; its printed class icon is Swordcraft's crown
   // (assets/CP04-PR02/CP04-PR02.webp; Forestcraft's is the leaf of CP04-PR01), as for CP04-PR09 of the same name.
   "CP04-PR02": { class: "Swordcraft" },
@@ -336,9 +375,15 @@ export const DATA_FIXES: Readonly<Record<string, DataFix>> = {
   "BP06-T01": { effect_cn: "【灵气】" },
   // Chinese texts the scraped data has wrong (errata the players reported; the rules data and the scripts were right). BP21-103
   // (both printings): 「これの体力を+したとき」 is this card's defense, not the leader's. BP10-026: 「自分の墓場の他のヒーロー・カード」
-  // counts the other Heroic cards.
+  // counts the other Heroic cards. BP20-T02: 「自分のメインフェイズが来たとき」 is the main phase, not the end phase (the project
+  // owner, 2026-12-10: only the Chinese text was wrong; the scraped Chinese data has since been corrected to this; P61 has none).
   "BP21-103": { effect_cn: BP21_103_CN },
   "BP21-P56": { effect_cn: BP21_103_CN },
+  "BP20-T02": {
+    effect_cn:
+      "当自己的主要阶段到来时或自己将财宝类型·卡片融合时或自己将财宝类型·卡片使用时，将1个归还指示物置于到这张卡上。" +
+      "如果这张卡的归还指示物为8个及以上的话，使这张卡消失。从自己的牌堆之中搜寻1张盗贼类型·卡片，并加入手牌。",
+  },
   "BP10-026": {
     effect_cn:
       "《起动》《消费1》将墓场中的这张卡消失：给予敌方的全体主战者各3点伤害。这个能力在「自己的墓场中的其他的英雄类型·卡片」为5张及以上的话才可使用。\n" +

@@ -1,7 +1,7 @@
 import { describe } from "vitest";
 import { setSmokeTests } from "./set-smoke";
 
-// CP05 (Granblue Fantasy) is a pre-release set (data/preview.ts): its cards have their Japanese names. Every treasure (CP05-T09
+// CP05 (Granblue Fantasy) is implemented from its Japanese text. Every treasure (CP05-T09
 // … T15, used from the EX area) can select the 全属性 Granblue follower with Final Uncap on the player's field (CP05-110: an
 // element's attribute references 全属性, CR JP 14.6.2.2). It starts not uncapped, so an element (T10 … T14) uncaps it and
 // ヒヒイロカネ (T15) uncaps and final-uncaps it (CR JP 14.6.4); for CP05-T09 it starts uncapped (by another fire element), so

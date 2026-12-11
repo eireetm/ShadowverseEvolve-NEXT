@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP03",
- "printings": 244,
+ "printings": 245,
  "cards": [
   {
    "id": "BP03-001",
@@ -1731,7 +1731,8 @@
    "printings": [
     "BP03-076",
     "BP03-P21",
-    "EBD03-010"
+    "EBD03-010",
+    "PR-620"
    ],
    "name": "Odile, Black Swan",
    "names": {

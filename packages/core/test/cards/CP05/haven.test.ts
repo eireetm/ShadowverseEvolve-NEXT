@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { drive, type DriveSpec, type Driver, type FieldCardSpec } from "../../../src/testing";
 import { cardEngine } from "../../helpers";
 
-// CP05 Havencraft (089–104). A pre-release set with Japanese names (data/preview.ts); its rules (uncapping, treasures, 全属性)
+// CP05 Havencraft (089–104), implemented from its Japanese text; its rules (uncapping, treasures, 全属性)
 // are the Japanese rules v1.29.0 only (CR JP 14.6). T10 / T11 / T12 / T13 are the water / earth / wind / light elements, T15
 // ヒヒイロカネ. V1 is 1c 2/2, V3 3c 3/4, V5 5c 5/5 (Neutral). CP05-107 … 110 are 全属性; CP05-090, 095, 099 are this class's
 // Granblue followers of original cost 5.

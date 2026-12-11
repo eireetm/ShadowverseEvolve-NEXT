@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP10",
- "printings": 218,
+ "printings": 219,
  "cards": [
   {
    "id": "BP10-001",
@@ -1451,7 +1451,8 @@
   {
    "id": "BP10-062",
    "printings": [
-    "BP10-062"
+    "BP10-062",
+    "PR-616"
    ],
    "name": "Eternal Whale",
    "names": {

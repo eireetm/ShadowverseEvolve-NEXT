@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "CP05",
- "printings": 356,
+ "printings": 382,
  "cards": [
   {
    "id": "CP05-001",
@@ -11,9 +11,9 @@
     "CP05-SL01",
     "CP05-U01"
    ],
-   "name": "魔眼の狩人・ソーン",
+   "name": "Tweyen, Dark Huntress",
    "names": {
-    "en": "unavailable",
+    "en": "Tweyen, Dark Huntress",
     "cn": "魔眼的猎手·苏恩",
     "ja": "魔眼の狩人・ソーン"
    },
@@ -22,7 +22,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 3,
    "defense": 3,
@@ -39,9 +38,9 @@
     "CP05-GBF02",
     "CP05-SL02"
    ],
-   "name": "調和の舞手・ユエル＆ソシエ",
+   "name": "Yuel & Societte, Dancing Duo",
    "names": {
-    "en": "unavailable",
+    "en": "Yuel & Societte, Dancing Duo",
     "cn": "调和的舞者·尤艾尔&苏丝雅",
     "ja": "調和の舞手・ユエル＆ソシエ"
    },
@@ -50,7 +49,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
@@ -67,9 +65,9 @@
     "CP05-GBF03",
     "CP05-SL03"
    ],
-   "name": "風の理・イーウィヤ",
+   "name": "Ewiyar, Wind Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Ewiyar, Wind Personified",
     "cn": "风之法则·艾云尼亚",
     "ja": "風の理・イーウィヤ"
    },
@@ -78,7 +76,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -96,9 +93,9 @@
     "CP05-SL04",
     "CP05-U02"
    ],
-   "name": "風の理・イーウィヤ",
+   "name": "Ewiyar, Wind Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Ewiyar, Wind Personified",
     "cn": "风之法则·艾云尼亚",
     "ja": "風の理・イーウィヤ"
    },
@@ -107,7 +104,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 2,
    "defense": 2,
@@ -124,9 +120,9 @@
     "CP05-GBF05",
     "CP05-P01"
    ],
-   "name": "絢爛の紡ぎ手・コルワ",
+   "name": "Korwa, Ravishing Designer",
    "names": {
-    "en": "unavailable",
+    "en": "Korwa, Ravishing Designer",
     "cn": "绚丽的纺织者·歌露瓦",
     "ja": "絢爛の紡ぎ手・コルワ"
    },
@@ -135,7 +131,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -151,9 +146,9 @@
     "CP05-GBF06",
     "CP05-P02"
    ],
-   "name": "絢爛の紡ぎ手・コルワ",
+   "name": "Korwa, Ravishing Designer",
    "names": {
-    "en": "unavailable",
+    "en": "Korwa, Ravishing Designer",
     "cn": "绚丽的纺织者·歌露瓦",
     "ja": "絢爛の紡ぎ手・コルワ"
    },
@@ -162,7 +157,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -178,9 +172,9 @@
     "CP05-GBF07",
     "CP05-P03"
    ],
-   "name": "奮励の儁秀・シルヴァ",
+   "name": "Silva, Ardent Sniper",
    "names": {
-    "en": "unavailable",
+    "en": "Silva, Ardent Sniper",
     "cn": "奋勉的俊秀·席尔瓦",
     "ja": "奮励の儁秀・シルヴァ"
    },
@@ -189,7 +183,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 7,
    "attack": 5,
    "defense": 5,
@@ -205,9 +198,9 @@
     "CP05-GBF08",
     "CP05-P04"
    ],
-   "name": "虹色の弓使い・クピタン",
+   "name": "Cupitan, Iridescent Archer",
    "names": {
-    "en": "unavailable",
+    "en": "Cupitan, Iridescent Archer",
     "cn": "幻彩弓手·丘比丹",
     "ja": "虹色の弓使い・クピタン"
    },
@@ -216,7 +209,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 0,
    "defense": 4,
@@ -232,9 +224,9 @@
     "CP05-GBF09",
     "CP05-P05"
    ],
-   "name": "清新なる銃設計士・ククル",
+   "name": "Cucouroux, Green Gunsmith",
    "names": {
-    "en": "unavailable",
+    "en": "Cucouroux, Green Gunsmith",
     "cn": "清新的枪械设计师·库库璐",
     "ja": "清新なる銃設計士・ククル"
    },
@@ -243,7 +235,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -259,9 +250,9 @@
     "CP05-GBF10",
     "CP05-P06"
    ],
-   "name": "清新なる銃設計士・ククル",
+   "name": "Cucouroux, Green Gunsmith",
    "names": {
-    "en": "unavailable",
+    "en": "Cucouroux, Green Gunsmith",
     "cn": "清新的枪械设计师·库库璐",
     "ja": "清新なる銃設計士・ククル"
    },
@@ -270,7 +261,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -286,9 +276,9 @@
     "CP05-GBF11",
     "CP05-P07"
    ],
-   "name": "天禀の射手・メーテラ",
+   "name": "Metera, Peerless Shot",
    "names": {
-    "en": "unavailable",
+    "en": "Metera, Peerless Shot",
     "cn": "天赋的射手·梅提拉",
     "ja": "天禀の射手・メーテラ"
    },
@@ -297,7 +287,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 3,
    "defense": 3,
@@ -313,9 +302,9 @@
     "CP05-GBF12",
     "CP05-P08"
    ],
-   "name": "美粧の乙女・クロエ",
+   "name": "Chloe, What a Gal",
    "names": {
-    "en": "unavailable",
+    "en": "Chloe, What a Gal",
     "cn": "美妆少女·克洛伊",
     "ja": "美粧の乙女・クロエ"
    },
@@ -324,7 +313,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -339,9 +327,9 @@
     "CP05-013",
     "CP05-P09"
    ],
-   "name": "緋焔の踊り子・アンスリア",
+   "name": "Anthuria, Toe-Tapping Torch",
    "names": {
-    "en": "unavailable",
+    "en": "Anthuria, Toe-Tapping Torch",
     "cn": "绯焰舞姬·安苏莉娅",
     "ja": "緋焔の踊り子・アンスリア"
    },
@@ -350,7 +338,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
@@ -365,9 +352,9 @@
     "CP05-014",
     "CP05-P10"
    ],
-   "name": "緋焔の踊り子・アンスリア",
+   "name": "Anthuria, Toe-Tapping Torch",
    "names": {
-    "en": "unavailable",
+    "en": "Anthuria, Toe-Tapping Torch",
     "cn": "绯焰舞姬·安苏莉娅",
     "ja": "緋焔の踊り子・アンスリア"
    },
@@ -376,7 +363,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
@@ -391,9 +377,9 @@
     "CP05-015",
     "CP05-P11"
    ],
-   "name": "フォレストレンジャー・ウェルダー",
+   "name": "Walder, Forest Ranger",
    "names": {
-    "en": "unavailable",
+    "en": "Walder, Forest Ranger",
     "cn": "森林游侠·维尔达",
     "ja": "フォレストレンジャー・ウェルダー"
    },
@@ -402,7 +388,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 2,
    "defense": 1,
@@ -417,9 +402,9 @@
     "CP05-016",
     "CP05-P12"
    ],
-   "name": "愛憎の舞手・コウ＆ヨウ",
+   "name": "Kou & You, Love and Hatred",
    "names": {
-    "en": "unavailable",
+    "en": "Kou & You, Love and Hatred",
     "cn": "爱恨舞者·晧&曜",
     "ja": "愛憎の舞手・コウ＆ヨウ"
    },
@@ -428,7 +413,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 7,
    "attack": 7,
    "defense": 6,
@@ -444,9 +428,9 @@
     "CP05-017",
     "CP05-P13"
    ],
-   "name": "カワイイ花マル・マナマル",
+   "name": "Manamel, Super Cutest",
    "names": {
-    "en": "unavailable",
+    "en": "Manamel, Super Cutest",
     "cn": "可爱如琬似花·玛娜玛尔",
     "ja": "カワイイ花マル・マナマル"
    },
@@ -455,7 +439,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 1,
    "defense": 1,
@@ -468,11 +451,12 @@
    "id": "CP05-018",
    "printings": [
     "CP05-018",
-    "CP05-P14"
+    "CP05-P14",
+    "PR-629"
    ],
-   "name": "箒星",
+   "name": "Comet Drive",
    "names": {
-    "en": "unavailable",
+    "en": "Comet Drive",
     "cn": "彗星",
     "ja": "箒星"
    },
@@ -481,7 +465,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": null,
    "defense": null,
@@ -498,9 +481,9 @@
     "CP05-SL05",
     "CP05-U03"
    ],
-   "name": "天星剣王・シエテ",
+   "name": "Seofon, Star Sword Sovereign",
    "names": {
-    "en": "unavailable",
+    "en": "Seofon, Star Sword Sovereign",
     "cn": "天星剑王·席耶提",
     "ja": "天星剣王・シエテ"
    },
@@ -509,7 +492,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 3,
    "defense": 3,
@@ -520,7 +502,7 @@
    ],
    "alternateNames": {
     "CP05-U03": {
-     "en": "unavailable",
+     "en": "Seofon, Leader of the Eternals",
      "cn": "十天众头目·席耶提",
      "ja": "十天衆の頭目・シエテ"
     }
@@ -533,9 +515,9 @@
     "CP05-GBF14",
     "CP05-SL06"
    ],
-   "name": "刀神・オクトー",
+   "name": "Eahta, God of the Blade",
    "names": {
-    "en": "unavailable",
+    "en": "Eahta, God of the Blade",
     "cn": "刀神·欧克托",
     "ja": "刀神・オクトー"
    },
@@ -544,7 +526,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 8,
    "attack": 5,
    "defense": 5,
@@ -561,9 +542,9 @@
     "CP05-GBF15",
     "CP05-SL07"
    ],
-   "name": "光の理・ル・オー",
+   "name": "Lu Woh, Light Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Lu Woh, Light Personified",
     "cn": "光之法则·龙敖",
     "ja": "光の理・ル・オー"
    },
@@ -572,7 +553,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 3,
    "defense": 3,
@@ -590,9 +570,9 @@
     "CP05-SL08",
     "CP05-U04"
    ],
-   "name": "光の理・ル・オー",
+   "name": "Lu Woh, Light Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Lu Woh, Light Personified",
     "cn": "光之法则·龙敖",
     "ja": "光の理・ル・オー"
    },
@@ -601,7 +581,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
@@ -618,9 +597,9 @@
     "CP05-GBF17",
     "CP05-P15"
    ],
-   "name": "揺らぎの斬姫・ナルメア",
+   "name": "Narmaya, Ephemeral Blade",
    "names": {
-    "en": "unavailable",
+    "en": "Narmaya, Ephemeral Blade",
     "cn": "幻形的斩姬·娜鲁梅亚",
     "ja": "揺らぎの斬姫・ナルメア"
    },
@@ -629,7 +608,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
@@ -646,9 +624,9 @@
     "CP05-GBF18",
     "CP05-P16"
    ],
-   "name": "揺らぎの斬姫・ナルメア",
+   "name": "Narmaya, Ephemeral Blade",
    "names": {
-    "en": "unavailable",
+    "en": "Narmaya, Ephemeral Blade",
     "cn": "幻形的斩姬·娜鲁梅亚",
     "ja": "揺らぎの斬姫・ナルメア"
    },
@@ -657,7 +635,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
@@ -672,11 +649,12 @@
    "printings": [
     "CP05-025",
     "CP05-GBF19",
-    "CP05-P17"
+    "CP05-P17",
+    "PR-644"
    ],
-   "name": "真紅の穿光・ゼタ",
+   "name": "Zeta, Crimson Lancer",
    "names": {
-    "en": "unavailable",
+    "en": "Zeta, Crimson Lancer",
     "cn": "鲜红的穿光·瑟塔",
     "ja": "真紅の穿光・ゼタ"
    },
@@ -685,14 +663,20 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 4,
    "defense": 4,
    "traits": [
     "グラブル",
     "火属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-644": {
+     "en": "Zeta, Crimson Lancer",
+     "cn": "鲜红的穿光·瑟塔",
+     "ja": "真紅と群青・ゼタ＆ベアトリクス"
+    }
+   }
   },
   {
    "id": "CP05-026",
@@ -700,9 +684,9 @@
     "CP05-026",
     "CP05-P18"
    ],
-   "name": "ドラゴンナイツ",
+   "name": "Dragon Knights",
    "names": {
-    "en": "unavailable",
+    "en": "Dragon Knights",
     "cn": "龙骑士的集结",
     "ja": "ドラゴンナイツ"
    },
@@ -711,7 +695,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": null,
    "defense": null,
@@ -730,9 +713,9 @@
     "CP05-GBF20",
     "CP05-P19"
    ],
-   "name": "サムライドリーマー・ミリン",
+   "name": "Mirin, Samurai Dreamer",
    "names": {
-    "en": "unavailable",
+    "en": "Mirin, Samurai Dreamer",
     "cn": "武魂梦想家·味琳",
     "ja": "サムライドリーマー・ミリン"
    },
@@ -741,7 +724,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -757,9 +739,9 @@
     "CP05-GBF21",
     "CP05-P20"
    ],
-   "name": "サムライドリーマー・ミリン",
+   "name": "Mirin, Samurai Dreamer",
    "names": {
-    "en": "unavailable",
+    "en": "Mirin, Samurai Dreamer",
     "cn": "武魂梦想家·味琳",
     "ja": "サムライドリーマー・ミリン"
    },
@@ -768,7 +750,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -784,9 +765,9 @@
     "CP05-GBF22",
     "CP05-P21"
    ],
-   "name": "不滅の群青・ベアトリクス",
+   "name": "Beatrix, Undying Blue",
    "names": {
-    "en": "unavailable",
+    "en": "Beatrix, Undying Blue",
     "cn": "不灭的群青·贝雅特丽丝",
     "ja": "不滅の群青・ベアトリクス"
    },
@@ -795,7 +776,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 6,
    "attack": 2,
    "defense": 2,
@@ -811,9 +791,9 @@
     "CP05-GBF23",
     "CP05-P22"
    ],
-   "name": "氷心の覇王・アグロヴァル",
+   "name": "Aglovale, Lord of Frost",
    "names": {
-    "en": "unavailable",
+    "en": "Aglovale, Lord of Frost",
     "cn": "冰心霸王·艾格罗瓦尔",
     "ja": "氷心の覇王・アグロヴァル"
    },
@@ -822,7 +802,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 6,
    "attack": 5,
    "defense": 5,
@@ -837,9 +816,9 @@
     "CP05-031",
     "CP05-P23"
    ],
-   "name": "花開く筋肉・フィオリト",
+   "name": "Fiorito, Muscles in Bloom",
    "names": {
-    "en": "unavailable",
+    "en": "Fiorito, Muscles in Bloom",
     "cn": "绽放的肌肉·菲奥莉托",
     "ja": "花開く筋肉・フィオリト"
    },
@@ -848,7 +827,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 1,
    "defense": 3,
@@ -863,9 +841,9 @@
     "CP05-032",
     "CP05-P24"
    ],
-   "name": "花開く筋肉・フィオリト",
+   "name": "Fiorito, Muscles in Bloom",
    "names": {
-    "en": "unavailable",
+    "en": "Fiorito, Muscles in Bloom",
     "cn": "绽放的肌肉·菲奥莉托",
     "ja": "花開く筋肉・フィオリト"
    },
@@ -874,7 +852,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 6,
@@ -887,11 +864,12 @@
    "id": "CP05-033",
    "printings": [
     "CP05-033",
-    "CP05-P25"
+    "CP05-P25",
+    "PR-630"
    ],
-   "name": "眠れる輝竜・アーサー",
+   "name": "Arthur, Slumbering Dragon",
    "names": {
-    "en": "unavailable",
+    "en": "Arthur, Slumbering Dragon",
     "cn": "沉睡的辉龙·亚瑟",
     "ja": "眠れる輝竜・アーサー"
    },
@@ -900,24 +878,31 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 1,
    "defense": 2,
    "traits": [
     "グラブル",
     "風属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-630": {
+     "en": "Arthur, Slumbering Dragon",
+     "cn": "沉睡的辉龙·亚瑟",
+     "ja": "決意の輝竜・アーサー"
+    }
+   }
   },
   {
    "id": "CP05-034",
    "printings": [
     "CP05-034",
-    "CP05-P26"
+    "CP05-P26",
+    "PR-631"
    ],
-   "name": "眠れる獅子・モルドレッド",
+   "name": "Mordred, Slumbering Lion",
    "names": {
-    "en": "unavailable",
+    "en": "Mordred, Slumbering Lion",
     "cn": "沉睡的狮子·莫德雷德",
     "ja": "眠れる獅子・モルドレッド"
    },
@@ -926,14 +911,20 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 1,
    "traits": [
     "グラブル",
     "風属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-631": {
+     "en": "Mordred, Slumbering Lion",
+     "cn": "沉睡的狮子·莫德雷德",
+     "ja": "迷夢の獅子・モルドレッド"
+    }
+   }
   },
   {
    "id": "CP05-035",
@@ -941,9 +932,9 @@
     "CP05-035",
     "CP05-P27"
    ],
-   "name": "燃え滾る闘志・フェザー",
+   "name": "Feather, Bombastic Brawler",
    "names": {
-    "en": "unavailable",
+    "en": "Feather, Bombastic Brawler",
     "cn": "如火斗志·菲泽",
     "ja": "燃え滾る闘志・フェザー"
    },
@@ -952,7 +943,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 4,
    "defense": 4,
@@ -967,9 +957,9 @@
     "CP05-036",
     "CP05-P28"
    ],
-   "name": "信念の蹴撃・ランドル",
+   "name": "Randall, Feet Fighter",
    "names": {
-    "en": "unavailable",
+    "en": "Randall, Feet Fighter",
     "cn": "信念腿法·兰德尔",
     "ja": "信念の蹴撃・ランドル"
    },
@@ -978,7 +968,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 2,
    "defense": 1,
@@ -995,9 +984,9 @@
     "CP05-SL09",
     "CP05-U05"
    ],
-   "name": "魔弾の射手・エッセル",
+   "name": "Tien, Treacherous Trigger",
    "names": {
-    "en": "unavailable",
+    "en": "Tien, Treacherous Trigger",
     "cn": "魔弹射手·艾席儿",
     "ja": "魔弾の射手・エッセル"
    },
@@ -1006,7 +995,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 2,
    "defense": 4,
@@ -1017,7 +1005,7 @@
    ],
    "alternateNames": {
     "CP05-U05": {
-     "en": "unavailable",
+     "en": "Tien & Feower, Trigger and Blade",
      "cn": "闪弹的姐弟·艾席儿&卡托鲁",
      "ja": "閃弾の姉弟・エッセル＆カトル"
     }
@@ -1030,9 +1018,9 @@
     "CP05-GBF25",
     "CP05-SL10"
    ],
-   "name": "閃耀の双剣・カトル",
+   "name": "Feower, Double Blade Flash",
    "names": {
-    "en": "unavailable",
+    "en": "Feower, Double Blade Flash",
     "cn": "闪耀双剑·卡托鲁",
     "ja": "閃耀の双剣・カトル"
    },
@@ -1041,7 +1029,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 4,
    "defense": 2,
@@ -1058,9 +1045,9 @@
     "CP05-GBF26",
     "CP05-SL11"
    ],
-   "name": "水の理・ワムデュス",
+   "name": "Wamdus, Water Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Wamdus, Water Personified",
     "cn": "水之法则·瓦姆杜斯",
     "ja": "水の理・ワムデュス"
    },
@@ -1069,7 +1056,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 1,
    "defense": 3,
@@ -1087,9 +1073,9 @@
     "CP05-SL12",
     "CP05-U06"
    ],
-   "name": "水の理・ワムデュス",
+   "name": "Wamdus, Water Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Wamdus, Water Personified",
     "cn": "水之法则·瓦姆杜斯",
     "ja": "水の理・ワムデュス"
    },
@@ -1098,7 +1084,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 2,
    "defense": 4,
@@ -1113,11 +1098,12 @@
    "printings": [
     "CP05-041",
     "CP05-GBF28",
-    "CP05-P29"
+    "CP05-P29",
+    "PR-635"
    ],
-   "name": "開闢の錬金術師・カリオストロ",
+   "name": "Cagliostro, Adorable Genius",
    "names": {
-    "en": "unavailable",
+    "en": "Cagliostro, Adorable Genius",
     "cn": "开辟的炼金术师·卡莉欧斯托萝",
     "ja": "開闢の錬金術師・カリオストロ"
    },
@@ -1126,7 +1112,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -1135,18 +1120,26 @@
     "土属性",
     "光属性",
     "闇属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-635": {
+     "en": "Cagliostro, Adorable Genius",
+     "cn": "开辟的炼金术师·卡莉欧斯托萝",
+     "ja": "天才美少女錬金術師・カリオストロ"
+    }
+   }
   },
   {
    "id": "CP05-042",
    "printings": [
     "CP05-042",
     "CP05-GBF29",
-    "CP05-P30"
+    "CP05-P30",
+    "PR-636"
    ],
-   "name": "開闢の錬金術師・カリオストロ",
+   "name": "Cagliostro, Adorable Genius",
    "names": {
-    "en": "unavailable",
+    "en": "Cagliostro, Adorable Genius",
     "cn": "开辟的炼金术师·卡莉欧斯托萝",
     "ja": "開闢の錬金術師・カリオストロ"
    },
@@ -1155,7 +1148,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -1164,7 +1156,14 @@
     "土属性",
     "光属性",
     "闇属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-636": {
+     "en": "Cagliostro, Adorable Genius",
+     "cn": "开辟的炼金术师·卡莉欧斯托萝",
+     "ja": "天才美少女錬金術師・カリオストロ"
+    }
+   }
   },
   {
    "id": "CP05-043",
@@ -1173,9 +1172,9 @@
     "CP05-GBF30",
     "CP05-P31"
    ],
-   "name": "空慕う帰還者・カシウス",
+   "name": "Cassius, Sky-Yearning Arrival",
    "names": {
-    "en": "unavailable",
+    "en": "Cassius, Sky-Yearning Arrival",
     "cn": "向往天空的回归者·卡西乌斯",
     "ja": "空慕う帰還者・カシウス"
    },
@@ -1184,7 +1183,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 3,
    "defense": 3,
@@ -1199,9 +1197,9 @@
     "CP05-044",
     "CP05-P32"
    ],
-   "name": "コロッサス・マグナ",
+   "name": "Colossus Omega",
    "names": {
-    "en": "unavailable",
+    "en": "Colossus Omega",
     "cn": "神异形·克罗萨斯",
     "ja": "コロッサス・マグナ"
    },
@@ -1210,7 +1208,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -1226,9 +1223,9 @@
     "CP05-GBF31",
     "CP05-P33"
    ],
-   "name": "神託の妖童・アルルメイヤ",
+   "name": "Arulumaya, Mystic Seer",
    "names": {
-    "en": "unavailable",
+    "en": "Arulumaya, Mystic Seer",
     "cn": "神讬的妖童·阿鲁鲁麦雅",
     "ja": "神託の妖童・アルルメイヤ"
    },
@@ -1237,7 +1234,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
@@ -1253,9 +1249,9 @@
     "CP05-GBF32",
     "CP05-P34"
    ],
-   "name": "神託の妖童・アルルメイヤ",
+   "name": "Arulumaya, Mystic Seer",
    "names": {
-    "en": "unavailable",
+    "en": "Arulumaya, Mystic Seer",
     "cn": "神讬的妖童·阿鲁鲁麦雅",
     "ja": "神託の妖童・アルルメイヤ"
    },
@@ -1264,7 +1260,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
@@ -1280,9 +1275,9 @@
     "CP05-GBF33",
     "CP05-P35"
    ],
-   "name": "楽隠居の元国王・フォリア",
+   "name": "Pholia, Retired Sovereign",
    "names": {
-    "en": "unavailable",
+    "en": "Pholia, Retired Sovereign",
     "cn": "逍遥隐居的前国王·芙莉亚",
     "ja": "楽隠居の元国王・フォリア"
    },
@@ -1291,7 +1286,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 3,
    "defense": 5,
@@ -1304,11 +1298,12 @@
    "id": "CP05-048",
    "printings": [
     "CP05-048",
-    "CP05-P36"
+    "CP05-P36",
+    "PR-622"
    ],
-   "name": "アルケミック・フレア",
+   "name": "Alchemic Flare",
    "names": {
-    "en": "unavailable",
+    "en": "Alchemic Flare",
     "cn": "炼金炎爆",
     "ja": "アルケミック・フレア"
    },
@@ -1317,7 +1312,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": null,
    "defense": null,
@@ -1332,9 +1326,9 @@
     "CP05-049",
     "CP05-P37"
    ],
-   "name": "妄想少女A・ルナール",
+   "name": "Lunalu, Fangirl A",
    "names": {
-    "en": "unavailable",
+    "en": "Lunalu, Fangirl A",
     "cn": "妄想少女A·璐娜露",
     "ja": "妄想少女A・ルナール"
    },
@@ -1343,7 +1337,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -1358,9 +1351,9 @@
     "CP05-050",
     "CP05-P38"
    ],
-   "name": "妄想少女A・ルナール",
+   "name": "Lunalu, Fangirl A",
    "names": {
-    "en": "unavailable",
+    "en": "Lunalu, Fangirl A",
     "cn": "妄想少女A·璐娜露",
     "ja": "妄想少女A・ルナール"
    },
@@ -1369,7 +1362,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -1382,11 +1374,12 @@
    "id": "CP05-051",
    "printings": [
     "CP05-051",
-    "CP05-P39"
+    "CP05-P39",
+    "PR-632"
    ],
-   "name": "炎獄の葬送者・エルモート",
+   "name": "Elmott, Pyrestarter",
    "names": {
-    "en": "unavailable",
+    "en": "Elmott, Pyrestarter",
     "cn": "炎狱的葬送者·艾尔蒙特",
     "ja": "炎獄の葬送者・エルモート"
    },
@@ -1395,14 +1388,20 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
    "traits": [
     "グラブル",
     "火属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-632": {
+     "en": "Elmott, Pyrestarter",
+     "cn": "炎狱的葬送者·艾尔蒙特",
+     "ja": "懐旧の送り火・エルモート"
+    }
+   }
   },
   {
    "id": "CP05-052",
@@ -1410,9 +1409,9 @@
     "CP05-052",
     "CP05-P40"
    ],
-   "name": "報恩の技師・アイザック",
+   "name": "Isaac, Congenial Engineer",
    "names": {
-    "en": "unavailable",
+    "en": "Isaac, Congenial Engineer",
     "cn": "报恩工匠·艾萨克",
     "ja": "報恩の技師・アイザック"
    },
@@ -1421,7 +1420,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -1434,11 +1432,12 @@
    "id": "CP05-053",
    "printings": [
     "CP05-053",
-    "CP05-P41"
+    "CP05-P41",
+    "PR-623"
    ],
-   "name": "アルス･グローリア",
+   "name": "Ars Gloria",
    "names": {
-    "en": "unavailable",
+    "en": "Ars Gloria",
     "cn": "荣光之术",
     "ja": "アルス･グローリア"
    },
@@ -1447,7 +1446,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -1465,9 +1463,9 @@
     "CP05-GBF34",
     "CP05-SL13"
    ],
-   "name": "怪力乱神・サラーサ",
+   "name": "Threo, Divine Havoc",
    "names": {
-    "en": "unavailable",
+    "en": "Threo, Divine Havoc",
     "cn": "怪力乱神·萨拉莎",
     "ja": "怪力乱神・サラーサ"
    },
@@ -1476,7 +1474,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 3,
    "defense": 3,
@@ -1494,9 +1491,9 @@
     "CP05-SL14",
     "CP05-U07"
    ],
-   "name": "大いなる調停者・ゾーイ",
+   "name": "Zooey, Arbiter of the Skies",
    "names": {
-    "en": "unavailable",
+    "en": "Zooey, Arbiter of the Skies",
     "cn": "伟大的调停者·佐伊",
     "ja": "大いなる調停者・ゾーイ"
    },
@@ -1505,7 +1502,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 5,
    "defense": 5,
@@ -1515,7 +1511,7 @@
    ],
    "alternateNames": {
     "CP05-U07": {
-     "en": "unavailable",
+     "en": "Zooey, Ally of the World",
      "cn": "世界的伙伴·佐伊",
      "ja": "世界の味方・ゾーイ"
     }
@@ -1528,9 +1524,9 @@
     "CP05-GBF36",
     "CP05-SL15"
    ],
-   "name": "炎の理・ウィルナス",
+   "name": "Wilnas, Flame Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Wilnas, Flame Personified",
     "cn": "炎之法则·威尔纳斯",
     "ja": "炎の理・ウィルナス"
    },
@@ -1539,7 +1535,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 4,
    "defense": 4,
@@ -1557,9 +1552,9 @@
     "CP05-SL16",
     "CP05-U08"
    ],
-   "name": "炎の理・ウィルナス",
+   "name": "Wilnas, Flame Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Wilnas, Flame Personified",
     "cn": "炎之法则·威尔纳斯",
     "ja": "炎の理・ウィルナス"
    },
@@ -1568,7 +1563,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 5,
    "defense": 5,
@@ -1585,9 +1579,9 @@
     "CP05-GBF38",
     "CP05-P42"
    ],
-   "name": "どこにでもいるフツーの女の子・メグ",
+   "name": "Meg, Girl Next Door",
    "names": {
-    "en": "unavailable",
+    "en": "Meg, Girl Next Door",
     "cn": "平平无奇的女孩·梅格",
     "ja": "どこにでもいるフツーの女の子・メグ"
    },
@@ -1596,7 +1590,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 1,
    "defense": 1,
@@ -1610,11 +1603,12 @@
    "printings": [
     "CP05-059",
     "CP05-GBF39",
-    "CP05-P43"
+    "CP05-P43",
+    "PR-645"
    ],
-   "name": "どこにでもいるフツーの女の子・メグ",
+   "name": "Meg, Girl Next Door",
    "names": {
-    "en": "unavailable",
+    "en": "Meg, Girl Next Door",
     "cn": "平平无奇的女孩·梅格",
     "ja": "どこにでもいるフツーの女の子・メグ"
    },
@@ -1623,14 +1617,20 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 2,
    "defense": 2,
    "traits": [
     "グラブル",
     "闇属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-645": {
+     "en": "Meg, Girl Next Door",
+     "cn": "平平无奇的女孩·梅格",
+     "ja": "休暇の猛者・メグ＆まりっぺ"
+    }
+   }
   },
   {
    "id": "CP05-060",
@@ -1639,9 +1639,9 @@
     "CP05-GBF40",
     "CP05-P44"
    ],
-   "name": "天穿の銃槍騎・ラスティナ",
+   "name": "Razia, Vengeful Cannonlancer",
    "names": {
-    "en": "unavailable",
+    "en": "Razia, Vengeful Cannonlancer",
     "cn": "天穿的铳枪骑士·拉丝提娜",
     "ja": "天穿の銃槍騎・ラスティナ"
    },
@@ -1650,7 +1650,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 1,
    "defense": 5,
@@ -1665,9 +1664,9 @@
     "CP05-061",
     "CP05-P45"
    ],
-   "name": "ティアマト・マグナ",
+   "name": "Tiamat Omega",
    "names": {
-    "en": "unavailable",
+    "en": "Tiamat Omega",
     "cn": "神异形·迪亚马特",
     "ja": "ティアマト・マグナ"
    },
@@ -1676,7 +1675,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -1692,9 +1690,9 @@
     "CP05-GBF41",
     "CP05-P46"
    ],
-   "name": "純朴の鋼体・ムゲン",
+   "name": "Mugen, Steel-Bodied Honesty",
    "names": {
-    "en": "unavailable",
+    "en": "Mugen, Steel-Bodied Honesty",
     "cn": "淳朴的钢铁之躯·无限",
     "ja": "純朴の鋼体・ムゲン"
    },
@@ -1703,7 +1701,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 5,
    "defense": 5,
@@ -1719,9 +1716,9 @@
     "CP05-GBF42",
     "CP05-P47"
    ],
-   "name": "純朴の鋼体・ムゲン",
+   "name": "Mugen, Steel-Bodied Honesty",
    "names": {
-    "en": "unavailable",
+    "en": "Mugen, Steel-Bodied Honesty",
     "cn": "淳朴的钢铁之躯·无限",
     "ja": "純朴の鋼体・ムゲン"
    },
@@ -1730,7 +1727,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 6,
    "defense": 6,
@@ -1746,9 +1742,9 @@
     "CP05-GBF43",
     "CP05-P48"
    ],
-   "name": "護国真龍・スカーサハ",
+   "name": "Scathacha, True Dragon",
    "names": {
-    "en": "unavailable",
+    "en": "Scathacha, True Dragon",
     "cn": "护国真龙·斯卡塔赫",
     "ja": "護国真龍・スカーサハ"
    },
@@ -1757,7 +1753,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 3,
    "defense": 3,
@@ -1773,9 +1768,9 @@
     "CP05-GBF44",
     "CP05-P49"
    ],
-   "name": "メグの親友・まりっぺ",
+   "name": "Mari, Meg's Bestie",
    "names": {
-    "en": "unavailable",
+    "en": "Mari, Meg's Bestie",
     "cn": "梅格的挚友·玛丽亲",
     "ja": "メグの親友・まりっぺ"
    },
@@ -1784,7 +1779,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -1799,9 +1793,9 @@
     "CP05-066",
     "CP05-P50"
    ],
-   "name": "灼脚の麗姫・アリーザ",
+   "name": "Aliza, Pugilist Princess",
    "names": {
-    "en": "unavailable",
+    "en": "Aliza, Pugilist Princess",
     "cn": "炎足的丽姬·艾莉纱",
     "ja": "灼脚の麗姫・アリーザ"
    },
@@ -1810,7 +1804,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -1825,9 +1818,9 @@
     "CP05-067",
     "CP05-P51"
    ],
-   "name": "灼脚の麗姫・アリーザ",
+   "name": "Aliza, Pugilist Princess",
    "names": {
-    "en": "unavailable",
+    "en": "Aliza, Pugilist Princess",
     "cn": "炎足的丽姬·艾莉纱",
     "ja": "灼脚の麗姫・アリーザ"
    },
@@ -1836,7 +1829,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -1851,9 +1843,9 @@
     "CP05-068",
     "CP05-P52"
    ],
-   "name": "古今独歩の大拳豪・ガンダゴウザ",
+   "name": "Ghandagoza, Fist of Rage",
    "names": {
-    "en": "unavailable",
+    "en": "Ghandagoza, Fist of Rage",
     "cn": "独步古今的大拳豪·刚特克泽",
     "ja": "古今独歩の大拳豪・ガンダゴウザ"
    },
@@ -1862,7 +1854,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 7,
    "attack": 6,
    "defense": 5,
@@ -1877,9 +1868,9 @@
     "CP05-069",
     "CP05-P53"
    ],
-   "name": "灰白の豹・アイル",
+   "name": "Ayer, Ashen Brawler",
    "names": {
-    "en": "unavailable",
+    "en": "Ayer, Ashen Brawler",
     "cn": "灰白之豹·艾路",
     "ja": "灰白の豹・アイル"
    },
@@ -1888,7 +1879,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 3,
    "defense": 2,
@@ -1903,9 +1893,9 @@
     "CP05-070",
     "CP05-P54"
    ],
-   "name": "オンリー･ワン･ウィッシュ",
+   "name": "Only One Wish",
    "names": {
-    "en": "unavailable",
+    "en": "Only One Wish",
     "cn": "唯一期愿",
     "ja": "オンリー･ワン･ウィッシュ"
    },
@@ -1914,7 +1904,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": null,
    "defense": null,
@@ -1929,9 +1918,9 @@
     "CP05-071",
     "CP05-P55"
    ],
-   "name": "アルバコア",
+   "name": "Albacore",
    "names": {
-    "en": "unavailable",
+    "en": "Albacore",
     "cn": "巨大长鳍鲔鱼",
     "ja": "アルバコア"
    },
@@ -1940,7 +1929,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": null,
    "defense": null,
@@ -1956,9 +1944,9 @@
     "CP05-GBF45",
     "CP05-SL17"
    ],
-   "name": "神狼・シス",
+   "name": "Seox, Heavenly Howl",
    "names": {
-    "en": "unavailable",
+    "en": "Seox, Heavenly Howl",
     "cn": "神狼·希斯",
     "ja": "神狼・シス"
    },
@@ -1967,7 +1955,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 6,
    "attack": 3,
    "defense": 2,
@@ -1984,9 +1971,9 @@
     "CP05-GBF46",
     "CP05-SL18"
    ],
-   "name": "繊細の魔奏者・ニオ",
+   "name": "Niyon, Mystic Musician",
    "names": {
-    "en": "unavailable",
+    "en": "Niyon, Mystic Musician",
     "cn": "细腻的奏魔者·妮欧",
     "ja": "繊細の魔奏者・ニオ"
    },
@@ -1995,7 +1982,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -2012,9 +1998,9 @@
     "CP05-GBF47",
     "CP05-SL19"
    ],
-   "name": "闇の理・フェディエル",
+   "name": "Fediel, Darkness Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Fediel, Darkness Personified",
     "cn": "暗之法则·菲迪埃尔",
     "ja": "闇の理・フェディエル"
    },
@@ -2023,7 +2009,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
@@ -2041,9 +2026,9 @@
     "CP05-SL20",
     "CP05-U09"
    ],
-   "name": "闇の理・フェディエル",
+   "name": "Fediel, Darkness Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Fediel, Darkness Personified",
     "cn": "暗之法则·菲迪埃尔",
     "ja": "闇の理・フェディエル"
    },
@@ -2052,7 +2037,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
@@ -2069,9 +2053,9 @@
     "CP05-GBF49",
     "CP05-P56"
    ],
-   "name": "幽想の少女・フェリ",
+   "name": "Ferry, Spirit Maiden",
    "names": {
-    "en": "unavailable",
+    "en": "Ferry, Spirit Maiden",
     "cn": "幽想的少女·菲莉",
     "ja": "幽想の少女・フェリ"
    },
@@ -2080,7 +2064,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -2096,9 +2079,9 @@
     "CP05-GBF50",
     "CP05-P57"
    ],
-   "name": "幽想の少女・フェリ",
+   "name": "Ferry, Spirit Maiden",
    "names": {
-    "en": "unavailable",
+    "en": "Ferry, Spirit Maiden",
     "cn": "幽想的少女·菲莉",
     "ja": "幽想の少女・フェリ"
    },
@@ -2107,7 +2090,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 1,
    "defense": 1,
@@ -2123,9 +2105,9 @@
     "CP05-GBF51",
     "CP05-P58"
    ],
-   "name": "生滅の技巧・ネハン",
+   "name": "Nehan, Dispenser of Samsara",
    "names": {
-    "en": "unavailable",
+    "en": "Nehan, Dispenser of Samsara",
     "cn": "生与死之技·涅槃",
     "ja": "生滅の技巧・ネハン"
    },
@@ -2134,7 +2116,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 2,
    "defense": 3,
@@ -2149,9 +2130,9 @@
     "CP05-079",
     "CP05-P59"
    ],
-   "name": "セレスト・マグナ",
+   "name": "Celeste Omega",
    "names": {
-    "en": "unavailable",
+    "en": "Celeste Omega",
     "cn": "神异形·赛勒斯特号",
     "ja": "セレスト・マグナ"
    },
@@ -2160,7 +2141,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -2176,9 +2156,9 @@
     "CP05-GBF52",
     "CP05-P60"
    ],
-   "name": "降魔の操者・ダヌア",
+   "name": "Danua, Grim Puppetmaster",
    "names": {
-    "en": "unavailable",
+    "en": "Danua, Grim Puppetmaster",
     "cn": "降魔的操纵者·达涅雅",
     "ja": "降魔の操者・ダヌア"
    },
@@ -2187,7 +2167,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -2203,9 +2182,9 @@
     "CP05-GBF53",
     "CP05-P61"
    ],
-   "name": "降魔の操者・ダヌア",
+   "name": "Danua, Grim Puppetmaster",
    "names": {
-    "en": "unavailable",
+    "en": "Danua, Grim Puppetmaster",
     "cn": "降魔的操纵者·达涅雅",
     "ja": "降魔の操者・ダヌア"
    },
@@ -2214,7 +2193,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 2,
    "defense": 2,
@@ -2228,11 +2206,12 @@
    "printings": [
     "CP05-082",
     "CP05-GBF54",
-    "CP05-P62"
+    "CP05-P62",
+    "PR-637"
    ],
-   "name": "冥闇の剛刃・バザラガ",
+   "name": "Vaseraga, Shadowed Scythe",
    "names": {
-    "en": "unavailable",
+    "en": "Vaseraga, Shadowed Scythe",
     "cn": "冥暗的钢刃·巴萨拉加",
     "ja": "冥闇の剛刃・バザラガ"
    },
@@ -2241,14 +2220,20 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 7,
    "attack": 4,
    "defense": 7,
    "traits": [
     "グラブル",
     "闇属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-637": {
+     "en": "Vaseraga, Shadowed Scythe",
+     "cn": "冥暗的钢刃·巴萨拉加",
+     "ja": "不屈の鋭刃・バザラガ"
+    }
+   }
   },
   {
    "id": "CP05-083",
@@ -2256,9 +2241,9 @@
     "CP05-083",
     "CP05-P63"
    ],
-   "name": "コラプション",
+   "name": "Corruption",
    "names": {
-    "en": "unavailable",
+    "en": "Corruption",
     "cn": "堕落",
     "ja": "コラプション"
    },
@@ -2267,7 +2252,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": null,
    "defense": null,
@@ -2282,9 +2266,9 @@
     "CP05-084",
     "CP05-P64"
    ],
-   "name": "心眼の双葬女・レディ・グレイ",
+   "name": "Lady Grey, Deathweaver",
    "names": {
-    "en": "unavailable",
+    "en": "Lady Grey, Deathweaver",
     "cn": "心眼的双葬女·灰淑女",
     "ja": "心眼の双葬女・レディ・グレイ"
    },
@@ -2293,7 +2277,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 0,
    "defense": 2,
@@ -2308,9 +2291,9 @@
     "CP05-085",
     "CP05-P65"
    ],
-   "name": "心眼の双葬女・レディ・グレイ",
+   "name": "Lady Grey, Deathweaver",
    "names": {
-    "en": "unavailable",
+    "en": "Lady Grey, Deathweaver",
     "cn": "心眼的双葬女·灰淑女",
     "ja": "心眼の双葬女・レディ・グレイ"
    },
@@ -2319,7 +2302,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 1,
    "defense": 3,
@@ -2334,9 +2316,9 @@
     "CP05-086",
     "CP05-P66"
    ],
-   "name": "自由を駆ける漢・スカル",
+   "name": "Skull, Freedom Raider",
    "names": {
-    "en": "unavailable",
+    "en": "Skull, Freedom Raider",
     "cn": "追逐自由的男子汉·斯卡尔",
     "ja": "自由を駆ける漢・スカル"
    },
@@ -2345,7 +2327,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 2,
    "defense": 2,
@@ -2360,9 +2341,9 @@
     "CP05-087",
     "CP05-P67"
    ],
-   "name": "エーヴィヒ・カメラート",
+   "name": "Ewige Freundschaft",
    "names": {
-    "en": "unavailable",
+    "en": "Ewige Freundschaft",
     "cn": "永恒牵绊",
     "ja": "エーヴィヒ・カメラート"
    },
@@ -2371,7 +2352,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -2386,9 +2366,9 @@
     "CP05-088",
     "CP05-P68"
    ],
-   "name": "ストーン・ブレイク",
+   "name": "Stone Breaker",
    "names": {
-    "en": "unavailable",
+    "en": "Stone Breaker",
     "cn": "身无长物唯有石",
     "ja": "ストーン・ブレイク"
    },
@@ -2397,7 +2377,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -2413,9 +2392,9 @@
     "CP05-GBF55",
     "CP05-SL21"
    ],
-   "name": "開眼者・ウーノ",
+   "name": "Anre, the Enlightened One",
    "names": {
-    "en": "unavailable",
+    "en": "Anre, the Enlightened One",
     "cn": "开眼者·乌诺",
     "ja": "開眼者・ウーノ"
    },
@@ -2424,7 +2403,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -2441,9 +2419,9 @@
     "CP05-GBF56",
     "CP05-SL22"
    ],
-   "name": "魔導の申し子・フュンフ",
+   "name": "Fif, Prodigious Sorcerer",
    "names": {
-    "en": "unavailable",
+    "en": "Fif, Prodigious Sorcerer",
     "cn": "魔导的神子·芬芙",
     "ja": "魔導の申し子・フュンフ"
    },
@@ -2452,7 +2430,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 2,
    "defense": 3,
@@ -2469,9 +2446,9 @@
     "CP05-GBF57",
     "CP05-SL23"
    ],
-   "name": "土の理・ガレヲン",
+   "name": "Galleon, Earth Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Galleon, Earth Personified",
     "cn": "土之法则·伽莱翁",
     "ja": "土の理・ガレヲン"
    },
@@ -2480,7 +2457,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 2,
@@ -2498,9 +2474,9 @@
     "CP05-SL24",
     "CP05-U10"
    ],
-   "name": "土の理・ガレヲン",
+   "name": "Galleon, Earth Personified",
    "names": {
-    "en": "unavailable",
+    "en": "Galleon, Earth Personified",
     "cn": "土之法则·伽莱翁",
     "ja": "土の理・ガレヲン"
    },
@@ -2509,7 +2485,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 3,
    "defense": 3,
@@ -2524,11 +2499,12 @@
    "printings": [
     "CP05-093",
     "CP05-GBF59",
-    "CP05-P69"
+    "CP05-P69",
+    "PR-638"
    ],
-   "name": "狂恋の華鎧・ヴィーラ",
+   "name": "Vira, Knight Fanatic",
    "names": {
-    "en": "unavailable",
+    "en": "Vira, Knight Fanatic",
     "cn": "狂恋的华铠·薇拉",
     "ja": "狂恋の華鎧・ヴィーラ"
    },
@@ -2537,14 +2513,20 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
    "traits": [
     "グラブル",
     "光属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-638": {
+     "en": "Vira, Knight Fanatic",
+     "cn": "狂恋的华铠·薇拉",
+     "ja": "威容なる星晶騎士・ヴィーラ"
+    }
+   }
   },
   {
    "id": "CP05-094",
@@ -2554,11 +2536,12 @@
     "CP05-P70",
     "CP05-SP01",
     "CP05-SSP01a",
-    "CP05-SSP01b"
+    "CP05-SSP01b",
+    "PR-639"
    ],
-   "name": "狂恋の華鎧・ヴィーラ",
+   "name": "Vira, Knight Fanatic",
    "names": {
-    "en": "unavailable",
+    "en": "Vira, Knight Fanatic",
     "cn": "狂恋的华铠·薇拉",
     "ja": "狂恋の華鎧・ヴィーラ"
    },
@@ -2567,7 +2550,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
@@ -2577,19 +2559,24 @@
    ],
    "alternateNames": {
     "CP05-SP01": {
-     "en": "unavailable",
+     "en": "Vira & Katalina, Knights of Oath",
      "cn": "誓约的骑士·薇拉&卡塔莉娜",
      "ja": "誓約の騎士・ヴィーラ＆カタリナ"
     },
     "CP05-SSP01a": {
-     "en": "unavailable",
+     "en": "Vira & Katalina, Knights of Oath",
      "cn": "誓约的骑士·薇拉&卡塔莉娜",
      "ja": "誓約の騎士・ヴィーラ＆カタリナ"
     },
     "CP05-SSP01b": {
-     "en": "unavailable",
+     "en": "Vira & Katalina, Knights of Oath",
      "cn": "誓约的骑士·薇拉&卡塔莉娜",
      "ja": "誓約の騎士・ヴィーラ＆カタリナ"
+    },
+    "PR-639": {
+     "en": "Vira, Knight Fanatic",
+     "cn": "狂恋的华铠·薇拉",
+     "ja": "威容なる星晶騎士・ヴィーラ"
     }
    }
   },
@@ -2600,9 +2587,9 @@
     "CP05-GBF61",
     "CP05-P71"
    ],
-   "name": "七宝石の姫・レ・フィーエ",
+   "name": "De La Fille, Gem Princess",
    "names": {
-    "en": "unavailable",
+    "en": "De La Fille, Gem Princess",
     "cn": "七宝石公主·蕾菲尔",
     "ja": "七宝石の姫・レ・フィーエ"
    },
@@ -2611,7 +2598,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 3,
    "defense": 5,
@@ -2626,9 +2612,9 @@
     "CP05-096",
     "CP05-P72"
    ],
-   "name": "シュヴァリエ・マグナ",
+   "name": "Luminiera Omega",
    "names": {
-    "en": "unavailable",
+    "en": "Luminiera Omega",
     "cn": "神异形·舒瓦莉",
     "ja": "シュヴァリエ・マグナ"
    },
@@ -2637,7 +2623,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": null,
    "defense": null,
@@ -2653,9 +2638,9 @@
     "CP05-GBF62",
     "CP05-P73"
    ],
-   "name": "魔杖の外科医・ティコ",
+   "name": "Tikoh, Asclepian Surgeon",
    "names": {
-    "en": "unavailable",
+    "en": "Tikoh, Asclepian Surgeon",
     "cn": "魔杖傍身的外科医生·缇可",
     "ja": "魔杖の外科医・ティコ"
    },
@@ -2664,7 +2649,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
@@ -2680,9 +2664,9 @@
     "CP05-GBF63",
     "CP05-P74"
    ],
-   "name": "魔杖の外科医・ティコ",
+   "name": "Tikoh, Asclepian Surgeon",
    "names": {
-    "en": "unavailable",
+    "en": "Tikoh, Asclepian Surgeon",
     "cn": "魔杖傍身的外科医生·缇可",
     "ja": "魔杖の外科医・ティコ"
    },
@@ -2691,7 +2675,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 2,
    "defense": 2,
@@ -2707,9 +2690,9 @@
     "CP05-GBF64",
     "CP05-P75"
    ],
-   "name": "星界の艇人・ノア",
+   "name": "Noa, Primal Shipwright",
    "names": {
-    "en": "unavailable",
+    "en": "Noa, Primal Shipwright",
     "cn": "星界的艇人·诺亚",
     "ja": "星界の艇人・ノア"
    },
@@ -2718,7 +2701,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 1,
    "defense": 1,
@@ -2734,9 +2716,9 @@
     "CP05-GBF65",
     "CP05-P76"
    ],
-   "name": "天象の風・ペトラ",
+   "name": "Petra, Ether of the Wind",
    "names": {
-    "en": "unavailable",
+    "en": "Petra, Ether of the Wind",
     "cn": "天象之风·佩德菈",
     "ja": "天象の風・ペトラ"
    },
@@ -2745,7 +2727,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 2,
@@ -2758,11 +2739,12 @@
    "id": "CP05-101",
    "printings": [
     "CP05-101",
-    "CP05-P77"
+    "CP05-P77",
+    "PR-633"
    ],
-   "name": "星跡の巡礼者・ソフィア",
+   "name": "Sophia, Pious Pilgrim",
    "names": {
-    "en": "unavailable",
+    "en": "Sophia, Pious Pilgrim",
     "cn": "星迹的朝圣者·苏菲雅",
     "ja": "星跡の巡礼者・ソフィア"
    },
@@ -2771,24 +2753,31 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 3,
    "defense": 3,
    "traits": [
     "グラブル",
     "水属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-633": {
+     "en": "Sophia, Pious Pilgrim",
+     "cn": "星迹的朝圣者·苏菲雅",
+     "ja": "ゼエン教の僧侶・ソフィア"
+    }
+   }
   },
   {
    "id": "CP05-102",
    "printings": [
     "CP05-102",
-    "CP05-P78"
+    "CP05-P78",
+    "PR-634"
    ],
-   "name": "星跡の巡礼者・ソフィア",
+   "name": "Sophia, Pious Pilgrim",
    "names": {
-    "en": "unavailable",
+    "en": "Sophia, Pious Pilgrim",
     "cn": "星迹的朝圣者·苏菲雅",
     "ja": "星跡の巡礼者・ソフィア"
    },
@@ -2797,14 +2786,20 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 4,
    "defense": 4,
    "traits": [
     "グラブル",
     "水属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-634": {
+     "en": "Sophia, Pious Pilgrim",
+     "cn": "星迹的朝圣者·苏菲雅",
+     "ja": "ゼエン教の僧侶・ソフィア"
+    }
+   }
   },
   {
    "id": "CP05-103",
@@ -2812,9 +2807,9 @@
     "CP05-103",
     "CP05-P79"
    ],
-   "name": "英雄幻視・トルー",
+   "name": "Troue, Heroic Visionary",
    "names": {
-    "en": "unavailable",
+    "en": "Troue, Heroic Visionary",
     "cn": "英雄幻视·托路",
     "ja": "英雄幻視・トルー"
    },
@@ -2823,7 +2818,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 1,
    "defense": 3,
@@ -2838,9 +2832,9 @@
     "CP05-104",
     "CP05-P80"
    ],
-   "name": "アフェクション・オース",
+   "name": "Affection Oath",
    "names": {
-    "en": "unavailable",
+    "en": "Affection Oath",
     "cn": "钟情誓言",
     "ja": "アフェクション・オース"
    },
@@ -2849,7 +2843,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -2865,9 +2858,9 @@
     "CP05-GBF66",
     "CP05-SL25"
    ],
-   "name": "天司長の後継・サンダルフォン",
+   "name": "Sandalphon, Primarch Successor",
    "names": {
-    "en": "unavailable",
+    "en": "Sandalphon, Primarch Successor",
     "cn": "天司长的继承者·圣德芬",
     "ja": "天司長の後継・サンダルフォン"
    },
@@ -2876,7 +2869,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 5,
    "attack": 4,
    "defense": 4,
@@ -2895,9 +2887,9 @@
     "CP05-SSP02a",
     "CP05-SSP02b"
    ],
-   "name": "天司長の後継・サンダルフォン",
+   "name": "Sandalphon, Primarch Successor",
    "names": {
-    "en": "unavailable",
+    "en": "Sandalphon, Primarch Successor",
     "cn": "天司长的继承者·圣德芬",
     "ja": "天司長の後継・サンダルフォン"
    },
@@ -2906,7 +2898,6 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 5,
    "defense": 5,
@@ -2916,17 +2907,17 @@
    ],
    "alternateNames": {
     "CP05-SP02": {
-     "en": "unavailable",
+     "en": "Sandalphon & Lucifer, Past Respite",
      "cn": "幻想的片刻·圣德芬&路西菲尔",
      "ja": "幻想の一時・サンダルフォン＆ルシフェル"
     },
     "CP05-SSP02a": {
-     "en": "unavailable",
+     "en": "Sandalphon & Lucifer, Past Respite",
      "cn": "幻想的片刻·圣德芬&路西菲尔",
      "ja": "幻想の一時・サンダルフォン＆ルシフェル"
     },
     "CP05-SSP02b": {
-     "en": "unavailable",
+     "en": "Sandalphon & Lucifer, Past Respite",
      "cn": "幻想的片刻·圣德芬&路西菲尔",
      "ja": "幻想の一時・サンダルフォン＆ルシフェル"
     }
@@ -2938,11 +2929,12 @@
     "CP05-107",
     "CP05-GBF68",
     "CP05-SL27",
-    "CP05-U11"
+    "CP05-U11",
+    "PR-646"
    ],
-   "name": "グラン＆ジータ",
+   "name": "Gran & Djeeta",
    "names": {
-    "en": "unavailable",
+    "en": "Gran & Djeeta",
     "cn": "古兰&姬塔",
     "ja": "グラン＆ジータ"
    },
@@ -2951,7 +2943,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 2,
    "attack": 2,
    "defense": 3,
@@ -2961,9 +2952,14 @@
    ],
    "alternateNames": {
     "CP05-U11": {
-     "en": "unavailable",
+     "en": "Gran & Djeeta, Eternal Heroes",
      "cn": "十天众统御者·古兰&姬塔",
      "ja": "十天衆を総べし者・グラン＆ジータ"
+    },
+    "PR-646": {
+     "en": "Gran & Djeeta",
+     "cn": "古兰&姬塔",
+     "ja": "レリックバスター・グラン＆ジータ"
     }
    }
   },
@@ -2972,11 +2968,12 @@
    "printings": [
     "CP05-108",
     "CP05-GBF69",
-    "CP05-P81"
+    "CP05-P81",
+    "PR-641"
    ],
-   "name": "小さき赤き竜・ビィ",
+   "name": "Vyrn, Li'l Red Dragon",
    "names": {
-    "en": "unavailable",
+    "en": "Vyrn, Li'l Red Dragon",
     "cn": "娇小的赤红之龙·碧",
     "ja": "小さき赤き竜・ビィ"
    },
@@ -2985,25 +2982,32 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
    "traits": [
     "グラブル",
     "全属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-641": {
+     "en": "Vyrn, Li'l Red Dragon",
+     "cn": "娇小的赤红之龙·碧",
+     "ja": "愛すべき相棒・ビィ"
+    }
+   }
   },
   {
    "id": "CP05-109",
    "printings": [
     "CP05-109",
     "CP05-GBF70",
-    "CP05-P82"
+    "CP05-P82",
+    "PR-642"
    ],
-   "name": "小さき赤き竜・ビィ",
+   "name": "Vyrn, Li'l Red Dragon",
    "names": {
-    "en": "unavailable",
+    "en": "Vyrn, Li'l Red Dragon",
     "cn": "娇小的赤红之龙·碧",
     "ja": "小さき赤き竜・ビィ"
    },
@@ -3012,25 +3016,32 @@
    "evolved": true,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": 2,
    "defense": 2,
    "traits": [
     "グラブル",
     "全属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-642": {
+     "en": "Vyrn, Li'l Red Dragon",
+     "cn": "娇小的赤红之龙·碧",
+     "ja": "愛すべき相棒・ビィ"
+    }
+   }
   },
   {
    "id": "CP05-110",
    "printings": [
     "CP05-110",
     "CP05-GBF71",
-    "CP05-P83"
+    "CP05-P83",
+    "PR-643"
    ],
-   "name": "蒼の少女・ルリア",
+   "name": "Lyria, Azure Maiden",
    "names": {
-    "en": "unavailable",
+    "en": "Lyria, Azure Maiden",
     "cn": "苍蓝少女·露莉亚",
     "ja": "蒼の少女・ルリア"
    },
@@ -3039,25 +3050,32 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": 1,
    "defense": 1,
    "traits": [
     "グラブル",
     "全属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-643": {
+     "en": "Lyria, Azure Maiden",
+     "cn": "苍蓝少女·露莉亚",
+     "ja": "空の命運を握る少女・ルリア"
+    }
+   }
   },
   {
    "id": "CP05-111",
    "printings": [
     "CP05-111",
     "CP05-GBF72",
-    "CP05-P84"
+    "CP05-P84",
+    "PR-640"
    ],
-   "name": "蒼天の守護騎士・カタリナ",
+   "name": "Katalina, Sky Guardian",
    "names": {
-    "en": "unavailable",
+    "en": "Katalina, Sky Guardian",
     "cn": "苍天守护骑士·卡塔莉娜",
     "ja": "蒼天の守護騎士・カタリナ"
    },
@@ -3066,23 +3084,30 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 2,
    "defense": 3,
    "traits": [
     "グラブル",
     "水属性"
-   ]
+   ],
+   "alternateNames": {
+    "PR-640": {
+     "en": "Katalina, Sky Guardian",
+     "cn": "苍天守护骑士·卡塔莉娜",
+     "ja": "空駆ける庇護者・カタリナ"
+    }
+   }
   },
   {
    "id": "CP05-LD01",
    "printings": [
-    "CP05-LD01"
+    "CP05-LD01",
+    "PR-659"
    ],
-   "name": "六竜の『翠』・イーウィヤ",
+   "name": "Ewiyar, the Emerald",
    "names": {
-    "en": "unavailable",
+    "en": "Ewiyar, the Emerald",
     "cn": "六龙之『翠』·艾云尼亚",
     "ja": "六竜の『翠』・イーウィヤ"
    },
@@ -3091,7 +3116,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3101,11 +3125,12 @@
   {
    "id": "CP05-LD02",
    "printings": [
-    "CP05-LD02"
+    "CP05-LD02",
+    "PR-660"
    ],
-   "name": "六竜の『白』・ル・オー",
+   "name": "Lu Woh, the White",
    "names": {
-    "en": "unavailable",
+    "en": "Lu Woh, the White",
     "cn": "六龙之『白』·龙敖",
     "ja": "六竜の『白』・ル・オー"
    },
@@ -3114,7 +3139,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3126,9 +3150,9 @@
    "printings": [
     "CP05-LD03"
    ],
-   "name": "快活の団長・シャルロッテ",
+   "name": "Charlotta, Cheerful Leader",
    "names": {
-    "en": "unavailable",
+    "en": "Charlotta, Cheerful Leader",
     "cn": "快活的团长·夏绿蒂",
     "ja": "快活の団長・シャルロッテ"
    },
@@ -3137,7 +3161,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3147,11 +3170,12 @@
   {
    "id": "CP05-LD04",
    "printings": [
-    "CP05-LD04"
+    "CP05-LD04",
+    "PR-661"
    ],
-   "name": "六竜の『碧』・ワムデュス",
+   "name": "Wamdus, the Azure",
    "names": {
-    "en": "unavailable",
+    "en": "Wamdus, the Azure",
     "cn": "六龙之『碧』·瓦姆杜斯",
     "ja": "六竜の『碧』・ワムデュス"
    },
@@ -3160,7 +3184,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3170,11 +3193,12 @@
   {
    "id": "CP05-LD05",
    "printings": [
-    "CP05-LD05"
+    "CP05-LD05",
+    "PR-662"
    ],
-   "name": "六竜の『朱』・ウィルナス",
+   "name": "Wilnas, the Vermillion",
    "names": {
-    "en": "unavailable",
+    "en": "Wilnas, the Vermillion",
     "cn": "六龙之『朱』·威尔纳斯",
     "ja": "六竜の『朱』・ウィルナス"
    },
@@ -3183,7 +3207,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3193,11 +3216,12 @@
   {
    "id": "CP05-LD06",
    "printings": [
-    "CP05-LD06"
+    "CP05-LD06",
+    "PR-663"
    ],
-   "name": "六竜の『黒』・フェディエル",
+   "name": "Fediel, the Black",
    "names": {
-    "en": "unavailable",
+    "en": "Fediel, the Black",
     "cn": "六龙之『黑』·菲迪埃尔",
     "ja": "六竜の『黒』・フェディエル"
    },
@@ -3206,7 +3230,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3218,9 +3241,9 @@
    "printings": [
     "CP05-LD07"
    ],
-   "name": "詭弁を弄する堕天司・ベリアル",
+   "name": "Belial, Sophistic Fallen Archangel",
    "names": {
-    "en": "unavailable",
+    "en": "Belial, Sophistic Fallen Archangel",
     "cn": "玩弄诡辩的堕天司·彼列",
     "ja": "詭弁を弄する堕天司・ベリアル"
    },
@@ -3229,7 +3252,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3239,11 +3261,12 @@
   {
    "id": "CP05-LD08",
    "printings": [
-    "CP05-LD08"
+    "CP05-LD08",
+    "PR-664"
    ],
-   "name": "六竜の『金』・ガレヲン",
+   "name": "Galleon, the Gold",
    "names": {
-    "en": "unavailable",
+    "en": "Galleon, the Gold",
     "cn": "六龙之『金』·伽莱翁",
     "ja": "六竜の『金』・ガレヲン"
    },
@@ -3252,7 +3275,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3264,9 +3286,9 @@
    "printings": [
     "CP05-LD09"
    ],
-   "name": "水上の巫女・サラ",
+   "name": "Sara, Water Priestess",
    "names": {
-    "en": "unavailable",
+    "en": "Sara, Water Priestess",
     "cn": "水上巫女·莎拉",
     "ja": "水上の巫女・サラ"
    },
@@ -3275,7 +3297,6 @@
    "evolved": false,
    "token": false,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3289,9 +3310,9 @@
     "CP05-GBF73",
     "CP05-P85"
    ],
-   "name": "ガンパウダーミキサー・クムユ",
+   "name": "Camieux, Gunpowder Gal",
    "names": {
-    "en": "unavailable",
+    "en": "Camieux, Gunpowder Gal",
     "cn": "枪炮火药调合师·库姆悠",
     "ja": "ガンパウダーミキサー・クムユ"
    },
@@ -3300,7 +3321,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 2,
@@ -3315,9 +3335,9 @@
     "CP05-T02",
     "CP05-P86"
    ],
-   "name": "フィル",
+   "name": "Fil",
    "names": {
-    "en": "unavailable",
+    "en": "Fil",
     "cn": "丝线",
     "ja": "フィル"
    },
@@ -3326,7 +3346,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 0,
    "attack": null,
    "defense": null,
@@ -3342,9 +3361,9 @@
     "CP05-GBF74",
     "CP05-P87"
    ],
-   "name": "俊英の双剣士・ランスロット",
+   "name": "Lancelot, Twinfang Prodigy",
    "names": {
-    "en": "unavailable",
+    "en": "Lancelot, Twinfang Prodigy",
     "cn": "杰出的双剑士·兰斯洛特",
     "ja": "俊英の双剣士・ランスロット"
    },
@@ -3353,7 +3372,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 3,
@@ -3369,9 +3387,9 @@
     "CP05-GBF75",
     "CP05-P88"
    ],
-   "name": "不撓不屈の騎士・ヴェイン",
+   "name": "Vane, Indomitable Knight",
    "names": {
-    "en": "unavailable",
+    "en": "Vane, Indomitable Knight",
     "cn": "不屈不挠的骑士·范恩",
     "ja": "不撓不屈の騎士・ヴェイン"
    },
@@ -3380,7 +3398,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 2,
    "defense": 5,
@@ -3396,9 +3413,9 @@
     "CP05-GBF76",
     "CP05-P89"
    ],
-   "name": "竜殺しの騎士・ジークフリート",
+   "name": "Siegfried, Dragonslayer",
    "names": {
-    "en": "unavailable",
+    "en": "Siegfried, Dragonslayer",
     "cn": "屠龙的骑士·齐格菲",
     "ja": "竜殺しの騎士・ジークフリート"
    },
@@ -3407,7 +3424,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 3,
    "defense": 4,
@@ -3423,9 +3439,9 @@
     "CP05-GBF77",
     "CP05-P90"
    ],
-   "name": "炎帝・パーシヴァル",
+   "name": "Percival, Lord of Flames",
    "names": {
-    "en": "unavailable",
+    "en": "Percival, Lord of Flames",
     "cn": "炎帝·帕西瓦尔",
     "ja": "炎帝・パーシヴァル"
    },
@@ -3434,7 +3450,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 3,
    "attack": 4,
    "defense": 3,
@@ -3450,9 +3465,9 @@
     "CP05-GBF78",
     "CP05-P91"
    ],
-   "name": "ハクタク",
+   "name": "Bai Ze",
    "names": {
-    "en": "unavailable",
+    "en": "Bai Ze",
     "cn": "白泽",
     "ja": "ハクタク"
    },
@@ -3461,7 +3476,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 4,
    "attack": 4,
    "defense": 6,
@@ -3476,9 +3490,9 @@
     "CP05-T08",
     "CP05-P92"
    ],
-   "name": "アルス・マグナ",
+   "name": "Ars Magna",
    "names": {
-    "en": "unavailable",
+    "en": "Ars Magna",
     "cn": "伟大之术",
     "ja": "アルス・マグナ"
    },
@@ -3487,7 +3501,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": 1,
    "attack": null,
    "defense": null,
@@ -3504,9 +3517,9 @@
     "CP05-T09",
     "CP05-P93"
    ],
-   "name": "火晶のエレメント",
+   "name": "Fire Quartz",
    "names": {
-    "en": "unavailable",
+    "en": "Fire Quartz",
     "cn": "火晶之元素",
     "ja": "火晶のエレメント"
    },
@@ -3515,7 +3528,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3530,9 +3542,9 @@
     "CP05-T10",
     "CP05-P94"
    ],
-   "name": "水晶のエレメント",
+   "name": "Water Quartz",
    "names": {
-    "en": "unavailable",
+    "en": "Water Quartz",
     "cn": "水晶之元素",
     "ja": "水晶のエレメント"
    },
@@ -3541,7 +3553,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3556,9 +3567,9 @@
     "CP05-T11",
     "CP05-P95"
    ],
-   "name": "土晶のエレメント",
+   "name": "Earth Quartz",
    "names": {
-    "en": "unavailable",
+    "en": "Earth Quartz",
     "cn": "土晶之元素",
     "ja": "土晶のエレメント"
    },
@@ -3567,7 +3578,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3582,9 +3592,9 @@
     "CP05-T12",
     "CP05-P96"
    ],
-   "name": "風晶のエレメント",
+   "name": "Wind Quartz",
    "names": {
-    "en": "unavailable",
+    "en": "Wind Quartz",
     "cn": "风晶之元素",
     "ja": "風晶のエレメント"
    },
@@ -3593,7 +3603,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3608,9 +3617,9 @@
     "CP05-T13",
     "CP05-P97"
    ],
-   "name": "光晶のエレメント",
+   "name": "Light Quartz",
    "names": {
-    "en": "unavailable",
+    "en": "Light Quartz",
     "cn": "光晶之元素",
     "ja": "光晶のエレメント"
    },
@@ -3619,7 +3628,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3634,9 +3642,9 @@
     "CP05-T14",
     "CP05-P98"
    ],
-   "name": "闇晶のエレメント",
+   "name": "Dark Quartz",
    "names": {
-    "en": "unavailable",
+    "en": "Dark Quartz",
     "cn": "暗晶之元素",
     "ja": "闇晶のエレメント"
    },
@@ -3645,7 +3653,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,
@@ -3660,9 +3667,9 @@
     "CP05-T15",
     "CP05-P99"
    ],
-   "name": "ヒヒイロカネ",
+   "name": "Gold Brick",
    "names": {
-    "en": "unavailable",
+    "en": "Gold Brick",
     "cn": "绯绯色金",
     "ja": "ヒヒイロカネ"
    },
@@ -3671,7 +3678,6 @@
    "evolved": false,
    "token": true,
    "universe": "granblueFantasy",
-   "preview": true,
    "cost": null,
    "attack": null,
    "defense": null,

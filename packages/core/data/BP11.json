@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP11",
- "printings": 234,
+ "printings": 237,
  "cards": [
   {
    "id": "BP11-001",
@@ -974,7 +974,8 @@
   {
    "id": "BP11-042",
    "printings": [
-    "BP11-042"
+    "BP11-042",
+    "PR-614"
    ],
    "name": "Artistic Arcanist",
    "names": {
@@ -996,7 +997,8 @@
   {
    "id": "BP11-043",
    "printings": [
-    "BP11-043"
+    "BP11-043",
+    "PR-615"
    ],
    "name": "Artistic Arcanist",
    "names": {
@@ -1351,8 +1353,8 @@
    "printings": [
     "BP11-058",
     "SD08-009",
-    "PR-347",
-    "BP22-R09"
+    "BP22-R09",
+    "PR-347"
    ],
    "name": "Dragon-Devouring Dread",
    "names": {
@@ -1376,7 +1378,8 @@
    "id": "BP11-059",
    "printings": [
     "BP11-059",
-    "SD08-012"
+    "SD08-012",
+    "PR-649"
    ],
    "name": "Azureflame Dragonewt",
    "names": {

@@ -6,8 +6,8 @@ import { ALL_CARDS, ALL_SCRIPTS } from "../../../src/sets";
 import { drive, testFollower, testSpell, type DriveSpec } from "../../../src/testing";
 import { TEST_CARDS, TEST_SCRIPTS } from "../../helpers";
 
-// CP05 Neutral (105–111) and the treasures (T09–T15). A pre-release set implemented from the Japanese text (its card names are
-// the Japanese ones); its rules are the Japanese ones (CR JP 14.6). V1 is 1c 2/2, V2 2c 2/3, V3 3c 3/4, V5 5c 5/5 (no traits).
+// CP05 Neutral (105–111) and the treasures (T09–T15), implemented from the Japanese text; its rules are the Japanese ones
+// (CR JP 14.6). V1 is 1c 2/2, V2 2c 2/3, V3 3c 3/4, V5 5c 5/5 (no traits).
 // Synthetic cards: A-FIRE … A-DARK, 1c 1/1 Granblue followers of each attribute; QACT1, a 1c follower with a quick activated
 // ability, QACT2 the same costing 2, ACT1 a 1c follower with an activated ability that isn't quick; BOTH, a 1c 1/1 Granblue
 // 全属性 follower with Final Uncap that draws a card when it uncaps and gives its leader +1 defense when it final-uncaps;

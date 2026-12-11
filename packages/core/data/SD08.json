@@ -1,12 +1,13 @@
 {
  "format": 2,
  "set": "SD08",
- "printings": 3,
+ "printings": 4,
  "cards": [
   {
    "id": "SD08-011",
    "printings": [
-    "SD08-011"
+    "SD08-011",
+    "PR-652"
    ],
    "name": "Zahar, Stormwave Dragoon",
    "names": {

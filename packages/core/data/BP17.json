@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP17",
- "printings": 222,
+ "printings": 223,
  "cards": [
   {
    "id": "BP17-001",
@@ -2564,7 +2564,8 @@
    "id": "BP17-110",
    "printings": [
     "BP17-110",
-    "BP17-SL26"
+    "BP17-SL26",
+    "PR-586"
    ],
    "name": "Maisha, Purgation's Vessel",
    "names": {

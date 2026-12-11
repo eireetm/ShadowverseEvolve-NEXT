@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "SD04",
- "printings": 22,
+ "printings": 23,
  "cards": [
   {
    "id": "SD04-001",
@@ -32,7 +32,8 @@
     "SD08-010",
     "DSD01b-009",
     "PR-010",
-    "PR-209"
+    "PR-209",
+    "PR-599"
    ],
    "name": "Dragon Oracle",
    "names": {

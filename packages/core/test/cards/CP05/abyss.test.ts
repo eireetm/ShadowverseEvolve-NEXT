@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { drive, type Driver, type DriveSpec } from "../../../src/testing";
 import { cardEngine } from "../../helpers";
 
-// CP05 Abysscraft (072–088), a pre-release set implemented from its Japanese text (Granblue Fantasy: CR JP 14.6). V1 is 1c 2/2, V3
+// CP05 Abysscraft (072–088), implemented from its Japanese text (Granblue Fantasy: CR JP 14.6). V1 is 1c 2/2, V3
 // 3c 3/4, V5 5c 5/5; QUICK-SAC (0) destroys one of your followers. Dark (闇属性) cards to discard: CP05-076 / 072 / 082 / 087 / 088;
 // CP05-107 is 全属性. BP08-045 (a Runecraft spell, not dark) draws 2 and discards a card. CP05-T12 is the wind element, T14 the dark
 // one, T15 ヒヒイロカネ. CP05-062 is a plain cost-5 Granblue follower.

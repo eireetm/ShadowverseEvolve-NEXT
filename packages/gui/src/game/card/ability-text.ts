@@ -40,7 +40,7 @@ const MARKS: Readonly<Record<string, Record<DataLang, string>>> = {
 
 /** What may come before an activated ability's mark: the Union Burst and Quick icons. */
 const ACTIVATION_HEAD: Record<DataLang, string> = {
-  en: String.raw`(?:\{\[(?:ub|quick|q)\]\}\s*)*`,
+  en: String.raw`(?:\{\[(?:ub|quick|q)\]\}[\s-]*)*`, // "{[quick]}-Activate" (CP05's English)
   cn: String.raw`(?:[《【](?:UB|快速)[》】]\s*)*`,
   ja: String.raw`(?:UB|クイック|《?Q》?|[《【]クイック[》】])*`,
 };
@@ -99,23 +99,23 @@ export const OTHER_LINES: Readonly<Record<string, Partial<Record<DataLang, reado
   "BP21-075": { en: [0, 1], cn: [0, 1], ja: [0, 1] },
   "CP03-064": { en: [0, 1], cn: [0, 1], ja: [0, 1] },
   "BP22-037": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
-  // CP05 (pre-release: no English text yet). "When this uncaps" and "when this final-uncaps" have no mark.
-  "CP05-001": { cn: [2, 3], ja: [2, 3] },
-  "CP05-011": { cn: [0, 1], ja: [0, 1] },
-  "CP05-017": { cn: [0, 1], ja: [0, 1] },
-  "CP05-019": { cn: [1, 2], ja: [1, 2] },
-  "CP05-020": { cn: [2, 3], ja: [2, 3] },
-  "CP05-025": { cn: [1, 2], ja: [1, 2] },
-  "CP05-037": { cn: [0, 2, 3], ja: [0, 2, 3] },
-  "CP05-038": { cn: [1, 2], ja: [1, 2] },
-  "CP05-054": { cn: [1, 2], ja: [1, 2] },
-  "CP05-055": { cn: [1, 2], ja: [1, 2] },
-  "CP05-072": { cn: [0, 2, 3], ja: [0, 2, 3] },
-  "CP05-073": { cn: [1, 2], ja: [1, 2] },
-  "CP05-076": { cn: [0, 3], ja: [0, 3] },
-  "CP05-082": { cn: [0, 1], ja: [0, 1] },
-  "CP05-089": { cn: [1, 2], ja: [1, 2] },
-  "CP05-090": { cn: [1, 2], ja: [1, 2] },
+  // CP05: "When this uncaps" and "when this final-uncaps" have no mark (the English text puts a divider line before them).
+  "CP05-001": { en: [3, 4], cn: [2, 3], ja: [2, 3] },
+  "CP05-011": { en: [0, 1], cn: [0, 1], ja: [0, 1] },
+  "CP05-017": { en: [0, 1], cn: [0, 1], ja: [0, 1] },
+  "CP05-019": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-020": { en: [3, 4], cn: [2, 3], ja: [2, 3] },
+  "CP05-025": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-037": { en: [0, 3, 4], cn: [0, 2, 3], ja: [0, 2, 3] },
+  "CP05-038": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-054": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-055": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-072": { en: [0, 3, 4], cn: [0, 2, 3], ja: [0, 2, 3] },
+  "CP05-073": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-076": { en: [0, 4], cn: [0, 3], ja: [0, 3] },
+  "CP05-082": { en: [0, 3], cn: [0, 1], ja: [0, 1] },
+  "CP05-089": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
+  "CP05-090": { en: [1, 2], cn: [1, 2], ja: [1, 2] },
   // Delayed triggers alone: the ability or spell that sets each one up.
   "BP01-056": { en: [1], cn: [2], ja: [2] },
   "BP03-089": { en: [0], cn: [0], ja: [0] },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CardDataError } from "../../src";
 import { previewRawCards, previewSetFile, type CardListCard } from "../../src/data/preview";
 
-/** A card of CP05's official list (D:\SVE\CP05\CP05.json): a plain list with the Chinese name, types and text. */
+/** A card of CP05's official list (its pre-release file D:\SVE\CP05\CP05.json): a plain list with the Chinese name, types and text. */
 function listCard(over: Partial<CardListCard>): CardListCard {
   return {
     カード番号: "CP05-T15",
@@ -24,7 +24,7 @@ function listCard(over: Partial<CardListCard>): CardListCard {
 }
 
 describe("pre-release card lists (data/preview.ts)", () => {
-  it("reads CP05's list: the Chinese name, the title's universe, the Q&A numbers, a treasure, the picture", () => {
+  it("reads CP05's list: the Chinese name, the title's universe, the Q&A numbers, a treasure", () => {
     const [raw] = previewRawCards(previewSetFile("CP05", [listCard({})]));
     expect(raw).toMatchObject({
       card_no: "CP05-T15",
@@ -38,7 +38,7 @@ describe("pre-release card lists (data/preview.ts)", () => {
       effect_ja: "起動コスト0：テスト。",
       effect_cn: "《起动》《消费0》：测试。",
       rulings: [{ q: "Q2932 質問", a: "回答" }],
-      image: "CP05-T15.png",
+      image: "", // the pictures of a set PREVIEW_SETS lists with `images` (CP05 left it on 2026-12-10)
       preview: true,
       universe: "granblueFantasy",
     });

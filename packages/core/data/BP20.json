@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP20",
- "printings": 263,
+ "printings": 266,
  "cards": [
   {
    "id": "BP20-001",
@@ -858,7 +858,8 @@
    "id": "BP20-037",
    "printings": [
     "BP20-037",
-    "BP20-SL09"
+    "BP20-SL09",
+    "SCS02-004"
    ],
    "name": "Lishenna, Melody Manifest",
    "names": {
@@ -1320,7 +1321,8 @@
    "printings": [
     "BP20-056",
     "BP20-SL16",
-    "BP20-U05"
+    "BP20-U05",
+    "SCS02-005"
    ],
    "name": "Galmieux, Ardor Manifest",
    "names": {
@@ -1344,7 +1346,8 @@
    "id": "BP20-057",
    "printings": [
     "BP20-057",
-    "BP20-SL17"
+    "BP20-SL17",
+    "SCS02-006"
    ],
    "name": "Azurifrit, Heir to Disdain",
    "names": {

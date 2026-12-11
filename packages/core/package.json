@@ -66,6 +66,7 @@
     "./sets/bp22": "./src/sets/bp22.ts",
     "./sets/diy01": "./src/sets/diy01.ts",
     "./sets/cp05": "./src/sets/cp05.ts",
+    "./sets/scs02": "./src/sets/scs02.ts",
     "./testing": "./src/testing/index.ts"
   }
 }

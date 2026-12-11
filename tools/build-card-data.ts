@@ -10,8 +10,8 @@
  * canonical printing's set (`<SET>.json`), its texts to the set's text file of each language (`<SET>_en.json`,
  * `<SET>_cn.json`, `<SET>_ja.json`). Also writes docs/card-data-report.md.
  *
- * Pre-release sets (data/preview.ts, e.g. CP05) are read from their Japanese data file next to the assets folder
- * (D:\SVE\CP05\CP05.json) instead, their pictures (when they have them) from the folder named after the set. Custom (community-made) sets (data/custom.ts, e.g. DIY01) are listed in the repository;
+ * Pre-release sets (data/preview.ts; BP22 until 2026-10-18, CP05 until 2026-12-10) are read from their Japanese data file next to
+ * the assets folder (D:\SVE\CP05\CP05.json for CP05) instead, their pictures (when they have them) from the folder named after the set. Custom (community-made) sets (data/custom.ts, e.g. DIY01) are listed in the repository;
  * their pictures are in a folder named after the set beside the assets folder (D:\SVE\DIY01).
  *
  * The core package never reads the file system; this tool is the only place that does.

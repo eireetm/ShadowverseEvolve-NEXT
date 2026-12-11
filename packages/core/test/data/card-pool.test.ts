@@ -79,12 +79,22 @@ describe("card pool (all supported sets)", () => {
     const of = ["BP06-036", "BP06-SP01", "BP06-043", "BP06-057", "BP06-SP02", "BP06-062", "BP08-U07"].map((p) => db.ofPrinting(p).id);
     expect(of).toEqual(["BP06-035", "BP06-035", "BP06-042", "BP06-056", "BP06-056", "BP06-061", "BP08-108"]);
     expect(db.ofPrinting("BP06-036").alternateNames?.["BP06-036"]?.ja).toBe("澄明なる頭脳・博衣こより");
-    // CP05's (pre-release, named in Japanese): the small-type names on SP01 / SSP01a / SSP01b, SP02 / SSP02a / SSP02b, U03,
-    // U05, U07, U11.
+    // CP05's: the small-type names on SP01 / SSP01a / SSP01b, SP02 / SSP02a / SSP02b, U03, U05, U07, U11.
     const cp05 = ["SP01", "SSP01a", "SSP01b", "SP02", "SSP02a", "SSP02b", "U03", "U05", "U07", "U11"].map((p) => db.ofPrinting(`CP05-${p}`).id);
     expect(cp05).toEqual(["CP05-094", "CP05-094", "CP05-094", "CP05-106", "CP05-106", "CP05-106", "CP05-019", "CP05-037", "CP05-055", "CP05-107"]);
-    expect(db.named("誓約の騎士・ヴィーラ＆カタリナ")).toEqual([]);
-    expect(db.get("CP05-107").alternateNames?.["CP05-U11"]).toEqual({ en: "unavailable", cn: "十天众统御者·古兰&姬塔", ja: "十天衆を総べし者・グラン＆ジータ" });
+    expect(db.named("Vira & Katalina, Knights of Oath")).toEqual([]);
+    expect(db.get("CP05-107").alternateNames?.["CP05-U11"]).toEqual({ en: "Gran & Djeeta, Eternal Heroes", cn: "十天众统御者·古兰&姬塔", ja: "十天衆を総べし者・グラン＆ジータ" });
+    // The Japan-only promotional printings of CP05 cards under other big names (PR-630–646), and PR-624 of BP22-079.
+    const promos = Array.from({ length: 17 }, (_, i) => db.ofPrinting(`PR-${630 + i}`).id);
+    expect(promos).toEqual(["033", "034", "051", "101", "102", "041", "042", "082", "093", "094", "111", "108", "109", "110", "025", "059", "107"].map((n) => `CP05-${n}`));
+    expect(db.get("CP05-025").alternateNames?.["PR-644"]?.ja).toBe("真紅と群青・ゼタ＆ベアトリクス");
+    expect(db.ofPrinting("PR-624").id).toBe("BP22-079");
+    expect(db.named("懇切の呪い・スージー")).toEqual([]);
+  });
+
+  it("a promotional printing of a later set's card doesn't take the card's id (data/normalize.ts groupPrintings)", () => {
+    const of = ["PR-592", "PR-606", "PR-622", "PR-629", "PR-659", "SCS02-002"].map((p) => db.ofPrinting(p).id);
+    expect(of).toEqual(["BP22-008", "BP22-116", "CP05-048", "CP05-018", "CP05-LD01", "BP22-021"]);
   });
 
   it.skipIf(!hasDataTexts())("uses effect_en where the scraped official English text belongs to another card", () => {

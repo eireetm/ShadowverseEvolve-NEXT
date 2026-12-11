@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP12",
- "printings": 205,
+ "printings": 206,
  "cards": [
   {
    "id": "BP12-001",
@@ -1657,7 +1657,8 @@
     "BP12-071",
     "BP12-SL20",
     "BP12-U05",
-    "EBD03-004"
+    "EBD03-004",
+    "SCS02-007"
    ],
    "name": "Gremory, Death Teller",
    "names": {

@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP15",
- "printings": 275,
+ "printings": 281,
  "cards": [
   {
    "id": "BP15-001",
@@ -811,7 +811,8 @@
   {
    "id": "BP15-035",
    "printings": [
-    "BP15-035"
+    "BP15-035",
+    "PR-613"
    ],
    "name": "Chivalrous Bandit",
    "names": {
@@ -1052,7 +1053,8 @@
    "id": "BP15-045",
    "printings": [
     "BP15-045",
-    "BP15-P09"
+    "BP15-P09",
+    "PR-628"
    ],
    "name": "Melody's Return",
    "names": {
@@ -1725,7 +1727,8 @@
    "id": "BP15-074",
    "printings": [
     "BP15-074",
-    "SD08-017"
+    "SD08-017",
+    "PR-617"
    ],
    "name": "Orbed Cancer",
    "names": {
@@ -1868,7 +1871,8 @@
    "printings": [
     "BP15-080",
     "BP15-P17",
-    "BP22-R11"
+    "BP22-R11",
+    "PR-650"
    ],
    "name": "Yuzuki, Bloodlord",
    "names": {
@@ -1892,7 +1896,8 @@
    "printings": [
     "BP15-081",
     "BP15-P18",
-    "BP22-R12"
+    "BP22-R12",
+    "PR-651"
    ],
    "name": "Yuzuki, Bloodlord",
    "names": {
@@ -2554,7 +2559,8 @@
   {
    "id": "BP15-109",
    "printings": [
-    "BP15-109"
+    "BP15-109",
+    "PR-618"
    ],
    "name": "Hardplume Warrior",
    "names": {

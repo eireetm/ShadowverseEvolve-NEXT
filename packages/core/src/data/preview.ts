@@ -6,7 +6,7 @@ import { UNIVERSE_OF_SET } from "./universes";
 /**
  * Pre-release sets ("先行" data): a set published in Japanese and Chinese before its English release comes as one file
  * of the Japanese official card list instead of the scraped `assets/<card>/<card>.json` files, e.g. BP22 from 2026-10-01
- * until its data was scraped (2026-10-18), CP05 from 2026-11-24. Its cards are implemented from the Japanese text,
+ * until its data was scraped (2026-10-18), CP05 from 2026-11-24 until 2026-12-10. Its cards are implemented from the Japanese text,
  * checked against the Chinese text (decided by the project owner); their English name and text are a placeholder
  * (english-text.ts PREVIEW_TEXT) until the English data is out, when the set leaves this list and is built from the
  * scraped files like every other.
@@ -14,7 +14,7 @@ import { UNIVERSE_OF_SET } from "./universes";
  * Pure functions: the build tool (tools/build-card-data.ts) reads the files.
  */
 
-/** A pre-release set: its file, in the folder that holds the assets folder (D:\SVE\CP05\CP05.json), and its cards' Chinese names. */
+/** A pre-release set: its file, in the folder that holds the assets folder (CP05's was D:\SVE\CP05\CP05.json), and its cards' Chinese names. */
 export interface PreviewSet {
   file: string;
   /**
@@ -22,14 +22,11 @@ export interface PreviewSet {
    * translation table). Names it lacks come from other cards' Chinese texts (chineseNamesFromTexts).
    */
   chineseNames?: Readonly<Record<string, string>>;
-  /** The pictures' file type, when they are in a folder named after the set beside the assets folder (D:\SVE\CP05\CP05-001.png). */
+  /** The pictures' file type, when they are in a folder named after the set beside the assets folder (CP05's: D:\SVE\CP05\CP05-001.png). */
   images?: "png" | "webp" | "jpg";
 }
 
-export const PREVIEW_SETS: Readonly<Record<string, PreviewSet>> = {
-  // Granblue Fantasy: the official Japanese card list with the Chinese names, types and texts, and the pictures.
-  CP05: { file: "CP05/CP05.json", images: "png" },
-};
+export const PREVIEW_SETS: Readonly<Record<string, PreviewSet>> = {};
 
 /**
  * One card of a pre-release file. Only the fields the build needs: the release date, rarity, product name, flavor text

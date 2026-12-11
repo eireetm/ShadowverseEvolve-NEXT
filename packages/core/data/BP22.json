@@ -1,7 +1,7 @@
 {
  "format": 2,
  "set": "BP22",
- "printings": 230,
+ "printings": 249,
  "cards": [
   {
    "id": "BP22-001",
@@ -100,7 +100,8 @@
   {
    "id": "BP22-005",
    "printings": [
-    "BP22-005"
+    "BP22-005",
+    "PR-611"
    ],
    "name": "Flower Fox",
    "names": {
@@ -123,7 +124,8 @@
   {
    "id": "BP22-006",
    "printings": [
-    "BP22-006"
+    "BP22-006",
+    "PR-612"
    ],
    "name": "Flower Fox",
    "names": {
@@ -146,7 +148,8 @@
   {
    "id": "BP22-007",
    "printings": [
-    "BP22-007"
+    "BP22-007",
+    "PR-601"
    ],
    "name": "King of Vines",
    "names": {
@@ -168,7 +171,8 @@
   {
    "id": "BP22-008",
    "printings": [
-    "BP22-008"
+    "BP22-008",
+    "PR-592"
    ],
    "name": "Blast Fairy",
    "names": {
@@ -239,7 +243,8 @@
   {
    "id": "BP22-011",
    "printings": [
-    "BP22-011"
+    "BP22-011",
+    "PR-609"
    ],
    "name": "Aqua Fairy",
    "names": {
@@ -474,7 +479,8 @@
    "id": "BP22-021",
    "printings": [
     "BP22-021",
-    "BP22-SL07"
+    "BP22-SL07",
+    "SCS02-002"
    ],
    "name": "Armelize, Opulent Strategist",
    "names": {
@@ -498,7 +504,8 @@
    "id": "BP22-022",
    "printings": [
     "BP22-022",
-    "BP22-SL08"
+    "BP22-SL08",
+    "PR-625"
    ],
    "name": "Armelize, Opulent Strategist",
    "names": {
@@ -521,7 +528,8 @@
   {
    "id": "BP22-023",
    "printings": [
-    "BP22-023"
+    "BP22-023",
+    "PR-596"
    ],
    "name": "Assault Knight",
    "names": {
@@ -543,7 +551,8 @@
   {
    "id": "BP22-024",
    "printings": [
-    "BP22-024"
+    "BP22-024",
+    "PR-597"
    ],
    "name": "Assault Knight",
    "names": {
@@ -1026,7 +1035,8 @@
   {
    "id": "BP22-045",
    "printings": [
-    "BP22-045"
+    "BP22-045",
+    "PR-598"
    ],
    "name": "Lazuli, Gateway Homunculus",
    "names": {
@@ -1373,7 +1383,8 @@
   {
    "id": "BP22-060",
    "printings": [
-    "BP22-060"
+    "BP22-060",
+    "PR-602"
    ],
    "name": "Noir & Blanc, Brothers",
    "names": {
@@ -1395,7 +1406,8 @@
   {
    "id": "BP22-061",
    "printings": [
-    "BP22-061"
+    "BP22-061",
+    "PR-603"
    ],
    "name": "Noir & Blanc, Brothers",
    "names": {
@@ -1807,7 +1819,8 @@
   {
    "id": "BP22-079",
    "printings": [
-    "BP22-079"
+    "BP22-079",
+    "PR-624"
    ],
    "name": "Suzy, Hexcaster",
    "names": {
@@ -1824,7 +1837,14 @@
    "defense": 3,
    "traits": [
     "魔界"
-   ]
+   ],
+   "alternateNames": {
+    "PR-624": {
+     "en": "Suzy, Hexcaster",
+     "cn": null,
+     "ja": "懇切の呪い・スージー"
+    }
+   }
   },
   {
    "id": "BP22-080",
@@ -1947,7 +1967,8 @@
   {
    "id": "BP22-085",
    "printings": [
-    "BP22-085"
+    "BP22-085",
+    "PR-610"
    ],
    "name": "Huginn & Muninn",
    "names": {
@@ -2180,7 +2201,8 @@
    "id": "BP22-095",
    "printings": [
     "BP22-095",
-    "BP22-SL25"
+    "BP22-SL25",
+    "SCS02-008"
    ],
    "name": "Aether, Guardian of Light",
    "names": {
@@ -2204,7 +2226,8 @@
   {
    "id": "BP22-096",
    "printings": [
-    "BP22-096"
+    "BP22-096",
+    "PR-604"
    ],
    "name": "Sacred Lion",
    "names": {
@@ -2227,7 +2250,8 @@
   {
    "id": "BP22-097",
    "printings": [
-    "BP22-097"
+    "BP22-097",
+    "PR-605"
    ],
    "name": "Sacred Lion",
    "names": {
@@ -2367,7 +2391,8 @@
   {
    "id": "BP22-103",
    "printings": [
-    "BP22-103"
+    "BP22-103",
+    "PR-627"
    ],
    "name": "Sonia, Protector of Hope",
    "names": {
@@ -2671,7 +2696,8 @@
    "id": "BP22-116",
    "printings": [
     "BP22-116",
-    "BP22-SSP01"
+    "BP22-SSP01",
+    "PR-606"
    ],
    "name": "Haru Urara [I'll Win Someday!]",
    "names": {
