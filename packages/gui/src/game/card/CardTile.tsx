@@ -9,6 +9,7 @@ import { counterName } from "../../i18n/counters";
 import { showCard, useFocusSelect, type FocusCard } from "../focus";
 import { CardArt } from "./CardArt";
 import { displayOf } from "./display";
+import { keywordMark } from "./keyword-mark";
 
 /**
  * How the pending decision uses a card: it can act ("action"), may be chosen ("candidate") or is chosen ("selected"), is a
@@ -40,6 +41,7 @@ interface Props {
   exact?: boolean;
 }
 
+/** Marks shown on a card: two rows of two at most, the fourth place saying how many more ("+N"). */
 const MAX_KEYWORDS = 3;
 
 export function CardTile({ card, info, cardId, side, size = "normal", mark = null, onClick, onPointerDown, className, style, children, evolveBack = false, exact = false }: Props) {
@@ -110,12 +112,15 @@ export function CardTile({ card, info, cardId, side, size = "normal", mark = nul
           {defense !== null ? <span className={`sve-stat sve-stat-def${compare(defense, def?.defense)}`}>{defense}</span> : null}
           {keywords.length > 0 && size !== "small" ? (
             <div className="sve-card-keywords">
-              {keywords.slice(0, MAX_KEYWORDS).map((k) => (
-                <span key={k} className={`sve-kw sve-kw-${k}`}>
-                  {t(`keyword.${k}` as const)}
-                </span>
-              ))}
-              {keywords.length > MAX_KEYWORDS ? <span className="sve-kw">+{keywords.length - MAX_KEYWORDS}</span> : null}
+              {keywords.slice(0, MAX_KEYWORDS).map((k) => {
+                const full = t(`keyword.${k}` as const);
+                return (
+                  <span key={k} className={`sve-kw sve-kw-${k}`} title={full}>
+                    {keywordMark(full, uiLang)}
+                  </span>
+                );
+              })}
+              {keywords.length > MAX_KEYWORDS ? <span className="sve-kw sve-kw-more">+{keywords.length - MAX_KEYWORDS}</span> : null}
             </div>
           ) : null}
           {counters.length > 0 ? (

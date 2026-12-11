@@ -1,4 +1,4 @@
-import { expect, test, type CDPSession, type Page } from "@playwright/test";
+import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
 import { pressAnnouncementOk, startGame, tokenByHand, toMainPhase, useSettings } from "./helpers";
 
 // A phone held sideways (the Android app is this web app in the phone's WebView): the menus fit; in a game the mats take
@@ -203,6 +203,80 @@ test("a phone: a card's menu longer than the room beside the card scrolls, by fi
   await leader.tap();
   await expect(defense).toHaveText(String(before - 1));
   expect(problems).toEqual([]);
+});
+
+/** A card's keyword marks: their rows, and those cut short, over a number, or off the card. */
+async function marksOf(card: Locator): Promise<{ rows: number; cut: string[]; overNumbers: string[]; offCard: string[] }> {
+  return card.evaluate((el) => {
+    const chips = [...el.querySelectorAll(".sve-card-keywords > .sve-kw")] as HTMLElement[];
+    const numbers = [...el.querySelectorAll(":scope > .sve-card-frame .sve-stat")].map((e) => e.getBoundingClientRect());
+    const frame = el.querySelector(".sve-card-frame")!.getBoundingClientRect();
+    const meet = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const inside = (a: DOMRect) => a.left >= frame.left - 0.5 && a.right <= frame.right + 0.5 && a.top >= frame.top - 0.5 && a.bottom <= frame.bottom + 0.5;
+    const text = (c: HTMLElement) => c.textContent ?? "";
+    return {
+      rows: new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+      cut: chips.filter((c) => c.scrollWidth > c.clientWidth).map(text),
+      overNumbers: chips.filter((c) => numbers.some((n) => meet(c.getBoundingClientRect(), n))).map(text),
+      offCard: chips.filter((c) => !inside(c.getBoundingClientRect())).map(text),
+    };
+  });
+}
+
+test("a phone: a card's keyword marks lie above its attack and defense, two to a row, three and \"+N\" at most, none cut", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  await useSettings(page, { uiLang: "en", botDelayMs: 0, manualDebug: true, setupControllers: ["human", "greedy"], setupDecks: ["samples/sd01.json", "samples/sd02.json"] });
+  await startGame(page, "keyword-marks");
+  await toMainPhase(page);
+  await knightOnto(page, 0);
+  const mine = fieldOf(page, 0).last();
+  await mine.click();
+  const dialog = page.getByTestId("manual-dialog");
+  for (const keyword of ["intimidate", "assail", "storm", "ward", "bane"]) {
+    await dialog.locator("select").filter({ has: page.locator("option[value=storm]") }).selectOption(keyword);
+    await dialog.getByRole("button", { name: "Give a keyword" }).click();
+  }
+  // A longer name keeps five letters (two characters in Chinese and Japanese); the full name is the mark's title.
+  await expect(mine.locator(".sve-kw")).toHaveText(["Intim..", "Assail", "Storm", "+2"]);
+  await expect(mine.locator(".sve-kw-intimidate")).toHaveAttribute("title", "Intimidate");
+  expect(await marksOf(mine)).toEqual({ rows: 2, cut: [], overNumbers: [], offCard: [] });
+  // Engaged, the card lies sideways: the marks lie along its lower edge, right of the defense.
+  await dialog.getByTestId("manual-engage").click();
+  await expect(mine).toHaveClass(/sve-card-engaged/);
+  expect(await marksOf(mine)).toEqual({ rows: 2, cut: [], overNumbers: [], offCard: [] });
+  await page.keyboard.press("Escape");
+  expect(problems).toEqual([]);
+});
+
+test("a phone: two of the widest keyword marks fit side by side on the smallest card of a phone's table, in each language", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("menu-play")).toBeEnabled({ timeout: 120_000 });
+  // The app's own names and rule (the dev server's modules) on a card as narrow as a 360-pixel phone's table has (37px).
+  const cut = await page.evaluate(async () => {
+    const load = (path: string) => import(path) as Promise<Record<string, any>>;
+    const { translate } = await load("/src/i18n/index.ts");
+    const { keywordMark } = await load("/src/game/card/keyword-mark.ts");
+    const { en } = await load("/src/i18n/en.ts");
+    const keys = Object.keys(en).filter((k) => k.startsWith("keyword."));
+    const found: string[] = [];
+    for (const lang of ["zh", "ja", "en"] as const) {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      for (const key of keys) {
+        const mark: string = keywordMark(translate(lang, key), lang);
+        const card = document.createElement("div");
+        card.className = "sve-card";
+        card.style.cssText = "position: fixed; left: 0; top: 0; --sve-card-width: 37px";
+        card.innerHTML = `<div class="sve-card-frame"><div class="sve-card-overlay"><div class="sve-card-keywords"><span class="sve-kw">${mark}</span><span class="sve-kw">${mark}</span></div></div></div>`;
+        document.body.append(card);
+        const chips = [...card.querySelectorAll(".sve-kw")] as HTMLElement[];
+        if (chips.some((c) => c.scrollWidth > c.clientWidth) || chips[0]!.getBoundingClientRect().top !== chips[1]!.getBoundingClientRect().top) found.push(`${lang} ${mark}`);
+        card.remove();
+      }
+    }
+    return found;
+  });
+  expect(cut).toEqual([]);
 });
 
 test("a phone: the deck builder's deck and pool tabs, tap to add or remove, hold to read", async ({ page }) => {
