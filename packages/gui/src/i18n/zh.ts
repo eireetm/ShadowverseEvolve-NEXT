@@ -363,6 +363,7 @@ export const zh: Record<MessageKey, string> = {
   "game.cemeteryStats.parts": "（{parts}）",
   "game.cemeteryStats.separator": "，",
   "game.banished": "消失领域",
+  "game.arrangePile": "手动排序",
   "game.evolveDeck": "进化牌组",
   "game.faceUp": "正面朝上",
   "game.resolution": "计算中",

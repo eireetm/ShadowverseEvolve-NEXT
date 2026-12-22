@@ -11,6 +11,7 @@ import type { CardInfo, DecisionInfo, GameUpdate } from "../../engine/protocol";
 import { findCard, isOnTable } from "../../engine/view-utils";
 import { useT, type MessageKey, type Translate } from "../../i18n";
 import { inDialog } from "../actions";
+import { useListedAsShown } from "../board/pile-order";
 import { abilityName, abilityText, giverName } from "../card/ability-display";
 import { CardTextLine, plainLine } from "../card/CardText";
 import { CardTile } from "../card/CardTile";
@@ -171,17 +172,19 @@ function SelectCards({ d, info, update, answer, busy }: FormProps<"selectCards">
     toggleChosen(id, d.max);
   };
   const peekOnly = (d.peek ?? []).filter((p) => !d.candidates.includes(p.id));
+  // Those of a cemetery or a banished zone in the order this screen shows it in.
+  const candidates = useListedAsShown(d.candidates, update);
   return (
     <>
       <Prompt text={`${t(SELECT_KEYS[d.reason])} — ${t("decision.selectCards", { range: rangeLabel(d.min, d.max, t) })}`} source={d.source} update={update} />
       <div className="sve-choice-cards">
-        {d.candidates.map((id, i) => {
+        {candidates.map((id) => {
           const view = findCard(update.view, id);
           return (
             <CardTile
               key={id}
               card={view ?? undefined}
-              info={view ? undefined : (info.cards[id] ?? { def: d.candidateDefs[i]!, printing: null })}
+              info={view ? undefined : (info.cards[id] ?? { def: d.candidateDefs[d.candidates.indexOf(id)]!, printing: null })}
               side={view ? update.view.players[view.controller] : undefined}
               mark={chosen.includes(id) ? "selected" : "candidate"}
               onClick={() => toggle(id)}

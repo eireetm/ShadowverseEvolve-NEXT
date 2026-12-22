@@ -2733,6 +2733,81 @@ option {
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  margin-left: auto;
+}
+
+/* A pile's window: its title and buttons stay where they are while its cards scroll; on a narrow screen the buttons take a
+   line of their own under a long title. */
+.sve-zone-window {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sve-zone-window .sve-modal-header {
+  flex: none;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.sve-zone-body {
+  min-height: 0;
+  overflow: auto;
+  /* To the window's edges: what glows around a card isn't cut off. */
+  margin: -4px -12px -12px;
+  padding: 4px 12px 12px;
+}
+
+/* A pile's cards being put in another order by hand (game/board/pile-drag.ts). */
+.sve-zone-arranging {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sve-zone-arranging [data-pile-card] {
+  touch-action: none;
+}
+
+/* The window doesn't show them all: a finger moving up or down on them scrolls it. */
+.sve-zone-arranging[data-scrolls] [data-pile-card] {
+  touch-action: pan-y;
+}
+
+.sve-zone-arranging .sve-card,
+.sve-zone-arranging .sve-zone-action {
+  cursor: grab;
+}
+
+.sve-zone-arranging .sve-card-frame {
+  transition: transform 0.12s;
+}
+
+/* The card held is over the others; its place is outlined under it. */
+.sve-zone-held {
+  position: relative;
+  z-index: 2;
+}
+
+.sve-zone-held::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--sve-accent);
+  border-radius: 6px;
+  opacity: 0.55;
+}
+
+.sve-zone-holding,
+.sve-zone-holding .sve-card,
+.sve-zone-holding .sve-zone-action {
+  cursor: grabbing;
+}
+
+.sve-zone-held .sve-card-frame {
+  transform: scale(1.06);
+  filter: drop-shadow(0 8px 10px #000b);
 }
 
 /* A cemetery's stats, folded out under the window's title. */

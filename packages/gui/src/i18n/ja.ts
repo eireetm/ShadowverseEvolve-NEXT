@@ -363,6 +363,7 @@ export const ja: Record<MessageKey, string> = {
   "game.cemeteryStats.parts": "（{parts}）",
   "game.cemeteryStats.separator": "、",
   "game.banished": "消滅領域",
+  "game.arrangePile": "並べ替え",
   "game.evolveDeck": "エボルヴデッキ",
   "game.faceUp": "表向き",
   "game.resolution": "解決中",

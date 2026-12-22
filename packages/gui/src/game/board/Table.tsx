@@ -28,6 +28,7 @@ import { DiceRoll } from "./DiceRoll";
 import { EndMainConfirm } from "./EndMainConfirm";
 import { DragLayer } from "./DragLayer";
 import { PIECES, pieceStyle, pileRect, rectStyle, rowRect, slotRect, spareRect, type PileZone, type SlotZone, type TableLayout, type TableMode } from "./layout";
+import { usePileOrder, type ArrangedZone } from "./pile-order";
 import { pressCard } from "./pointer";
 import { ResultOverlay } from "./ResultOverlay";
 import { TurnOrderNotice } from "./TurnOrderNotice";
@@ -172,6 +173,16 @@ function Pile({
   );
 }
 
+/**
+ * A pile whose order the rules don't track (CR 4.9.2, 4.10.2): on top is the last card as this screen shows them
+ * (pile-order.ts), the one put there last unless the person put another there.
+ */
+function ArrangedPile({ update, side, zone, back, lit }: { update: GameUpdate; side: PlayerSideView; zone: ArrangedZone; back?: boolean; lit: boolean }) {
+  const cards = arranged<CardView | HiddenCardView>(side[zone], usePileOrder(update, side.id, zone));
+  const top = cards[cards.length - 1];
+  return <Pile side={side} zone={zone} count={cards.length} top={top && !top.hidden ? top : null} back={back} lit={lit} />;
+}
+
 const PILE_LABELS = { deck: "game.deck", cemetery: "game.cemetery", banished: "game.banished", evolveDeck: "game.evolveDeck" } as const;
 
 /**
@@ -244,10 +255,6 @@ function Mat({ update, side, opponent, marks, slots, phone }: { update: GameUpda
       </>
     );
   };
-  const lastVisible = (cards: readonly (CardView | HiddenCardView)[]): CardView | null => {
-    const top = cards[cards.length - 1];
-    return top && !top.hidden ? top : null;
-  };
   // The evolve deck shows the card that last went into it face up (cards join a zone at its end), else its back.
   const lastFaceUp = [...side.evolveDeck].reverse().find((c): c is CardView => !c.hidden && c.faceUp) ?? null;
   return (
@@ -276,8 +283,8 @@ function Mat({ update, side, opponent, marks, slots, phone }: { update: GameUpda
         ) : null,
       )}
       {at("deck", <Pile side={side} zone="deck" count={side.deckCount} back manual={update.manual !== null} />)}
-      {at("cemetery", <Pile side={side} zone="cemetery" count={side.cemetery.length} top={lastVisible(side.cemetery)} lit={lit(side.cemetery)} />)}
-      {at("banished", <Pile side={side} zone="banished" count={side.banished.length} top={lastVisible(side.banished)} back lit={lit(side.banished)} />)}
+      {at("cemetery", <ArrangedPile update={update} side={side} zone="cemetery" lit={lit(side.cemetery)} />)}
+      {at("banished", <ArrangedPile update={update} side={side} zone="banished" back lit={lit(side.banished)} />)}
       {at(
         "evolveDeck",
         <Pile side={side} zone="evolveDeck" count={side.evolveDeck.length} top={lastFaceUp} back lit={lit(side.evolveDeck)} />,

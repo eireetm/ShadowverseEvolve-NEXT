@@ -359,6 +359,7 @@ export const en = {
   "game.cemeteryStats.parts": " ({parts})",
   "game.cemeteryStats.separator": ", ",
   "game.banished": "Banished",
+  "game.arrangePile": "Arrange",
   "game.evolveDeck": "Evolve deck",
   "game.faceUp": "Face up",
   "game.resolution": "Resolving",
