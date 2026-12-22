@@ -11,6 +11,11 @@ export type PoolCard = Pick<
 /** The type filter: the card types of a deck, plus "evolve" for everything that goes into the evolve deck. */
 export type TypeFilter = "any" | "follower" | "spell" | "amulet" | "evolve";
 
+/** The choices of the class, type and cost filters, in the order they are listed ("10": 10 and more). */
+export const CLASSES = ["Neutral", "Forestcraft", "Swordcraft", "Runecraft", "Dragoncraft", "Abysscraft", "Havencraft"] as const;
+export const TYPES: readonly Exclude<TypeFilter, "any">[] = ["follower", "spell", "amulet", "evolve"];
+export const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] as const;
+
 export interface PoolFilters {
   /**
    * Words that must all match (a card number prefix, or part of a name in any language or of the card text); a word
@@ -33,6 +38,10 @@ export interface PoolFilters {
 }
 
 export const NO_FILTERS: PoolFilters = { text: "", class: "any", type: "any", cost: "any", set: "any", universe: "any", trait: "", ability: "any", sort: "number" };
+
+/** How many filters besides the words searched are on (the order the cards are sorted in isn't one). */
+export const activeFilters = (f: PoolFilters): number =>
+  (Object.keys(NO_FILTERS) as (keyof PoolFilters)[]).filter((key) => key !== "text" && key !== "sort" && f[key].trim() !== NO_FILTERS[key]).length;
 
 /**
  * Abilities the pool can be filtered by, as the official English card text writes them (their keyword or icon, CR 12–14),

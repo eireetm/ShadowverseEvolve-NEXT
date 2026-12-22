@@ -6,7 +6,7 @@ import { errorText } from "../app/errors";
 import { useSettings } from "../app/settings";
 import { reportError, useApp } from "../app/store";
 import { CardDetails } from "../game/card/CardDetails";
-import { showCard } from "../game/focus";
+import { cardPointer } from "../game/focus";
 import { hostApi, type DeckFileEntry } from "../host/api";
 import { useT } from "../i18n";
 import { checkDeck, useFormat } from "../formats/check";
@@ -144,7 +144,7 @@ export function DeckEditor({ onBack, initialFile }: { onBack: () => void; initia
             <div
               key={card.id}
               className="sve-search-result"
-              onMouseEnter={() => showCard({ def: card.id, printing: card.printings[0] ?? card.id })}
+              {...cardPointer({ def: card.id, printing: card.printings[0] ?? card.id })}
             >
               <span className="sve-search-name">
                 {cardName(card, cardLang)} <small>{card.id}</small>

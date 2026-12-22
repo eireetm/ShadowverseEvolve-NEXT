@@ -3,8 +3,7 @@ import { placeOf, pressAnnouncementOk, startGame, tokenByHand, toMainPhase, useS
 
 // A phone held sideways (the Android app is this web app in the phone's WebView): the menus fit; in a game the mats take
 // the screen's height between two columns (the card panel on the left; the players, the buttons and your folded hand on
-// the right), a tap spreads the hand, cards are played by tapping; the deck builder has a deck tab and a pool tab, a tap
-// adds or removes, a long press reads.
+// the right), a tap spreads the hand, cards are played by tapping. (The deck builder: phone-builder.spec.ts.)
 test.use({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 
 /** A long press of a finger on a card (the pointer events of a touch, held longer than long-press.ts waits): its name. */
@@ -279,34 +278,4 @@ test("a phone: two of the widest keyword marks fit side by side on the smallest 
     return found;
   });
   expect(cut).toEqual([]);
-});
-
-test("a phone: the deck builder's deck and pool tabs, tap to add or remove, hold to read", async ({ page }) => {
-  const problems: string[] = [];
-  page.on("pageerror", (e) => problems.push(e.message));
-  await useSettings(page, { uiLang: "en", builderDeck: "samples/sd01.json" });
-  await page.goto("/");
-  const decks = page.getByTestId("menu-decks");
-  await expect(decks).toBeEnabled({ timeout: 120_000 });
-  await decks.tap();
-  const deckTab = page.getByTestId("builder-tab-deck");
-  await expect(deckTab).toHaveText("Deck 40 + 8");
-  // The pool isn't shown with the deck, nor the deck with the pool.
-  await expect(page.getByTestId("builder-pool")).toBeHidden();
-  await page.locator(".sve-deck-tile").first().tap();
-  await expect(deckTab).toHaveText("Deck 39 + 8");
-  await page.getByTestId("builder-tab-pool").tap();
-  await expect(page.getByTestId("builder-pool")).toBeVisible();
-  await expect(page.getByTestId("builder-deck")).toBeHidden();
-  // The pool tab scrolls as a whole: the filters go up out of sight, the cards get the screen.
-  await page.evaluate(`document.querySelector(".sve-builder-pool").scrollBy(0, 400)`);
-  await expect.poll(async () => (await page.getByTestId("builder-search").boundingBox())?.y ?? 0).toBeLessThan(0);
-  await page.evaluate(`document.querySelector(".sve-builder-pool").scrollTo(0, 0)`);
-  await page.locator(".sve-pool-tile").first().tap();
-  await expect(deckTab).toHaveText("Deck 40 + 8");
-  // A long press reads the card: nothing is added.
-  const held = await longPress(page, ".sve-pool-tile >> nth=1");
-  await expect(page.locator(".sve-drawer .sve-sidebar-card")).toContainText(held);
-  await expect(deckTab).toHaveText("Deck 40 + 8");
-  expect(problems).toEqual([]);
 });

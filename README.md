@@ -387,7 +387,10 @@ tools/                  卡牌数据构建、查卡、条款提取和核对、�
   - 横着拿：牌桌占满屏幕，左栏是卡牌详情（点"日志"换成日志），右栏是双方玩家、按钮和提示；自己的手牌收在右下角，点一下展开成底部一排大卡再出牌，点别处收回；
   - 竖着拿：从上到下是菜单栏、卡牌详情、双方玩家和回合提示、牌桌（场地占满宽度，手牌在下面）、按钮栏；
   - 设置页的"屏幕设置"：自动（跟着手机转，手机锁定了方向时不转）、横屏、竖屏；平板始终横屏；
-  - 长按卡牌看详情；组卡的左栏是抽屉，用按钮或长按卡牌打开，分成"卡组"和"卡池"两页；
+  - 长按卡牌看详情；
+  - 组卡，竖着拿：上面是卡组，下面是卡池，中间的横条可以拖动；点卡池的卡加入一张，点卡组的卡移出一张（可以撤销）；
+  - 组卡，横着拿：左边是卡池，右边是卡组列表，用 −、＋ 增减，点卡名看详情；
+  - 组卡时主战者按钮在右上角（双职业有两个）；点卡组名或"…"打开卡组菜单：改名、赛制和禁卡表、排序、文本编辑、卡组文件、卡组码；
   - 返回键先关掉打开的东西。
 - **平板**：屏幕够大时用电脑版的排版，按手指操作：点一下卡组里的卡移除一张，长按卡牌看详情，用手指把卡拖到场上使用。
 
@@ -804,7 +807,10 @@ Come in two kinds: for PCs and for Android.
   - Held sideways: the table takes the whole screen, the card panel on the left ("Log" puts the log in its place), the players, the buttons and the prompt on the right; your hand is folded in the bottom right corner, and a tap spreads it into a row of large cards along the bottom to play from (a tap elsewhere folds it).
   - Held upright: from the top, a bar with the menu, the card panel, the players with the turn between them, the table (its mats as wide as the screen, your hand under them) and a bar of buttons.
   - The settings' "Screen": Auto (turns with the phone, unless its rotation is locked), Landscape or Portrait. A tablet stays sideways.
-  - Hold a card to read it. The deck builder's left column is a drawer, opened by its button or a long press on a card, and it has a "Deck" tab and a "Card pool" tab.
+  - Hold a card to read it.
+  - The deck builder held upright: the deck above, the card pool below, with a bar between them to drag. A tap on a card of the pool adds it, a tap on one of the deck takes a copy out (which can be undone).
+  - The deck builder held sideways: the card pool on the left, the deck as a list on the right, with − and ＋ for one copy fewer or more; a tap on a name reads the card.
+  - The leader has a button at the top right of the deck builder (two in Cross Craft). The deck's name or "…" opens its menu: name, format and restriction list, sorting, edit as text, deck files, deck code.
   - The back button first closes whatever is open.
 - **Tablets**: a big enough screen keeps the PC layout, used with fingers: tap a deck's card to take it out, hold a card to read it, drag a card onto the field with a finger.
 

@@ -54,10 +54,10 @@ test("a tablet: the menus scroll, the deck builder works by tapping, a card is d
   expect(box.y + box.height).toBeLessThanOrEqual(712);
   await back.tap();
 
-  // The deck builder: the wide layout (no tabs); a tap adds, a long press only reads, a tap on the deck's card removes it.
+  // The deck builder: the wide layout; a tap adds, a long press only reads, a tap on the deck's card removes it.
   await page.getByTestId("menu-decks").tap();
   await expect(page.getByTestId("builder-pool")).toBeVisible();
-  await expect(page.getByTestId("builder-tab-deck")).toHaveCount(0);
+  await expect(page.locator(".sve-builder-phone")).toHaveCount(0);
   const deckCards = page.locator(".sve-deck-tile");
   await page.locator(".sve-pool-tile").first().tap();
   await expect(deckCards).toHaveCount(1);

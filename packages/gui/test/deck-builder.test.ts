@@ -1,8 +1,8 @@
 import { ALL_CARDS as CORE_CARDS } from "@sve/core/sets";
 import { describe, expect, it } from "vitest";
-import { ABILITIES, NO_FILTERS, filterPool, poolEntries, setOf, setsOf, type PoolCard } from "../src/decks/filters";
+import { ABILITIES, NO_FILTERS, activeFilters, filterPool, poolEntries, setOf, setsOf, type PoolCard } from "../src/decks/filters";
 import { emptyDeck } from "../src/decks/format";
-import { addCard, clearDeck, copiesOf, copiesOfDefinition, fileNameFor, isDeckCard, removeCard, sectionOf, sortDeck } from "../src/decks/model";
+import { addCard, addInOrder, clearDeck, copiesOf, copiesOfDefinition, fileNameFor, isDeckCard, printingToTake, putCardBack, removeCard, sectionOf, sortDeck } from "../src/decks/model";
 import { hasDataTexts, withDataTexts } from "../../../tools/lib/card-texts";
 
 // The cards with this machine's texts (not in the repository; the core has none): the checks of texts need them.
@@ -55,6 +55,43 @@ describe("editing a deck", () => {
     expect(Object.keys(sortDeck(deck, defOf, "cost").main)).toEqual([cheap.id, spell.id, dear.id]);
   });
 
+  it("adds a card at its place while the section is in cost order or in type order, else after the others", () => {
+    const pick = (type: string, cost: number, n = 0) => ALL_CARDS.filter((c) => c.type === type && !c.token && !c.evolved && !c.advanced && c.cost === cost)[n]!;
+    const [one, three, four, spell] = [pick("follower", 1), pick("follower", 3), pick("follower", 4), pick("spell", 2)];
+    const deckOf = (...cards: { id: string }[]) => cards.reduce((deck, card) => addCard(deck, "main", card.id), emptyDeck("Order"));
+    // By cost: between the 1 and the 3. By type: after the followers, whatever its cost.
+    expect(Object.keys(addInOrder(deckOf(one, three, four), "main", spell.id, defOf).main)).toEqual([one.id, spell.id, three.id, four.id]);
+    const bySpells = deckOf(one, four, pick("spell", 1));
+    expect(Object.keys(addInOrder(bySpells, "main", spell.id, defOf).main)).toEqual([one.id, four.id, pick("spell", 1).id, spell.id]);
+    // Neither order (the player's own): last. A card the section has: one copy more where it is.
+    expect(Object.keys(addInOrder(deckOf(four, one, three), "main", spell.id, defOf).main)).toEqual([four.id, one.id, three.id, spell.id]);
+    expect(addInOrder(deckOf(four, one, three), "main", one.id, defOf).main).toEqual({ [four.id]: 1, [one.id]: 2, [three.id]: 1 });
+    // The other section stays as it is.
+    const evolved = ALL_CARDS.find((c) => c.evolved && !c.frontFace)!;
+    const both = addCard(deckOf(one, three), "evolve", evolved.id);
+    expect(addInOrder(both, "main", spell.id, defOf).evolve).toEqual({ [evolved.id]: 1 });
+  });
+
+  it("puts a card taken out back where it was", () => {
+    let deck = emptyDeck("Undo");
+    for (const card of ["BP01-011", "BP01-001", "BP01-005"]) deck = addCard(deck, "main", card);
+    const without = removeCard(deck, "main", "BP01-001");
+    expect(Object.entries(putCardBack(without, "main", "BP01-001", 1).main)).toEqual(Object.entries(deck.main));
+    // With copies left it still has its place.
+    const two = addCard(deck, "main", "BP01-001");
+    expect(Object.entries(putCardBack(removeCard(two, "main", "BP01-001"), "main", "BP01-001", 0).main)).toEqual(Object.entries(two.main));
+  });
+
+  it("takes out the printing meant, or else another of the card's", () => {
+    let deck = emptyDeck("Printings");
+    deck = addCard(addCard(deck, "main", "BP01-001"), "main", "BP01-SL01");
+    const printings = ["BP01-001", "BP01-SL01", "PR-001"];
+    expect(printingToTake(deck, "main", printings, "BP01-001")).toBe("BP01-001");
+    expect(printingToTake(deck, "main", printings, "PR-001")).toBe("BP01-SL01");
+    expect(printingToTake(removeCard(deck, "main", "BP01-SL01"), "main", printings, "PR-001")).toBe("BP01-001");
+    expect(printingToTake(emptyDeck("x"), "main", printings, "BP01-001")).toBeUndefined();
+  });
+
   it("counts a card's copies over its printings, and makes file names from deck names", () => {
     const card = ALL_CARDS.find((c) => c.printings.length > 1 && !c.token && c.type !== "leader")!;
     let deck = addCard(emptyDeck("x"), "main", card.printings[0]!);
@@ -72,6 +109,12 @@ describe("the card pool", () => {
     const all = filterPool(pool, NO_FILTERS);
     expect(all.length).toBeGreaterThan(2000);
     expect(all.every((c) => c.type !== "leader" && !c.token)).toBe(true);
+  });
+
+  it("counts the filters on: not the words searched, nor the order", () => {
+    expect(activeFilters(NO_FILTERS)).toBe(0);
+    expect(activeFilters({ ...NO_FILTERS, text: "fairy", sort: "cost", trait: "  " })).toBe(0);
+    expect(activeFilters({ ...NO_FILTERS, class: "Forestcraft", cost: "2", trait: "Pixie" })).toBe(3);
   });
 
   it("filters by class, type, cost, set, universe and trait", () => {

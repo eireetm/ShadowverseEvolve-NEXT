@@ -41,6 +41,8 @@ export interface Settings {
   builderDeck: string | null;
   /** The deck builder's pool lists every printing (alternate arts) instead of one per card. */
   builderAllPrintings: boolean;
+  /** The deck builder on a phone held upright: how much of its height the deck takes, 0–1 (decks/phone/DeckGrip.tsx; null: the usual). */
+  builderDeckHeight: number | null;
   /** How see-through the interface is, 0–0.6 (null: the style's own, public/theme.css or the built-in one). */
   uiTransparency: number | null;
   /** The printing each token is shown with, by its definition (token-art.ts; the look only). None: its own. */
@@ -105,6 +107,7 @@ export const DEFAULT_SETTINGS: Settings = {
   restrictionLists: {},
   builderDeck: null,
   builderAllPrintings: false,
+  builderDeckHeight: null,
   uiTransparency: null,
   tokenArt: {},
   manualSlots: false,

@@ -1,19 +1,20 @@
-// A long press on a card with a finger shows it in the card panel (the press already pointed at the card, CardTile). In the
-// wide layout and the deck builder on a phone the panel is a drawer, opened here; a phone's game keeps it on screen
-// (game/phone/), and `onLongPress` brings it back over the log. That press then neither clicks nor drags
+// A long press on a card with a finger reads it: the press already pointed at the card (CardTile), so a card panel on the
+// screen shows it. Where the panel isn't always there, `onLongPress` opens it: a phone's game brings it back over the log
+// (game/phone/), a phone's deck builder opens the card's details (decks/phone/). That press then neither clicks nor drags
 // (board/pointer.ts; the click that follows is swallowed: a tile of the deck builder isn't added or removed), and the
-// browser's own long-press menu stays away.
+// browser's own long-press menu stays away, except in a text field (it pastes there).
 import { markLongPress } from "./board/pointer";
-import { setDetailsOpen } from "./details";
+import { swallowClick } from "./swallow-click";
 
 const HOLD_MS = 480;
 const SLOP = 8;
 
 /**
- * Watch the presses inside `root`; returns the function that stops it. `drawer`: open the card panel's drawer;
- * `onLongPress`: what else a long press does.
+ * Watch the presses inside `root`; returns the function that stops it. `onLongPress`: what a long press opens, given the
+ * element of the card pressed. A press on a button over a card that says so (data-no-hold: one copy more or fewer) isn't one,
+ * however long it takes.
  */
-export function installLongPress(root: HTMLElement, { drawer = true, onLongPress }: { drawer?: boolean; onLongPress?: () => void } = {}): () => void {
+export function installLongPress(root: HTMLElement, onLongPress?: (card: HTMLElement) => void): () => void {
   let timer: number | null = null;
   let start: { x: number; y: number; id: number } | null = null;
   const clear = () => {
@@ -23,28 +24,22 @@ export function installLongPress(root: HTMLElement, { drawer = true, onLongPress
   };
   const down = (e: PointerEvent) => {
     clear();
-    if (e.pointerType !== "touch" || !(e.target instanceof Element) || !e.target.closest("[data-card], [data-printing]")) return;
+    if (e.pointerType !== "touch" || !(e.target instanceof Element) || e.target.closest("[data-no-hold]")) return;
+    const card = e.target.closest<HTMLElement>("[data-card], [data-printing]");
+    if (!card) return;
     start = { x: e.clientX, y: e.clientY, id: e.pointerId };
     timer = window.setTimeout(() => {
       timer = null;
       markLongPress();
-      if (drawer) setDetailsOpen(true);
-      onLongPress?.();
+      onLongPress?.(card);
       swallowClick();
     }, HOLD_MS);
   };
   const move = (e: PointerEvent) => {
     if (start && e.pointerId === start.id && Math.hypot(e.clientX - start.x, e.clientY - start.y) > SLOP) clear();
   };
-  const menu = (e: Event) => e.preventDefault();
-  // The click the lifted finger makes, right after a long press.
-  const swallowClick = () => {
-    const swallow = (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    window.addEventListener("click", swallow, { capture: true, once: true });
-    window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 800);
+  const menu = (e: Event) => {
+    if (!(e.target instanceof Element && e.target.closest("input, textarea"))) e.preventDefault();
   };
   root.addEventListener("pointerdown", down, true);
   window.addEventListener("pointermove", move, true);

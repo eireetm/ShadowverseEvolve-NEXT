@@ -92,15 +92,8 @@ test("the deck and the pool keep still at the window heights where their scrollb
   const cases = [
     { name: "the deck", width: 1600, box: DECK, scroller: DECK },
     { name: "the pool, a search leaving a few cards", width: 1600, box: POOL, scroller: POOL, search: "SD01-01" },
-    { name: "a small window's deck tab (it scrolls as a whole)", width: 700, box: DECK, scroller: ".sve-builder-center" },
-    // The same search as the wide pool's (still in the box): a few rows, so the tab's scrollbar comes and goes.
-    { name: "a small window's pool tab (it scrolls as a whole)", width: 700, box: POOL, scroller: ".sve-builder-pool", tab: "builder-tab-pool" },
   ];
   for (const c of cases) {
-    if (c.tab) {
-      await page.setViewportSize({ width: c.width, height: 1400 });
-      await page.getByTestId(c.tab).click();
-    }
     if (c.search) {
       await page.getByTestId("builder-search").fill(c.search);
       await expect(page.getByTestId("builder-pool")).not.toHaveAttribute("data-stale");
@@ -114,6 +107,44 @@ test("the deck and the pool keep still at the window heights where their scrollb
       await frames(page, 4);
       expect(await frameStates(page, c.box, c.scroller), `${c.name}, window ${c.width}x${height}`).toHaveLength(1);
     }
+  }
+  expect(problems).toEqual([]);
+});
+
+test("a small window's deck and pool (a phone's layouts) are as wide with their scrollbar as without it", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  await useSettings(page, { uiLang: "en", builderDeck: "samples/sd01.json", builderDeckHeight: 0.1 });
+  const state = (name: string) =>
+    page.getByTestId(name).evaluate((box) => ({ width: box.clientWidth, scrolls: box.scrollHeight > box.clientHeight, card: box.querySelector(".sve-pb-tile, .sve-pb-row")!.getBoundingClientRect().width }));
+  for (const [layout, width, height] of [
+    ["portrait", 480, 900],
+    ["landscape", 740, 360],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    if (layout === "portrait") {
+      await page.goto("/");
+      await expect(page.getByTestId("menu-decks")).toBeEnabled({ timeout: 120_000 });
+      await page.getByTestId("menu-decks").click();
+    }
+    await expect(page.locator(`.sve-builder-phone[data-phone="${layout}"]:not([data-loading])`)).toBeVisible();
+    // The whole main deck and pool, then the few cards of the evolve deck and of a search.
+    await page.getByTestId("builder-section-main").click();
+    await expect(page.getByTestId("builder-deck")).toHaveAttribute("data-section", "main");
+    await frames(page, 4);
+    const [deck, pool] = [await state("builder-deck"), await state("builder-pool")];
+    expect([deck.scrolls, pool.scrolls], layout).toEqual([true, true]);
+    if (layout === "portrait") await page.getByTestId("builder-search-open").click();
+    await page.getByTestId("builder-search").fill("SD01-001");
+    await expect(page.getByTestId("builder-results")).toHaveText("1 cards");
+    await frames(page, 4);
+    expect(await state("builder-pool"), `${layout}: the pool`).toEqual({ ...pool, scrolls: false });
+    await page.getByTestId("builder-search-clear").click();
+    await page.setViewportSize({ width, height: layout === "portrait" ? 1300 : 540 });
+    await page.getByTestId("builder-section-evolve").click();
+    await expect(page.getByTestId("builder-deck")).toHaveAttribute("data-section", "evolve");
+    await frames(page, 4);
+    expect(await state("builder-deck"), `${layout}: the deck`).toEqual({ ...deck, scrolls: false });
   }
   expect(problems).toEqual([]);
 });

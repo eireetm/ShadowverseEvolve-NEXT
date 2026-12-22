@@ -63,7 +63,7 @@ export function GameScreen({ onMenu, onNewGame, onReplays, onOnline }: Props) {
   useEffect(() => {
     const root = gameRef.current;
     if (!touch || !root) return;
-    return installLongPress(root, { drawer: false, onLongPress: phone !== null ? () => setPhoneLog(false) : undefined });
+    return installLongPress(root, phone !== null ? () => setPhoneLog(false) : undefined);
   }, [touch, update === null, phone]);
   // A phone's hand folds again after any answer, when a decision comes or goes (its window comes over the table), when a
   // Quick card is announced, and when the phone's table goes.

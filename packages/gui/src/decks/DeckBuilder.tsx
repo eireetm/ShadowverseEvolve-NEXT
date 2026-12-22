@@ -5,240 +5,64 @@
 // lists every printing (alternate arts) of a card: the same card for the rules (CR 2.1.1; the engine counts copies by
 // name, 6.1.1.4), only the picture differs. Between the files and the leader: the format and its restriction list
 // (formats/); cards go in freely, and a deck that doesn't meet them is only told so when it is saved or the builder is left.
-// Cross Craft decks have two leaders (CR Appendix B-2 6.1.1.1). On a small screen (a phone) the card panel
-// is a drawer and the deck and the pool are two tabs; a tap adds a card of the pool or removes one of the deck, a long
-// press shows the card, and nothing is dragged.
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent } from "react";
-import { useCompact, useTouch } from "../app/compact";
-import { setDetailsOpen, useDetailsOpen } from "../game/details";
-import { useFocusSelect } from "../game/focus";
-import { installLongPress } from "../game/long-press";
-import { cardName } from "../app/catalog";
-import { errorText } from "../app/errors";
-import { updateSettings, useSettings } from "../app/settings";
-import { traitName } from "../app/traits";
-import { reportError, useApp } from "../app/store";
+// Cross Craft decks have two leaders (CR Appendix B-2 6.1.1.1). What it does is in useDeckBuilder.ts; a small screen (a
+// phone) has a layout of its own (phone/PhoneBuilder.tsx).
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
+import { useBuilderLayout, useTouch } from "../app/compact";
+import { updateSettings } from "../app/settings";
+import { useApp } from "../app/store";
 import { useElementWidth } from "../app/useElementWidth";
 import type { CatalogCard } from "../engine/protocol";
+import { FormatPicker } from "../formats/FormatPicker";
 import { CardDetails } from "../game/card/CardDetails";
 import { CardTile } from "../game/card/CardTile";
-import { hostApi, type DeckFileEntry } from "../host/api";
+import { useFocusSelect } from "../game/focus";
+import { installLongPress } from "../game/long-press";
 import { useT } from "../i18n";
-import { checkDeck, useFormat } from "../formats/check";
-import type { FormatProblem } from "../formats/formats";
-import { FormatPicker, ProblemsDialog } from "../formats/FormatPicker";
-import { DeckCodeDialog } from "./DeckCodeDialog";
+import { BuilderDialogs } from "./BuilderDialogs";
 import { DeckStats } from "./DeckStats";
-import { ABILITIES, NO_FILTERS, poolEntries, setsOf, traitsOf, type AbilityTag, type PoolFilters, type TypeFilter } from "./filters";
-import { cardCount, emptyDeck, type DeckFile } from "./format";
-import { LeaderPicker } from "./LeaderPicker";
-import { addCard, clearDeck, copiesOf, copiesOfDefinition, fileNameFor, isDeckCard, removeCard, sectionOf, sortDeck, type DeckSection } from "./model";
-import { useBack } from "../app/back";
+import { ABILITIES, CLASSES, COSTS, TYPES, type AbilityTag, type PoolFilters, type TypeFilter } from "./filters";
+import type { DeckFile } from "./format";
+import { copiesOf, copiesOfDefinition, printingToTake, sectionOf, type DeckSection } from "./model";
+import { PhoneBuilder } from "./phone/PhoneBuilder";
+import { PoolCount } from "./PoolCount";
+import { deckCardOf, useDeckBuilder, usePoolPages, type Builder, type DeckBuilderProps } from "./useDeckBuilder";
 
 const POOL_DATA = "application/x-sve-pool";
 const DECK_DATA = "application/x-sve-deck";
-const POOL_PAGE = 72;
 const DECK_COLUMNS = 10;
 const GAP = 6;
 /** The deck grid's own frame, inside the deck's width too: .sve-deck-grid's padding (6px) and border (1px) a side. */
 const DECK_GRID_FRAME = 2 * (6 + 1);
+/** The pool's narrowest card. */
+const POOL_CARD = 104;
 
-const CLASSES = ["Neutral", "Forestcraft", "Swordcraft", "Runecraft", "Dragoncraft", "Abysscraft", "Havencraft"] as const;
-const TYPES: readonly TypeFilter[] = ["follower", "spell", "amulet", "evolve"];
-const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
-
-interface Props {
-  onBack: () => void;
-  /** The text editor for a deck file (the builder's "edit as text"). */
-  onTextEditor: (file: string | null) => void;
-  /** Open this deck file first (from the game setup), else the one edited last. */
-  initialFile?: string | null;
+/** The deck builder in the layout of the screen; the deck being edited stays when the screen turns or changes its size. */
+export function DeckBuilder(props: DeckBuilderProps) {
+  const builder = useDeckBuilder(props);
+  const layout = useBuilderLayout();
+  return layout === "wide" ? <WideBuilder builder={builder} /> : <PhoneBuilder builder={builder} upright={layout === "portrait"} />;
 }
 
-export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
+function WideBuilder({ builder }: { builder: Builder }) {
   const t = useT();
-  const catalog = useApp((s) => s.catalog)!;
-  const settings = useSettings();
-  const { cardLang, builderAllPrintings: allPrintings } = settings;
-  const [files, setFiles] = useState<DeckFileEntry[]>([]);
-  const [file, setFile] = useState<string | null>(null);
-  const [deck, setDeck] = useState<DeckFile>(() => emptyDeck(t("builder.newName")));
-  const [saved, setSaved] = useState<string>(() => JSON.stringify(emptyDeck(t("builder.newName"))));
-  // The first load, until it has settled (loaded or not): the list of deck files, then the deck the builder opens with
-  // (`file`; null: none). Until then `deck` is only the empty placeholder.
-  const [opening, setOpening] = useState<{ file: string | null } | null>(() => ({ file: initialFile ?? settings.builderDeck }));
-  const [saveAs, setSaveAs] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
-  const [filters, setFilters] = useState<PoolFilters>(NO_FILTERS);
-  const [limit, setLimit] = useState(POOL_PAGE);
-  const [choosingLeader, setChoosingLeader] = useState<"leader" | "leader2" | null>(null);
-  const [codeOpen, setCodeOpen] = useState(false);
-  const { format, list } = useFormat();
-  // The deck's problems in the format, told after saving or before leaving (`then`: leave anyway).
-  const [told, setTold] = useState<{ problems: FormatProblem[]; then: (() => void) | null } | null>(null);
+  const { files, file, deck, dirty, loading, message, saveAs, format, allPrintings, filters, stale, results, defOf, add, remove, leaderName, setFilter } = builder;
   const [dropping, setDropping] = useState(false);
-  const dirty = JSON.stringify(deck) !== saved;
-  const compact = useCompact();
-  // Fingers (a phone, or a tablet with the wide layout): a tap adds or removes, a long press reads; no mouse drag and drop.
+  // Fingers (a tablet): a tap adds or removes, a long press only reads; no mouse drag and drop.
   const touch = useTouch();
-  const [tab, setTab] = useState<"deck" | "pool">("deck");
-  const detailsOpen = useDetailsOpen();
-  const drawer = compact && detailsOpen;
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = rootRef.current;
     return touch && root ? installLongPress(root) : undefined;
   }, [touch]);
-  useEffect(() => () => setDetailsOpen(false), []);
 
   const deckRef = useRef<HTMLDivElement>(null);
-  const poolRef = useRef<HTMLDivElement>(null);
-  const sentinel = useRef<HTMLDivElement>(null);
+  const { poolRef, sentinel, limit } = usePoolPages(builder);
   const deckWidth = useElementWidth(deckRef);
   const poolWidth = useElementWidth(poolRef, 400);
   const deckCard = Math.max(40, Math.floor((deckWidth - DECK_GRID_FRAME - (DECK_COLUMNS - 1) * GAP) / DECK_COLUMNS));
-  // A phone shows a few more, smaller cards a row (its pool tab scrolls as a whole, the filters too).
-  const poolMin = compact ? 92 : 104;
-  const poolColumns = Math.max(2, Math.floor((poolWidth + GAP) / (poolMin + GAP)));
+  const poolColumns = Math.max(2, Math.floor((poolWidth + GAP) / (POOL_CARD + GAP)));
   const poolCard = Math.floor((poolWidth - (poolColumns - 1) * GAP) / poolColumns);
-
-  const refresh = async (): Promise<DeckFileEntry[]> => {
-    try {
-      const list = await hostApi.listDecks();
-      setFiles(list);
-      return list;
-    } catch (err) {
-      reportError(String(err));
-      return [];
-    }
-  };
-
-  const load = (name: string) =>
-    hostApi.loadDeck(name).then(
-      (loaded) => {
-        setFile(name);
-        setDeck(loaded);
-        setSaved(JSON.stringify(loaded));
-        setSaveAs(null);
-        setMessage("");
-        updateSettings({ builderDeck: name });
-      },
-      (err: unknown) => reportError(`${name}: ${errorText(err, t)}`),
-    );
-
-  useEffect(() => {
-    const first = opening?.file;
-    // Loaded or not (`refresh` and `load` report what went wrong), the first load settles.
-    void refresh()
-      .then((list) => (first && list.some((d) => d.file === first) ? load(first) : undefined))
-      .finally(() => setOpening(null));
-    // Once, when the builder opens.
-  }, []);
-
-  // The card pool: filtered, sorted, shown a page at a time as the list scrolls.
-  const poolCards = useMemo(() => catalog.cards, [catalog]);
-  const sets = useMemo(() => setsOf(poolCards.filter((c) => c.type !== "leader")), [poolCards]);
-  // Trait suggestions in the card language (the filter matches any language).
-  const traits = useMemo(() => [...new Set(traitsOf(poolCards).map((trait) => traitName(trait, cardLang)))].sort((a, b) => a.localeCompare(b)), [poolCards, cardLang]);
-  const universes = useMemo(() => [...new Set(poolCards.flatMap((c) => (c.universe ? [c.universe] : [])))], [poolCards]);
-  // Typing stays smooth: the pool follows the filters a moment later.
-  const deferredFilters = useDeferredValue(filters);
-  const results = useMemo(
-    () => poolEntries(poolCards, deferredFilters, allPrintings, (c) => cardName(c as CatalogCard, cardLang)) as { card: CatalogCard; printing: string }[],
-    [poolCards, deferredFilters, allPrintings, cardLang],
-  );
-  useEffect(() => {
-    setLimit(POOL_PAGE);
-    poolRef.current?.scrollTo({ top: 0 });
-  }, [filters, allPrintings]);
-  useEffect(() => {
-    const element = sentinel.current;
-    if (!element) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) setLimit((n) => n + POOL_PAGE);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [results]);
-
-  const setFilter = <K extends keyof PoolFilters>(key: K, value: PoolFilters[K]) => setFilters((f) => ({ ...f, [key]: value }));
-  const defOf = (printing: string) => catalog.printing(printing);
-  const add = (card: CatalogCard, printing = card.printings[0] ?? card.id) => setDeck((d) => addCard(d, sectionOf(card), printing));
-  const remove = (section: DeckSection, printing: string) => setDeck((d) => removeCard(d, section, printing));
-  const discardChanges = () => !dirty || window.confirm(t("builder.confirmDiscard"));
-
-  const newDeck = () => {
-    if (!discardChanges()) return;
-    const fresh = emptyDeck(t("builder.newName"));
-    setFile(null);
-    setDeck(fresh);
-    setSaved(JSON.stringify(fresh));
-    setMessage("");
-  };
-  /** A deck from a deck code (DeckCodeDialog), as a new deck not saved yet; false: the person kept their unsaved changes. */
-  const importDeck = (imported: DeckFile): boolean => {
-    if (!discardChanges()) return false;
-    setFile(null);
-    setDeck(imported);
-    setSaved(JSON.stringify(emptyDeck(t("builder.newName"))));
-    setSaveAs(null);
-    setMessage(t("deckCode.imported", { name: imported.name }));
-    return true;
-  };
-  /** The deck's problems in the chosen format (none in unlimited: anything goes). */
-  const problems = async (): Promise<FormatProblem[]> => (format === "unlimited" ? [] : checkDeck(deck, format, list, catalog));
-  useBack(true, () => void leave(() => discardChanges() && onBack()));
-  useBack(drawer, () => setDetailsOpen(false));
-  /**
-   * Leave the builder (back, or its text editor), telling first what the deck doesn't meet. Until the first load has
-   * settled, `deck` is only the placeholder, no deck the person has seen, so they leave at once, unchecked: holding Back
-   * and "edit as text" until the load is done would make them look broken (Android's back key can't even look disabled).
-   */
-  const leave = async (go: () => void) => {
-    if (opening) return go();
-    const found = await problems();
-    if (found.length > 0) setTold({ problems: found, then: go });
-    else go();
-  };
-  const write = async (name: string) => {
-    try {
-      await hostApi.saveDeck(name, deck);
-      setFile(name);
-      setSaved(JSON.stringify(deck));
-      setSaveAs(null);
-      setMessage(t("decks.saved", { file: name }));
-      updateSettings({ builderDeck: name });
-      await refresh();
-    } catch (err) {
-      reportError(err instanceof Error ? err.message : String(err));
-      return;
-    }
-    const found = await problems();
-    if (found.length > 0) setTold({ problems: found, then: null });
-  };
-  const save = () => (file ? void write(file) : setSaveAs(fileNameFor(deck.name)));
-  const confirmSaveAs = () => {
-    if (saveAs === null) return;
-    const name = saveAs.trim().endsWith(".json") ? saveAs.trim() : `${saveAs.trim()}.json`;
-    if (name === ".json") return;
-    if (files.some((f) => f.file === name) && name !== file && !window.confirm(t("builder.confirmOverwrite", { file: name }))) return;
-    void write(name);
-  };
-  const deleteFile = async () => {
-    if (!file || !window.confirm(t("builder.confirmDelete", { file }))) return;
-    try {
-      await hostApi.deleteDeck(file);
-      const fresh = emptyDeck(t("builder.newName"));
-      setFile(null);
-      setDeck(fresh);
-      setSaved(JSON.stringify(fresh));
-      setMessage(t("builder.deleted", { file }));
-      updateSettings({ builderDeck: null });
-      await refresh();
-    } catch (err) {
-      reportError(err instanceof Error ? err.message : String(err));
-    }
-  };
 
   // Dragging: pool cards into the deck (added), deck cards out of it (removed).
   const startDrag = (e: DragEvent, type: string, data: string) => {
@@ -267,10 +91,6 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
     remove(section, printing);
   };
 
-  const leaderName = (printing: string | undefined) => {
-    const card = printing ? defOf(printing) : undefined;
-    return card ? cardName(card, cardLang) : t("builder.noLeader");
-  };
   const section = (key: DeckSection, title: string) => {
     const copies = copiesOf(deck, key);
     return (
@@ -299,64 +119,31 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
               </div>
             );
           })}
-          {copies.length === 0 ? <div className="sve-deck-empty">{t(compact ? "builder.emptySectionTouch" : touch ? "builder.emptySectionTap" : "builder.emptySection")}</div> : null}
+          {copies.length === 0 ? <div className="sve-deck-empty">{t(touch ? "builder.emptySectionTap" : "builder.emptySection")}</div> : null}
         </div>
       </section>
     );
   };
 
-  const back = () => void leave(() => discardChanges() && onBack());
   return (
     // data-loading: the first load is still on its way (the deck shown is only the placeholder).
-    <div className={`sve-builder${compact ? " sve-builder-compact" : ""}`} data-tab={compact ? tab : undefined} data-loading={opening ? "" : undefined} ref={rootRef}>
-      {compact ? (
-        <nav className="sve-builder-tabs">
-          <button type="button" onClick={back} data-testid="builder-back">
+    <div className="sve-builder" data-loading={loading ? "" : undefined} ref={rootRef}>
+      <aside className="sve-game-left">
+        <div className="sve-game-left-top">
+          <button type="button" onClick={builder.back} data-testid="builder-back">
             {t("common.back")}
           </button>
-          <button type="button" onClick={() => setDetailsOpen(true)} data-testid="details-show">
-            ☰ {t("game.showDetails")}
-          </button>
-          <button type="button" className={tab === "deck" ? "sve-tab-active" : undefined} onClick={() => setTab("deck")} data-testid="builder-tab-deck">
-            {t("builder.tabDeck", { main: cardCount(deck.main), evolve: cardCount(deck.evolve) })}
-          </button>
-          <button type="button" className={tab === "pool" ? "sve-tab-active" : undefined} onClick={() => setTab("pool")} data-testid="builder-tab-pool">
-            {t("builder.tabPool")}
-          </button>
-          {dirty ? <span className="sve-unsaved">{t("builder.unsaved")}</span> : null}
-        </nav>
-      ) : null}
-      {!compact || drawer ? (
-        <aside className={`sve-game-left${drawer ? " sve-drawer" : ""}`}>
-          <div className="sve-game-left-top">
-            {drawer ? (
-              <button type="button" className="sve-drawer-hide" onClick={() => setDetailsOpen(false)} data-testid="details-hide">
-                {t("game.hideSidebar")}
-              </button>
-            ) : (
-              <button type="button" onClick={back} data-testid="builder-back">
-                {t("common.back")}
-              </button>
-            )}
-            <CopyButtons deck={deck} onAdd={add} onRemove={remove} />
-          </div>
-          <section className="sve-sidebar-card">
-            <CardDetails />
-          </section>
-        </aside>
-      ) : null}
+          <CopyButtons deck={deck} onAdd={add} onRemove={remove} />
+        </div>
+        <section className="sve-sidebar-card">
+          <CardDetails />
+        </section>
+      </aside>
 
       <section className="sve-builder-center">
         <div className="sve-builder-top">
           <div className="sve-builder-row">
-            <select
-              className="sve-builder-files"
-              value={file ?? ""}
-              onChange={(e) => {
-                if (e.target.value && discardChanges()) void load(e.target.value);
-              }}
-              data-testid="builder-file"
-            >
+            <select className="sve-builder-files" value={file ?? ""} onChange={(e) => e.target.value && builder.openFile(e.target.value)} data-testid="builder-file">
               {file === null ? <option value="">{t("builder.unsavedFile")}</option> : null}
               {files.map((f) => (
                 <option key={f.file} value={f.file}>
@@ -364,32 +151,32 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
                 </option>
               ))}
             </select>
-            <input className="sve-builder-name" value={deck.name} onChange={(e) => setDeck((d) => ({ ...d, name: e.target.value }))} aria-label={t("builder.name")} data-testid="builder-name" />
+            <input className="sve-builder-name" value={deck.name} onChange={(e) => builder.rename(e.target.value)} aria-label={t("builder.name")} data-testid="builder-name" />
             {dirty ? <span className="sve-unsaved">{t("builder.unsaved")}</span> : null}
-            <button type="button" onClick={newDeck}>
+            <button type="button" onClick={builder.newDeck}>
               {t("builder.new")}
             </button>
-            <button type="button" className="sve-primary" onClick={save} data-testid="builder-save">
+            <button type="button" className="sve-primary" onClick={builder.save} data-testid="builder-save">
               {t("builder.save")}
             </button>
-            <button type="button" onClick={() => setSaveAs(fileNameFor(deck.name))}>
+            <button type="button" onClick={builder.askSaveAs}>
               {t("builder.saveAs")}
             </button>
-            <button type="button" disabled={!file} onClick={() => void deleteFile()} data-testid="builder-delete">
+            <button type="button" disabled={!file} onClick={() => void builder.deleteFile()} data-testid="builder-delete">
               {t("builder.delete")}
             </button>
-            {message ? <span className="sve-ok">{message}</span> : null}
+            {message ? <span className="sve-ok">{message.text}</span> : null}
           </div>
           {saveAs !== null ? (
             <div className="sve-builder-row sve-builder-saveas">
               <label className="sve-field">
                 <span>{t("builder.fileName")}</span>
-                <input value={saveAs} onChange={(e) => setSaveAs(e.target.value)} onKeyDown={(e) => e.key === "Enter" && confirmSaveAs()} autoFocus data-testid="builder-saveas-name" />
+                <input value={saveAs} onChange={(e) => builder.setSaveAs(e.target.value)} onKeyDown={(e) => e.key === "Enter" && builder.confirmSaveAs()} autoFocus data-testid="builder-saveas-name" />
               </label>
-              <button type="button" className="sve-primary" onClick={confirmSaveAs} data-testid="builder-saveas-ok">
+              <button type="button" className="sve-primary" onClick={builder.confirmSaveAs} data-testid="builder-saveas-ok">
                 {t("decision.confirm")}
               </button>
-              <button type="button" onClick={() => setSaveAs(null)}>
+              <button type="button" onClick={() => builder.setSaveAs(null)}>
                 {t("builder.cancel")}
               </button>
             </div>
@@ -400,32 +187,31 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
           <div className="sve-builder-row">
             {format === "crossCraft" ? (
               <>
-                <button type="button" className="sve-leader-button" onClick={() => setChoosingLeader("leader")} data-testid="builder-leader">
+                <button type="button" className="sve-leader-button" onClick={() => builder.chooseLeader("leader")} data-testid="builder-leader">
                   {t("builder.leaderN", { n: 1, name: leaderName(deck.leader) })}
                 </button>
-                <button type="button" className="sve-leader-button" onClick={() => setChoosingLeader("leader2")} data-testid="builder-leader2">
+                <button type="button" className="sve-leader-button" onClick={() => builder.chooseLeader("leader2")} data-testid="builder-leader2">
                   {t("builder.leaderN", { n: 2, name: leaderName(deck.leader2) })}
                 </button>
               </>
             ) : (
-              <button type="button" className="sve-leader-button" onClick={() => setChoosingLeader("leader")} data-testid="builder-leader">
+              <button type="button" className="sve-leader-button" onClick={() => builder.chooseLeader("leader")} data-testid="builder-leader">
                 {t("builder.leader", { name: leaderName(deck.leader) })}
               </button>
             )}
-            <button type="button" onClick={() => setDeck((d) => sortDeck(d, defOf, "type"))} data-testid="builder-sort-type">
+            <button type="button" onClick={() => builder.sort("type")} data-testid="builder-sort-type">
               {t("builder.sortByType")}
             </button>
-            <button type="button" onClick={() => setDeck((d) => sortDeck(d, defOf, "cost"))} data-testid="builder-sort-cost">
+            <button type="button" onClick={() => builder.sort("cost")} data-testid="builder-sort-cost">
               {t("builder.sortByCost")}
             </button>
-            <button type="button" onClick={() => (cardCount(deck.main) + cardCount(deck.evolve) === 0 || window.confirm(t("builder.confirmClear"))) && setDeck(clearDeck)}>
+            <button type="button" onClick={builder.clear}>
               {t("builder.clear")}
             </button>
-            {/* The text editor opens the deck shown or, while the first load is on its way, the deck being opened. */}
-            <button type="button" onClick={() => void leave(() => discardChanges() && onTextEditor(file ?? opening?.file ?? null))}>
+            <button type="button" onClick={builder.editText}>
               {t("builder.textEditor")}
             </button>
-            <button type="button" onClick={() => setCodeOpen(true)} data-testid="builder-deck-code">
+            <button type="button" onClick={() => builder.setCodeOpen(true)} data-testid="builder-deck-code">
               {t("builder.deckCode")}
             </button>
             <span className="sve-hint">{t(touch ? "builder.removeHintTouch" : "builder.removeHint")}</span>
@@ -489,7 +275,7 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
             </select>
             <select value={filters.set} onChange={(e) => setFilter("set", e.target.value)} aria-label={t("builder.set")}>
               <option value="any">{t("builder.anySet")}</option>
-              {sets.map((s) => (
+              {builder.sets.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -498,7 +284,7 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
             <select value={filters.universe} onChange={(e) => setFilter("universe", e.target.value)} aria-label={t("builder.universe")}>
               <option value="any">{t("builder.anyUniverse")}</option>
               <option value="none">{t("builder.noUniverse")}</option>
-              {universes.map((u) => (
+              {builder.universes.map((u) => (
                 <option key={u} value={u}>
                   {t(`universe.${u}` as const)}
                 </option>
@@ -514,7 +300,7 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
               ))}
             </select>
             <datalist id="sve-traits">
-              {traits.map((trait) => (
+              {builder.traits.map((trait) => (
                 <option key={trait} value={trait} />
               ))}
             </datalist>
@@ -523,7 +309,7 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
               <option value="cost">{t("builder.sortBy.cost")}</option>
               <option value="name">{t("builder.sortBy.name")}</option>
             </select>
-            <button type="button" onClick={() => setFilters(NO_FILTERS)}>
+            <button type="button" onClick={builder.clearFilters}>
               {t("builder.clearFilters")}
             </button>
             <label className="sve-check sve-builder-all-printings" title={t("builder.allPrintingsHelp")}>
@@ -536,12 +322,12 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
             <span className="sve-hint">{t(touch ? "builder.addHintTouch" : "builder.addHint")}</span>
           </header>
         </div>
-        {/* data-stale: the pool still shows the previous filters (they are applied in the background, useDeferredValue). */}
+        {/* data-stale: the pool still shows the previous filters. */}
         <div
           ref={poolRef}
           className="sve-builder-pool-grid"
           style={{ "--sve-card-width": `${poolCard}px`, gridTemplateColumns: `repeat(${poolColumns}, ${poolCard}px)` } as CSSProperties}
-          data-stale={filters !== deferredFilters ? "" : undefined}
+          data-stale={stale ? "" : undefined}
           data-testid="builder-pool"
         >
           {results.slice(0, limit).map(({ card, printing }) => {
@@ -568,52 +354,7 @@ export function DeckBuilder({ onBack, onTextEditor, initialFile }: Props) {
         </div>
       </aside>
 
-      {choosingLeader ? (
-        <LeaderPicker
-          current={deck[choosingLeader] ?? null}
-          onPick={(printing) => {
-            setDeck((d) => {
-              const next = { ...d };
-              if (printing) next[choosingLeader] = printing;
-              else delete next[choosingLeader];
-              return next;
-            });
-            setChoosingLeader(null);
-          }}
-          onClose={() => setChoosingLeader(null)}
-        />
-      ) : null}
-      {codeOpen ? <DeckCodeDialog deck={deck} catalog={catalog} onImport={importDeck} onClose={() => setCodeOpen(false)} /> : null}
-      {told ? (
-        <ProblemsDialog title={t("builder.problemsTitle", { format: t(`format.${format}`) })} problems={told.problems} ctx={{ catalog, lang: cardLang, t }}>
-          {told.then ? (
-            <>
-              <button type="button" onClick={() => setTold(null)} data-testid="format-problems-stay">
-                {t("builder.keepEditing")}
-              </button>
-              <button
-                type="button"
-                className="sve-primary"
-                onClick={() => {
-                  const go = told.then!;
-                  setTold(null);
-                  go();
-                }}
-                data-testid="format-problems-leave"
-              >
-                {t("builder.leave")}
-              </button>
-            </>
-          ) : (
-            <>
-              <span className="sve-note">{t("builder.problemsSaved")}</span>
-              <button type="button" className="sve-primary" onClick={() => setTold(null)} data-testid="format-problems-ok">
-                {t("builder.ok")}
-              </button>
-            </>
-          )}
-        </ProblemsDialog>
-      ) : null}
+      <BuilderDialogs builder={builder} />
     </div>
   );
 }
@@ -627,14 +368,12 @@ function CopyButtons({ deck, onAdd, onRemove }: { deck: DeckFile; onAdd: (card: 
   const t = useT();
   const catalog = useApp((s) => s.catalog);
   const shown = useFocusSelect((f) => f.shown);
-  if (!catalog || !shown || shown.back) return null;
-  const card = (shown.printing ? catalog.printing(shown.printing) : undefined) ?? catalog.def(shown.def);
-  if (!card || !isDeckCard(card)) return null;
-  const printing = shown.printing && card.printings.includes(shown.printing) ? shown.printing : (card.printings[0] ?? card.id);
+  const entry = catalog && shown ? deckCardOf(catalog, shown) : null;
+  if (!entry) return null;
+  const { card, printing } = entry;
   const section = sectionOf(card);
   const count = copiesOfDefinition(deck, card.printings);
-  // One fewer: this printing if the deck has it, else the last printing of the card it has.
-  const taken = (deck[section][printing] ?? 0) > 0 ? printing : [...card.printings].reverse().find((p) => (deck[section][p] ?? 0) > 0);
+  const taken = printingToTake(deck, section, card.printings, printing);
   return (
     <span className="sve-copy-buttons" data-testid="builder-copies" data-count={count}>
       <button type="button" disabled={taken === undefined} onClick={() => taken && onRemove(section, taken)} title={t("builder.removeOne")} data-testid="builder-minus">
@@ -648,10 +387,4 @@ function CopyButtons({ deck, onAdd, onRemove }: { deck: DeckFile; onAdd: (card: 
       </button>
     </span>
   );
-}
-
-/** A pool tile's copies in the deck: of this printing, and of the card when other printings of it are in too ("(3)"). */
-function PoolCount({ own, total }: { own: number; total: number }) {
-  if (own === 0) return <span className="sve-pool-count sve-pool-count-other">({total})</span>;
-  return <span className="sve-pool-count">{own === total ? `×${own}` : `×${own} (${total})`}</span>;
 }

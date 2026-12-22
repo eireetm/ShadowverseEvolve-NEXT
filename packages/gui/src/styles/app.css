@@ -3274,7 +3274,11 @@ option {
   min-width: 0;
 }
 
-/* The main deck's summary: counts by type and the cost curve. */
+/* The main deck's summary: counts by type (.sve-deck-kinds, a part of its own on a phone only) and the cost curve. */
+.sve-deck-kinds {
+  display: contents;
+}
+
 .sve-deck-stats {
   display: inline-flex;
   align-items: flex-end;
@@ -4183,11 +4187,6 @@ button.sve-online-thanks-sponsor:hover {
 
 /* The game on a small screen is a phone's (styles/phone.css): the table takes the whole screen, columns over its sides. */
 
-/* The deck builder's card drawer (on a small screen): its button to hide it. */
-.sve-drawer-hide {
-  margin-left: auto;
-}
-
 /* A finger on the table (a phone, a tablet): no scrolling, zooming or long-press menu of the browser (dragging a card is
    the table's). Its windows scroll on their own: they are scroll containers. */
 .sve-table {
@@ -4302,83 +4301,4 @@ button.sve-online-thanks-sponsor:hover {
   max-height: 92vh;
 }
 
-/* The deck builder on a small screen: a tab bar (back, the card drawer, the deck, the pool) over the tab shown. */
-.sve-builder.sve-builder-compact {
-  position: relative;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.sve-builder-compact > .sve-builder-center,
-.sve-builder-compact > .sve-builder-pool {
-  grid-row: 2;
-  grid-column: 1;
-}
-
-.sve-builder-compact[data-tab="deck"] > .sve-builder-pool,
-.sve-builder-compact[data-tab="pool"] > .sve-builder-center {
-  display: none;
-}
-
-.sve-builder-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background: var(--sve-panel);
-  border-bottom: 1px solid var(--sve-border);
-}
-
-/* The deck tab scrolls as a whole: its buttons, then the deck. The deck's cards are sized to its width, so the
-   scrollbar's room is kept, as on a wide screen (.sve-builder-deck). */
-.sve-builder-compact .sve-builder-center {
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
-.sve-builder-compact .sve-builder-deck {
-  flex: none;
-  overflow: visible;
-}
-
-.sve-builder-compact .sve-builder-top {
-  padding: 6px 8px;
-  gap: 6px;
-}
-
-/* The pool tab scrolls as a whole too: the filters scroll away above the cards, which then have the whole height. Its
-   scrollbar's room is kept, as the deck tab's. */
-.sve-builder-compact .sve-builder-pool {
-  border-left: none;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
-.sve-builder-compact .sve-builder-pool-grid {
-  flex: none;
-  overflow: visible;
-}
-
-.sve-builder-compact .sve-builder-filters {
-  padding: 6px 8px;
-}
-
-/* The drawer of the card panel, in a game or the deck builder: over the left side. */
-.sve-builder-compact .sve-game-left.sve-drawer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 60;
-  width: min(340px, 44vw);
-  background: rgb(16 22 32 / 0.96);
-  border-right: 1px solid var(--sve-border);
-  box-shadow: 12px 0 30px #0008;
-}
-
-.sve-builder-compact .sve-deck-tile,
-.sve-builder-compact .sve-pool-tile {
-  cursor: pointer;
-  -webkit-touch-callout: none;
-}
+/* The deck builder on a small screen is a phone's (styles/builder-phone.css). */

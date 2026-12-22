@@ -17,9 +17,11 @@ export function DeckStats({ printings, defOf }: { printings: readonly string[]; 
   const highest = Math.max(1, ...curve);
   return (
     <span className="sve-deck-stats">
-      <span>{t("builder.stats.follower", { n: types.follower })}</span>
-      <span>{t("builder.stats.spell", { n: types.spell })}</span>
-      <span>{t("builder.stats.amulet", { n: types.amulet })}</span>
+      <span className="sve-deck-kinds">
+        <span>{t("builder.stats.follower", { n: types.follower })}</span>
+        <span>{t("builder.stats.spell", { n: types.spell })}</span>
+        <span>{t("builder.stats.amulet", { n: types.amulet })}</span>
+      </span>
       <span className="sve-curve" title={t("builder.stats.curve")}>
         {curve.map((n, i) => (
           <span key={CURVE[i]} className="sve-curve-bar" title={`${CURVE[i]}: ${n}`}>

@@ -1,0 +1,1512 @@
+/* ---------------------------------------------------------------------------------------------------------------------
+   The deck builder on a phone (decks/phone/, app/compact.ts useBuilderLayout), the deck and the card pool both in sight.
+   - Held upright (data-phone="portrait"), from the top: the bar (the deck's name, its leader, its menu, saving), the deck's
+     sections with its cost curve, the deck, a grip that gives it more or less room, the filters, the pool. A card being
+     read (data-reading) takes the bottom of the screen; the deck then gives up what the pool needs to show a row.
+   - Held sideways ("landscape"), on the left the filters over the pool, on the right the bar, the sections, the deck as a
+     list and its cost curve; a card being read takes the right side.
+   Like every panel they are a little see-through (--sve-ui-alpha). Loaded after app.css, before public/theme.css.
+   --------------------------------------------------------------------------------------------------------------------- */
+:root {
+  /* Over the background picture, darker than on a large screen: the cards that lie on it are small. */
+  --sve-pb-shade: rgb(8 13 22 / 0.74);
+  /* What comes over the page (the filters, the deck's menu, a card being read), and the lines between the parts. */
+  --sve-pb-sheet: rgb(20 25 34 / 0.985);
+  --sve-pb-line: rgb(255 255 255 / 0.1);
+  /* The deck's height, held upright, until the person moves the grip: three rows of cards. */
+  --sve-pb-deck: min(218px, 25.9%);
+}
+
+.sve-builder.sve-builder-phone {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--sve-pb-shade), var(--sve-pb-shade)),
+    var(--sve-builder-image) center / cover no-repeat,
+    var(--sve-backdrop);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sve-builder-phone[data-phone="portrait"] {
+  /* DeckGrip.tsx has the same two limits. */
+  --sve-pb-deck-height: clamp(76px, var(--sve-pb-deck), calc(100% - 300px));
+  grid-template:
+    "bar" 50px
+    "head" 38px
+    "deck" var(--sve-pb-deck-height)
+    "grip" 20px
+    "filters" 48px
+    "pool" minmax(0, 1fr)
+    / minmax(0, 1fr);
+}
+
+.sve-builder-phone[data-phone="portrait"][data-reading] {
+  grid-template:
+    "bar" 50px
+    "head" 38px
+    "deck" minmax(clamp(0px, 37.5% - 156px, 76px), var(--sve-pb-deck-height))
+    "grip" 20px
+    "filters" 48px
+    "pool" minmax(min(134px, 20%), 1fr)
+    "details" minmax(min(272px, 42.5%), 338px)
+    / minmax(0, 1fr);
+}
+
+/* The pool being searched with the on-screen keyboard up (keyboard.ts), which leaves little of the screen: the deck gives
+   its room to what is found. */
+.sve-builder-phone[data-phone="portrait"][data-searching]:not([data-reading]) {
+  grid-template-rows: 50px 0 0 0 48px minmax(0, 1fr);
+}
+
+.sve-builder-phone[data-phone="portrait"][data-searching]:not([data-reading]) > :is(.sve-pb-head, .sve-pb-deck, .sve-pb-grip) {
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.sve-builder-phone[data-phone="landscape"] {
+  grid-template:
+    "filters bar" 46px
+    "pool head" 38px
+    "pool deck" minmax(0, 1fr)
+    "pool foot" 36px
+    / minmax(0, 1fr) clamp(248px, 30%, 280px);
+}
+
+/* Words are typed and marked in the fields all the same. */
+.sve-builder-phone :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Buttons are filled shapes here, without an edge. */
+:where(.sve-builder-phone) button {
+  border-color: transparent;
+}
+
+/* A touch screen goes on "hovering" where the finger was: no gold edge for what comes to lie there. */
+@media (hover: none) {
+  .sve-builder-phone button:hover:not(:disabled, .sve-primary) {
+    border-color: transparent;
+  }
+
+  .sve-builder-phone .sve-primary:hover:not(:disabled) {
+    border-color: var(--sve-good);
+  }
+
+  .sve-builder-phone .sve-leader-option:hover:not(.sve-leader-current) {
+    background: none;
+  }
+}
+
+/* ---------- Small parts ---------- */
+.sve-pb-svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A button that is only an icon. */
+.sve-pb-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: none;
+}
+
+.sve-pb-icon:active {
+  background: var(--sve-panel-2);
+}
+
+/* A filter, or one of a few choices: gold while it is on. */
+.sve-pb-chip {
+  flex: none;
+  min-width: 34px;
+  height: 34px;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sve-pb-chip[data-on],
+.sve-pb-chip[aria-pressed="true"] {
+  background: var(--sve-accent);
+  color: #1a1300;
+  font-weight: 700;
+}
+
+/* The class chosen: a tap changes it rather than taking it off. */
+.sve-pb-chip[data-set] {
+  box-shadow: inset 0 0 0 1.5px var(--sve-accent);
+}
+
+.sve-pb-chip .sve-pb-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sve-pb-chip[data-on] .sve-pb-svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+
+/* A class's color beside its name. */
+.sve-pb-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sve-class-neutral);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+.sve-pb-dot[data-class="Forestcraft"],
+.sve-pb-cost[data-class="Forestcraft"] {
+  background: var(--sve-class-forestcraft);
+}
+
+.sve-pb-dot[data-class="Swordcraft"],
+.sve-pb-cost[data-class="Swordcraft"] {
+  background: var(--sve-class-swordcraft);
+}
+
+.sve-pb-dot[data-class="Runecraft"],
+.sve-pb-cost[data-class="Runecraft"] {
+  background: var(--sve-class-runecraft);
+}
+
+.sve-pb-dot[data-class="Dragoncraft"],
+.sve-pb-cost[data-class="Dragoncraft"] {
+  background: var(--sve-class-dragoncraft);
+}
+
+.sve-pb-dot[data-class="Abysscraft"],
+.sve-pb-cost[data-class="Abysscraft"] {
+  background: var(--sve-class-abysscraft);
+}
+
+.sve-pb-dot[data-class="Havencraft"],
+.sve-pb-cost[data-class="Havencraft"] {
+  background: var(--sve-class-havencraft);
+}
+
+/* ---------- The bar: the deck's name and format, its leader, its menu, saving ---------- */
+.sve-pb-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 8px 0 2px;
+  background: var(--sve-panel);
+  border-bottom: 1px solid var(--sve-pb-line);
+}
+
+.sve-pb-name {
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+/* Up to two lines: beside the leader's button there is little room for it. */
+.sve-pb-name strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 16px;
+}
+
+.sve-pb-name small {
+  overflow: hidden;
+  color: var(--sve-muted);
+  font-size: 11px;
+  line-height: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The leader: a round picture over the word, like a face at the table. */
+.sve-pb-leader {
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 46px;
+  height: 44px;
+  padding: 0 3px;
+  border-radius: 9px;
+}
+
+.sve-pb-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px var(--sve-accent);
+  background: var(--sve-input);
+}
+
+.sve-pb-leader[data-none] .sve-pb-portrait {
+  box-shadow: 0 0 0 1.5px var(--sve-muted);
+}
+
+.sve-pb-portrait .sve-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.sve-pb-portrait .sve-card-placeholder,
+.sve-pb-row-art .sve-card-placeholder {
+  display: none;
+}
+
+.sve-pb-leader-word {
+  font-size: 11px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.sve-pb-save {
+  position: relative;
+  flex: none;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+}
+
+/* Changes not saved yet. */
+.sve-pb-save[data-unsaved]::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sve-accent);
+}
+
+/* ---------- The deck's sections, its summary, and the deck ---------- */
+.sve-pb-head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px 0 8px;
+  background: rgb(15 20 29 / 0.8);
+}
+
+.sve-pb-segments {
+  flex: none;
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--sve-input);
+}
+
+.sve-pb-segments button {
+  height: 30px;
+  justify-content: center;
+  padding: 0 11px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--sve-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sve-pb-segments button[aria-selected="true"] {
+  background: var(--sve-panel-2);
+  color: var(--sve-text);
+  font-weight: 700;
+}
+
+.sve-pb-segments b {
+  color: var(--sve-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The cost curve at the right end; the kinds beside it, or, where both don't fit, on a second line that isn't shown. */
+.sve-pb-stats {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  overflow: hidden;
+}
+
+.sve-pb-stats .sve-deck-stats {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+}
+
+.sve-pb-stats .sve-curve {
+  order: -1;
+  height: 30px;
+}
+
+.sve-pb-stats .sve-curve-bar {
+  width: 9px;
+  padding-bottom: 11px;
+}
+
+.sve-pb-stats .sve-deck-kinds {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sve-pb-deck {
+  grid-area: deck;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-deck {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  justify-content: space-between;
+  padding: 2px 10px;
+  background: rgb(15 20 29 / 0.8);
+}
+
+/* A card of the deck or of the pool: a tap, a scroll and a long press start on it (no zoom, no menu of the browser). */
+.sve-pb-tile {
+  position: relative;
+}
+
+.sve-pb-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* The numbers of these small cards: larger than a share of the card's width as on the table. */
+.sve-pb-tile .sve-stat {
+  min-width: max(calc(var(--w) * 0.24), 15px);
+  height: max(calc(var(--w) * 0.24), 15px);
+  line-height: max(calc(var(--w) * 0.24), 15px);
+  font-size: max(calc(var(--w) * 0.16), 10px);
+}
+
+.sve-pb-tile[data-open] .sve-card-face {
+  box-shadow: 0 0 0 3px var(--sve-accent), 0 0 16px 2px rgb(240 180 41 / 0.5);
+}
+
+/* The copies of a card of the deck: gold from the third on. */
+.sve-pb-copies {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 21px;
+  padding: 0 4px;
+  border-radius: 0 var(--sve-card-radius) 0 7px;
+  background: rgb(9 12 18 / 0.9);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sve-pb-copies[data-full] {
+  color: var(--sve-accent);
+}
+
+/* Nothing in the section, or no card for the filters. */
+.sve-pb-none {
+  grid-column: 1 / -1;
+  align-self: center;
+  margin: 0;
+  padding: 24px 12px;
+  color: var(--sve-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* The border between the deck and the pool, dragged. */
+.sve-pb-grip {
+  grid-area: grip;
+  display: grid;
+  place-items: center;
+  background: var(--sve-panel);
+  border-block: 1px solid var(--sve-pb-line);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.sve-pb-grip::after,
+.sve-pb-details-grip::after,
+.sve-builder-phone[data-phone="portrait"] .sve-pb-sheet-head::before {
+  content: "";
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--sve-muted);
+}
+
+/* ---------- The filters over the pool ---------- */
+.sve-pb-filters {
+  grid-area: filters;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  background: var(--sve-panel);
+}
+
+.sve-pb-chips {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sve-pb-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* How many filters are on. */
+.sve-pb-on {
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+  background: var(--sve-accent);
+  color: #1a1300;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+}
+
+.sve-pb-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 4px 0 11px;
+  border: 1px solid var(--sve-pb-line);
+  border-radius: 9px;
+  background: var(--sve-input);
+  color: var(--sve-muted);
+}
+
+.sve-pb-search .sve-pb-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sve-pb-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--sve-text);
+  /* A smaller font makes iOS zoom in on the field. */
+  font-size: 16px;
+}
+
+.sve-pb-search input::placeholder {
+  font-size: 13px;
+}
+
+.sve-pb-search:focus-within {
+  border-color: var(--sve-action);
+}
+
+.sve-pb-search button,
+.sve-pb-words button {
+  flex: none;
+  height: 100%;
+  padding: 0 7px;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+/* The words searched: tapped, they can be changed; the cross takes them off. */
+.sve-pb-words {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  max-width: 60%;
+  padding: 0;
+}
+
+.sve-pb-words button:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: block;
+  padding: 0 0 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+/* ---------- The pool ---------- */
+.sve-pb-pool {
+  grid-area: pool;
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  justify-content: space-between;
+  min-height: 0;
+  overflow-y: auto;
+  /* PhonePool.tsx keeps its place itself when the phone is turned. */
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0 10px 12px;
+}
+
+.sve-pb-pool-head {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow: hidden;
+  font-size: 11px;
+  /* The grid's gap comes under it. */
+  line-height: 18px;
+  opacity: 0.8;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+}
+
+.sve-pb-face {
+  position: relative;
+}
+
+.sve-pb-pool .sve-pool-count {
+  top: 0;
+  right: 0;
+  border-radius: 0 var(--sve-card-radius) 0 8px;
+}
+
+/* One copy fewer, the copies, one more: along the bottom of a card of the pool, at the end of a row of the list. */
+.sve-pb-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sve-pb-steps b {
+  min-width: 14px;
+  color: var(--sve-accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sve-pb-steps button {
+  flex: none;
+  height: 100%;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  touch-action: manipulation;
+}
+
+.sve-pb-steps .sve-pb-svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sve-pb-face .sve-pb-steps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 28px;
+  border-radius: 0 0 var(--sve-card-radius) var(--sve-card-radius);
+  background: rgb(8 11 17 / 0.9);
+}
+
+.sve-pb-face .sve-pb-steps button {
+  width: 40%;
+}
+
+/* ---------- Held sideways: the right side, with the deck as a list ---------- */
+.sve-builder-phone[data-phone="landscape"] .sve-pb-filters {
+  padding: 0 8px 0 2px;
+  border-bottom: 1px solid var(--sve-pb-line);
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-search {
+  flex: 1 2 130px;
+  max-width: 158px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-filters .sve-pb-chips {
+  flex: 3 1 92px;
+  min-width: 92px;
+}
+
+.sve-builder-phone[data-phone="landscape"] :is(.sve-pb-bar, .sve-pb-head, .sve-pb-deck, .sve-pb-foot) {
+  border-left: 1px solid var(--sve-pb-line);
+  background: var(--sve-panel);
+}
+
+.sve-builder-phone[data-phone="landscape"][data-reading] :is(.sve-pb-bar, .sve-pb-head, .sve-pb-deck, .sve-pb-foot) {
+  visibility: hidden;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-bar {
+  gap: 2px;
+  padding: 0 7px 0 4px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-name {
+  padding: 0 2px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-name strong {
+  font-size: 12.5px;
+  line-height: 14.5px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-name small {
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-leader {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 2px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-leader-word {
+  font-size: 10px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-bar .sve-pb-icon {
+  width: 32px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-save {
+  height: 34px;
+  padding: 0 10px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-segments {
+  flex: 1;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-segments button {
+  flex: 1;
+  padding: 0 4px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-deck {
+  padding: 0 8px 6px;
+}
+
+.sve-pb-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  margin-top: 4px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sve-panel-2);
+  -webkit-touch-callout: none;
+}
+
+.sve-pb-row[data-open] {
+  box-shadow: inset 0 0 0 2px var(--sve-accent);
+}
+
+/* A strip of the card's picture, fading out under the name and under the buttons. */
+.sve-pb-row-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 28%;
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, rgb(0 0 0 / 0.25));
+  mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, rgb(0 0 0 / 0.25));
+}
+
+.sve-pb-row-art .sve-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.sve-pb-cost {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--sve-class-neutral);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+}
+
+.sve-pb-cost[data-class="Swordcraft"],
+.sve-pb-cost[data-class="Havencraft"] {
+  color: #2b2003;
+}
+
+/* A card without a cost: one of the evolve deck. */
+.sve-pb-cost-evolve {
+  background: var(--sve-evolved);
+  color: #1d0f33;
+  font-size: 12px;
+}
+
+.sve-pb-row-name {
+  flex: 1;
+  display: block;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 7px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  white-space: nowrap;
+}
+
+/* The buttons over a darker end of the strip. */
+.sve-pb-row .sve-pb-steps {
+  flex: none;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgb(20 25 34 / 0.86) 26%);
+}
+
+.sve-pb-row .sve-pb-steps button {
+  width: 34px;
+}
+
+.sve-pb-row .sve-pb-steps b {
+  min-width: 18px;
+}
+
+.sve-pb-foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-top: 1px solid var(--sve-pb-line);
+}
+
+.sve-pb-foot .sve-deck-stats {
+  justify-content: space-between;
+}
+
+/* ---------- A card being read ---------- */
+.sve-pb-details {
+  z-index: 5;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sve-pb-sheet);
+}
+
+/* A leader read in the window of the leaders: over that window (.sve-modal-backdrop). */
+.sve-pb-details[data-over] {
+  z-index: 41;
+}
+
+.sve-pb-details-card {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 8px;
+}
+
+/* The card panel's parts (CardDetails.tsx), its picture on the left, and its text as high up as can be: its traits, its names
+   in other languages, its number and its printings come after that. */
+.sve-pb-details .sve-details {
+  --sve-pb-art: min(132px, 33vw);
+  display: grid;
+  grid-template-columns: var(--sve-pb-art) minmax(0, 1fr);
+  align-content: start;
+  gap: 0 12px;
+}
+
+.sve-pb-details .sve-details > * {
+  grid-column: 2;
+  order: 5;
+}
+
+.sve-pb-details .sve-details > .sve-details-art {
+  --w: var(--sve-pb-art);
+  grid-column: 1;
+  align-self: start;
+  width: var(--sve-pb-art);
+}
+
+.sve-pb-details .sve-details > .sve-details-name {
+  order: 1;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.sve-pb-details .sve-details > .sve-details-kind {
+  order: 2;
+  margin-top: 2px;
+}
+
+.sve-pb-details .sve-details > .sve-details-stats {
+  order: 3;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 3px 0 5px;
+}
+
+.sve-pb-details .sve-details > .sve-details-traits {
+  order: 6;
+  margin-top: 4px;
+}
+
+.sve-pb-details .sve-details > :is(.sve-details-names, .sve-details-meta, .sve-details-printings) {
+  order: 7;
+  margin-top: 4px;
+}
+
+.sve-pb-details :is(.sve-details-names, .sve-details-type, .sve-details-traits, .sve-details-meta, .sve-details-printings) {
+  font-size: 12px;
+}
+
+.sve-pb-details .sve-details-form {
+  min-height: 28px;
+  padding: 2px 10px;
+}
+
+.sve-pb-details .sve-card-text {
+  font-size: 14px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Copies in the deck: one fewer, one more. */
+.sve-pb-copy {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--sve-pb-line);
+}
+
+.sve-pb-copy button {
+  flex: 1;
+  height: 48px;
+  justify-content: center;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+
+.sve-pb-copy .sve-pb-svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+
+.sve-pb-copy > span {
+  min-width: 66px;
+  color: var(--sve-muted);
+  font-size: 12px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.sve-pb-copy b {
+  display: block;
+  color: var(--sve-accent);
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-details {
+  grid-area: details;
+  position: relative;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px #000c;
+}
+
+.sve-pb-details-grip {
+  flex: none;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+
+/* The picture and the name stay while the text scrolls. The rows beside the picture: as tall as their own words, the last
+   one takes what is left of the picture's height. */
+.sve-builder-phone[data-phone="portrait"] .sve-pb-details .sve-details {
+  grid-template-rows: repeat(12, auto) minmax(0, 1fr);
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-details .sve-details > .sve-details-art {
+  position: sticky;
+  top: 0;
+  grid-row: 1 / span 13;
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-details .sve-details > .sve-details-name {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 34px 1px 0;
+  background: var(--sve-pb-sheet);
+}
+
+.sve-pb-details-close {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  z-index: 2;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details {
+  grid-area: 1 / 2 / -1 / 3;
+  border-left: 1px solid var(--sve-pb-line);
+}
+
+.sve-pb-details-back {
+  flex: none;
+  height: 38px;
+  gap: 4px;
+  padding: 0 8px;
+  border: none;
+  border-bottom: 1px solid var(--sve-pb-line);
+  border-radius: 0;
+  background: none;
+  color: var(--sve-muted);
+  font-size: 13px;
+}
+
+.sve-pb-details-back .sve-pb-svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* The picture is small here, and the text has the whole width under it. */
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details-card {
+  padding: 10px 10px 8px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details .sve-details {
+  --sve-pb-art: 92px;
+  grid-template-rows: repeat(3, auto) minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details .sve-details > .sve-details-art {
+  grid-row: 1 / span 4;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details .sve-details > :is(.sve-card-text, .sve-hint, .sve-details-traits, .sve-details-names, .sve-details-meta, .sve-details-printings) {
+  grid-column: 1 / -1;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details .sve-details > :is(.sve-card-text, .sve-hint) {
+  margin-top: 8px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details .sve-details > .sve-details-name {
+  font-size: 15px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-details .sve-card-text {
+  font-size: 13.5px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-copy {
+  padding: 7px 10px;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-copy button {
+  height: 42px;
+}
+
+/* ---------- What just happened, at the bottom of the pool ---------- */
+.sve-pb-note {
+  grid-area: pool;
+  align-self: end;
+  justify-self: center;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 20px);
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding: 4px 16px;
+  border-radius: 21px;
+  background: #f1f3f7;
+  color: #151a22;
+  box-shadow: 0 6px 20px #000a;
+  font-size: 13.5px;
+}
+
+.sve-pb-note > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sve-pb-note button {
+  flex: none;
+  height: 32px;
+  margin-right: -11px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 16px;
+  background: #1d2633;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ---------- The windows from the screen's edge: the filters, the deck's menu ---------- */
+.sve-pb-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  background: rgb(3 6 11 / 0.62);
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-scrim {
+  align-items: flex-end;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-scrim {
+  justify-content: flex-end;
+}
+
+.sve-pb-sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--sve-pb-sheet);
+  box-shadow: 0 0 34px #000b;
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-sheet {
+  width: 100%;
+  max-height: 88%;
+  border-radius: 18px 18px 0 0;
+}
+
+.sve-builder-phone[data-phone="landscape"] .sve-pb-sheet {
+  width: min(400px, 100%);
+  height: 100%;
+  border-radius: 18px 0 0 18px;
+}
+
+.sve-pb-sheet-head {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 6px 0 16px;
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-sheet-head {
+  padding-top: 6px;
+  height: 56px;
+  touch-action: none;
+}
+
+.sve-builder-phone[data-phone="portrait"] .sve-pb-sheet-head::before {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  margin-left: -22px;
+}
+
+.sve-pb-sheet-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sve-pb-sheet-head > button:not(.sve-pb-icon) {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.sve-pb-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 16px;
+}
+
+.sve-pb-sheet-foot {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--sve-pb-line);
+}
+
+.sve-pb-sheet-foot button {
+  flex: 1;
+  height: 46px;
+  justify-content: center;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.sve-pb-sheet-foot .sve-primary {
+  flex: 2;
+}
+
+.sve-pb-group h3 {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 7px;
+  color: var(--sve-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.sve-pb-group:first-child h3 {
+  margin-top: 2px;
+}
+
+.sve-pb-group h3 span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sve-text);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sve-pb-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sve-pb-wrap .sve-pb-chip {
+  min-width: 40px;
+  height: 38px;
+  padding: 0 12px;
+}
+
+/* A field or a list of choices in a row of its own, its name on the left. */
+.sve-pb-fields {
+  margin-top: 12px;
+}
+
+.sve-pb-fields:first-child {
+  margin-top: 2px;
+}
+
+.sve-pb-fields label,
+.sve-pb-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid var(--sve-pb-line);
+  font-size: 14px;
+}
+
+.sve-pb-fields:first-child label:first-child {
+  border-top: none;
+}
+
+.sve-pb-fields label > span,
+.sve-pb-switch > span {
+  flex: 1;
+  color: var(--sve-muted);
+}
+
+.sve-pb-fields :is(input, select) {
+  flex: 0 1 66%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.sve-pb-switch {
+  margin-top: 14px;
+}
+
+.sve-pb-switch input {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 46px;
+  height: 27px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: var(--sve-panel-2);
+  box-shadow: inset 0 0 0 1px var(--sve-pb-line);
+  transition: background 0.15s;
+}
+
+.sve-pb-switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #c6ccd8;
+  transition: transform 0.15s;
+}
+
+.sve-pb-switch input:checked {
+  background: var(--sve-accent);
+}
+
+.sve-pb-switch input:checked::after {
+  transform: translateX(19px);
+  background: #1a1300;
+}
+
+/* The deck's menu: what can be done with it, each with its icon. */
+.sve-pb-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 8px;
+}
+
+.sve-pb-action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 64px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--sve-panel-2);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sve-pb-danger {
+  color: #ff9d9d;
+}
+
+/* The list of the deck files lies over its button, unseen: a tap opens the phone's own list. */
+.sve-pb-action select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.sve-pb-action:focus-within {
+  border-color: var(--sve-action);
+}
+
+/* The deck file's name ("save as"). */
+.sve-pb-saveas {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 16px;
+  background: var(--sve-pb-sheet);
+}
+
+.sve-pb-saveas label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--sve-muted);
+  font-size: 13px;
+}
+
+.sve-pb-saveas input {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--sve-text);
+  font-size: 16px;
+}
+
+.sve-builder-phone .sve-modal-actions button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+/* The leaders: the whole screen, their classes as buttons. */
+.sve-builder-phone .sve-leader-picker {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: var(--sve-pb-sheet);
+}
+
+.sve-builder-phone .sve-leader-picker .sve-modal-header {
+  flex: none;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 8px 7px 14px;
+}
+
+.sve-builder-phone .sve-leader-picker .sve-modal-header span {
+  flex: none;
+}
+
+.sve-builder-phone .sve-leader-picker .sve-modal-header input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.sve-builder-phone .sve-leader-picker .sve-modal-header button {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.sve-leader-classes {
+  flex: none;
+  padding: 0 10px 8px;
+}
+
+.sve-builder-phone .sve-leader-grid {
+  --sve-card-width: 84px;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 12px;
+}
+
+.sve-builder-phone .sve-leader-option {
+  gap: 2px;
+  min-width: 0;
+  padding: 3px 0;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- Coming in (data-still: the animations are off in the settings) ---------- */
+.sve-builder-phone[data-phone="portrait"]:not([data-still]) :is(.sve-pb-sheet, .sve-pb-details) {
+  animation: sve-pb-from-below 0.18s ease-out;
+}
+
+.sve-builder-phone[data-phone="landscape"]:not([data-still]) :is(.sve-pb-sheet, .sve-pb-details) {
+  animation: sve-pb-from-side 0.18s ease-out;
+}
+
+@keyframes sve-pb-from-below {
+  from {
+    transform: translateY(40px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes sve-pb-from-side {
+  from {
+    transform: translateX(40px);
+    opacity: 0.4;
+  }
+}

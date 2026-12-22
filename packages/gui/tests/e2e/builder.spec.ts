@@ -271,14 +271,63 @@ test("leaving before the first deck has come goes at once, unchecked; edit as te
   expect(problems).toEqual([]);
 });
 
+test("a deck that comes late is not put over what was asked for since", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(e.message));
+  await useSettings(page, { uiLang: "en", builderDeck: "samples/sd02.json" });
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "GET" && request.url().includes("/api/decks/")) asked.push(decodeURIComponent(new URL(request.url()).pathname).replace("/api/decks/", ""));
+  });
+  await openBuilder(page);
+  const file = page.getByTestId("builder-file");
+  await expect(file).toHaveValue("samples/sd02.json");
+  // The deck it opens on is asked for once (also by the dev server's React, which runs everything at the start twice).
+  expect(asked).toEqual(["samples/sd02.json"]);
+
+  // SD01 is chosen and doesn't come; then SD03, which does; a card is taken out of it before SD01 comes at last.
+  const release: (() => void)[] = [];
+  await page.route("**/api/decks/samples/sd01.json", async (route: Route) => {
+    await new Promise<void>((resolve) => release.push(resolve));
+    await route.continue();
+  });
+  const late = async () => {
+    const came = page.waitForResponse((response) => response.url().endsWith("sd01.json"));
+    release.pop()!();
+    await (await came).finished();
+    await page.waitForTimeout(200);
+  };
+  await file.selectOption("samples/sd01.json");
+  await expect.poll(() => release.length).toBe(1);
+  await file.selectOption("samples/sd03.json");
+  await expect(file).toHaveValue("samples/sd03.json");
+  const main = page.locator('.sve-deck-section[data-section="main"] h3');
+  await expect(main).toContainText("40");
+  await page.locator('.sve-deck-section[data-section="main"] .sve-deck-tile').first().click({ button: "right" });
+  await expect(main).toContainText("39");
+  await late();
+  await expect(file).toHaveValue("samples/sd03.json");
+  await expect(main).toContainText("39");
+
+  // The same with a new deck.
+  page.on("dialog", (dialog) => void dialog.accept());
+  await file.selectOption("samples/sd01.json");
+  await expect.poll(() => release.length).toBe(1);
+  await page.getByRole("button", { name: /^New$/ }).click();
+  await expect(main).toContainText("0");
+  await late();
+  await expect(file).toHaveValue("");
+  await expect(main).not.toContainText("40");
+  expect(problems).toEqual([]);
+});
+
 test("a deck that can't be loaded is told, and the builder goes on with a new deck, checked on leaving", async ({ page }) => {
   const problems: string[] = [];
   page.on("pageerror", (e) => problems.push(e.message));
   await useSettings(page, { uiLang: "en", builderDeck: "samples/sd01.json" });
   await page.route("**/api/decks/samples/sd01.json", (route) => route.fulfill({ status: 500, body: "unreadable" }));
   await openBuilder(page);
-  // (The dev server's React runs the first load twice, StrictMode: told twice.)
-  await expect(page.locator(".sve-toast").first()).toContainText("samples/sd01.json");
+  await expect(page.locator(".sve-toast")).toContainText("samples/sd01.json");
   await expect(page.locator(".sve-builder")).not.toHaveAttribute("data-loading");
   await expect(page.getByTestId("builder-file")).toHaveValue("");
   // The first load is over: the new deck is the one the person is building, and leaving tells what it doesn't meet.

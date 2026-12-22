@@ -23,6 +23,14 @@ export function addCard(deck: DeckFile, section: DeckSection, printing: string):
   return { ...deck, [section]: cards };
 }
 
+/** Takes back a removal: one more copy; a card the section has no more of goes to the place it had (`at`, counted in cards). */
+export function putCardBack(deck: DeckFile, section: DeckSection, printing: string, at: number): DeckFile {
+  if ((deck[section][printing] ?? 0) > 0) return addCard(deck, section, printing);
+  const cards = Object.entries(deck[section]);
+  cards.splice(at, 0, [printing, 1]);
+  return { ...deck, [section]: Object.fromEntries(cards) };
+}
+
 /** One copy fewer (the entry goes when none is left). */
 export function removeCard(deck: DeckFile, section: DeckSection, printing: string): DeckFile {
   const n = deck[section][printing] ?? 0;
@@ -65,6 +73,18 @@ export function sortDeck(deck: DeckFile, defOf: (printing: string) => Pick<CardD
   return { ...deck, main: sorted(deck.main), evolve: sorted(deck.evolve) };
 }
 
+/**
+ * One more copy, as addCard, except that a card new to a section kept in cost order or in type order goes to its place in
+ * that order: on a phone few of the deck's cards show at once, and the last place is far from the cards of its cost.
+ */
+export function addInOrder(deck: DeckFile, section: DeckSection, printing: string, defOf: Parameters<typeof sortDeck>[1]): DeckFile {
+  const next = addCard(deck, section, printing);
+  if ((deck[section][printing] ?? 0) > 0) return next;
+  const now = Object.keys(deck[section]);
+  const order = (["cost", "type"] as const).find((by) => Object.keys(sortDeck(deck, defOf, by)[section]).every((p, i) => p === now[i]));
+  return order ? { ...next, [section]: sortDeck(next, defOf, order)[section] } : next;
+}
+
 export function clearDeck(deck: DeckFile): DeckFile {
   return { ...deck, main: {}, evolve: {} };
 }
@@ -74,6 +94,15 @@ export function copiesOfDefinition(deck: DeckFile, printings: readonly string[])
   let n = 0;
   for (const p of printings) n += (deck.main[p] ?? 0) + (deck.evolve[p] ?? 0);
   return n;
+}
+
+/**
+ * The printing one copy fewer of a card takes out: `printing` if the deck has it, else the last of the card's other printings
+ * it has; undefined when it has none.
+ */
+export function printingToTake(deck: DeckFile, section: DeckSection, printings: readonly string[], printing: string): string | undefined {
+  const has = (p: string) => (deck[section][p] ?? 0) > 0;
+  return has(printing) ? printing : [...printings].reverse().find(has);
 }
 
 /** A file name for a new deck from its name: letters, digits and "-" / "_" / spaces kept, ".json" added. */

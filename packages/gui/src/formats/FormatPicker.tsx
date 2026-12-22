@@ -12,15 +12,16 @@ import { listsFor, restrictionList, type RestrictionList } from "./lists";
 export const listLabel = (list: RestrictionList, t: Translate): string =>
   t("format.listLabel", { id: list.id, region: t(`format.region.${list.region}`), date: list.updated });
 
+export const setFormat = (format: FormatId): void => updateSettings({ format });
+
 export function FormatPicker() {
   const t = useT();
-  const { format, restrictionLists } = useSettings();
-  const setList = (id: string) => updateSettings({ restrictionLists: { ...restrictionLists, [format]: id || null } });
+  const { format } = useSettings();
   return (
     <span className="sve-format-picker">
       <label className="sve-field">
         <span>{t("format.title")}</span>
-        <select value={format} onChange={(e) => updateSettings({ format: e.target.value as FormatId })} data-testid="format-select">
+        <select value={format} onChange={(e) => setFormat(e.target.value as FormatId)} data-testid="format-select">
           {FORMATS.map((f) => (
             <option key={f} value={f}>
               {t(`format.${f}`)}
@@ -31,17 +32,30 @@ export function FormatPicker() {
       {format !== "unlimited" ? (
         <label className="sve-field">
           <span>{t("format.list")}</span>
-          <select value={restrictionList(restrictionLists[format])?.id ?? ""} onChange={(e) => setList(e.target.value)} data-testid="format-list">
-            <option value="">{t("format.noList")}</option>
-            {listsFor(format).map((list) => (
-              <option key={list.id} value={list.id}>
-                {listLabel(list, t)}
-              </option>
-            ))}
-          </select>
+          <ListSelect />
         </label>
       ) : null}
     </span>
+  );
+}
+
+/** The restriction list of the chosen format, among the format's lists or none. */
+export function ListSelect() {
+  const t = useT();
+  const { format, restrictionLists } = useSettings();
+  return (
+    <select
+      value={restrictionList(restrictionLists[format])?.id ?? ""}
+      onChange={(e) => updateSettings({ restrictionLists: { ...restrictionLists, [format]: e.target.value || null } })}
+      data-testid="format-list"
+    >
+      <option value="">{t("format.noList")}</option>
+      {listsFor(format).map((list) => (
+        <option key={list.id} value={list.id}>
+          {listLabel(list, t)}
+        </option>
+      ))}
+    </select>
   );
 }
 
