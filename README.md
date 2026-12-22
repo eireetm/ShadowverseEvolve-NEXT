@@ -385,7 +385,7 @@ tools/                  卡牌数据构建、查卡、条款提取和核对、�
 - **要求**：安卓 7 以上，系统 WebView 103 以上；更旧时显示一个说明页。
 - **小屏排版**：
   - 横着拿：牌桌占满屏幕，左栏是卡牌详情（点"日志"换成日志），右栏是双方玩家、按钮和提示；自己的手牌收在右下角，点一下展开成底部一排大卡再出牌，点别处收回；
-  - 竖着拿：从上到下是菜单栏、卡牌详情、双方玩家和回合提示、牌桌（场地占满宽度，手牌在下面）、按钮栏；
+  - 竖着拿：从上到下是菜单栏、卡牌详情、双方玩家和回合提示、牌桌（场地占满宽度，手牌在下面）、按钮栏；点"日志"，日志从卡牌详情下面盖住牌桌，拖它的下边改变高度；
   - 设置页的"屏幕设置"：自动（跟着手机转，手机锁定了方向时不转）、横屏、竖屏；平板始终横屏；
   - 长按卡牌看详情；
   - 组卡，竖着拿：上面是卡组，下面是卡池，中间的横条可以拖动；点卡池的卡加入一张，点卡组的卡移出一张（可以撤销）；
@@ -805,7 +805,7 @@ Come in two kinds: for PCs and for Android.
 - **Requirements**: Android 7 or later, with a system WebView of version 103 or later. An older WebView shows a page that says so.
 - **Small screens**:
   - Held sideways: the table takes the whole screen, the card panel on the left ("Log" puts the log in its place), the players, the buttons and the prompt on the right; your hand is folded in the bottom right corner, and a tap spreads it into a row of large cards along the bottom to play from (a tap elsewhere folds it).
-  - Held upright: from the top, a bar with the menu, the card panel, the players with the turn between them, the table (its mats as wide as the screen, your hand under them) and a bar of buttons.
+  - Held upright: from the top, a bar with the menu, the card panel, the players with the turn between them, the table (its mats as wide as the screen, your hand under them) and a bar of buttons. "Log" brings the log down over the table, under the card panel; drag its lower edge to change its height.
   - The settings' "Screen": Auto (turns with the phone, unless its rotation is locked), Landscape or Portrait. A tablet stays sideways.
   - Hold a card to read it.
   - The deck builder held upright: the deck above, the card pool below, with a bar between them to drag. A tap on a card of the pool adds it, a tap on one of the deck takes a copy out (which can be undone).

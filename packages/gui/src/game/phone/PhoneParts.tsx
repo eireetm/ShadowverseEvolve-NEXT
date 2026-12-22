@@ -2,7 +2,7 @@
 // a player's card, the turn and what the game waits for, and the buttons that answer the decision. The table itself is
 // board/Table.tsx with the phone's sizes (board/layout.ts).
 import type { PlayerSideView } from "@sve/core";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useApp } from "../../app/store";
 import type { GameUpdate } from "../../engine/protocol";
 import { useT } from "../../i18n";
@@ -21,37 +21,44 @@ import { LogPanel } from "../log/LogPanel";
 export type PhoneTab = "log" | "chat" | "debug";
 
 /**
- * The card panel, always shown on a phone: the card last read (a tap or a long press on it), or the log, chat and debug
- * tabs in its place (the wide layout's sidebar).
+ * The card panel, always shown on a phone: the card last read (a tap or a long press on it). `log`: the log in its place
+ * (held sideways).
  */
-export function PhoneCardPanel({
-  update,
-  log,
-  tabs,
-  tab,
-  onTab,
-  onCloseLog,
-}: {
-  update: GameUpdate;
-  log: boolean;
-  tabs: readonly PhoneTab[];
-  tab: PhoneTab;
-  onTab: (tab: PhoneTab) => void;
-  onCloseLog: () => void;
-}) {
-  const t = useT();
+export function PhoneCardPanel({ update, log = null }: { update: GameUpdate; log?: ReactNode }) {
   useFollowedCards(update);
-  if (!log) {
-    return (
-      <section className="sve-phone-panel" data-testid="phone-panel" data-panel="card">
+  return (
+    <section className={`sve-phone-panel${log ? " sve-phone-panel-log" : ""}`} data-testid="phone-panel" data-panel={log ? "log" : "card"}>
+      {log ?? (
         <div className="sve-phone-card">
           <CardDetails />
         </div>
-      </section>
-    );
-  }
+      )}
+    </section>
+  );
+}
+
+/**
+ * The log, chat and debug tabs (the wide layout's sidebar), in a panel (.sve-phone-panel-log). `onCard`: a card the log
+ * names was opened (held sideways, the card panel then comes back in the log's place).
+ */
+export function PhoneLog({
+  update,
+  tabs,
+  tab,
+  onTab,
+  onClose,
+  onCard,
+}: {
+  update: GameUpdate;
+  tabs: readonly PhoneTab[];
+  tab: PhoneTab;
+  onTab: (tab: PhoneTab) => void;
+  onClose: () => void;
+  onCard?: () => void;
+}) {
+  const t = useT();
   return (
-    <section className="sve-phone-panel sve-phone-panel-log" data-testid="phone-panel" data-panel="log">
+    <>
       <div className="sve-phone-log-head">
         <nav className="sve-phone-tabs">
           {tabs.map((key) => (
@@ -60,12 +67,12 @@ export function PhoneCardPanel({
             </button>
           ))}
         </nav>
-        <button type="button" onClick={onCloseLog} data-testid="phone-log-close">
+        <button type="button" onClick={onClose} data-testid="phone-log-close">
           {t("app.dismiss")}
         </button>
       </div>
-      <div className="sve-phone-log-body">{tab === "chat" ? <Chat /> : tab === "debug" ? <DebugPanel update={update} /> : <LogPanel update={update} onCard={onCloseLog} />}</div>
-    </section>
+      <div className="sve-phone-log-body">{tab === "chat" ? <Chat /> : tab === "debug" ? <DebugPanel update={update} /> : <LogPanel update={update} onCard={onCard} />}</div>
+    </>
   );
 }
 

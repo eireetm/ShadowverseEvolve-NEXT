@@ -28,6 +28,8 @@ export interface Settings {
   diceRollsOff: boolean;
   /** Ending one's main phase asks first: "End the main phase?" (game/board/EndMainConfirm.tsx), against mis-taps. */
   confirmEndMain: boolean;
+  /** A phone held upright: how much of the room under the card panel the log takes, 0–1 (game/phone/PortraitLog.tsx). */
+  portraitLog: number;
   /** The last game setup (deck files, who plays each seat). */
   setupDecks: [string, string];
   setupControllers: [SeatController, SeatController];
@@ -100,6 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
   screenMode: "auto",
   diceRollsOff: false,
   confirmEndMain: false,
+  portraitLog: 1,
   setupDecks: ["samples/sd01.json", "samples/sd02.json"],
   setupControllers: ["human", "medium"],
   setupTurnOrder: "choose",

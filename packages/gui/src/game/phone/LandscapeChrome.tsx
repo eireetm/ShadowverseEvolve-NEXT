@@ -9,7 +9,7 @@ import { useCenterState, usePlacingName } from "../board/center-state";
 import { HandOrderButton } from "../HandOrderButton";
 import { OnlineStatus } from "../OnlineStatus";
 import { QuickChat } from "../QuickChat";
-import { PhoneActions, PhoneCardPanel, PhonePlayer, PhonePrompt, type PhoneTab } from "./PhoneParts";
+import { PhoneActions, PhoneCardPanel, PhoneLog, PhonePlayer, PhonePrompt, type PhoneTab } from "./PhoneParts";
 
 interface ToolsProps {
   update: GameUpdate;
@@ -19,7 +19,8 @@ interface ToolsProps {
   onMenu: () => void;
   onLog: () => void;
   onConcede: () => void;
-  /** Online: the chat (from the unread messages' button), and connecting again. */
+  /** Online: whether the chat shows (its messages are seen), opening it (from the unread messages' button), and connecting again. */
+  chatOpen: boolean;
   onChat: () => void;
   onOnline: () => void;
   /** A spectator chooses which player is at the bottom. */
@@ -30,7 +31,7 @@ interface ToolsProps {
  * The top left (menu, quick chat, log, a spectator's side) and the top right (the connection online, arranging the hand,
  * conceding: the left's row is full).
  */
-export function LandscapeTools({ update, seat, logOpen, onMenu, onLog, onConcede, onChat, onOnline, onSwapSides }: ToolsProps) {
+export function LandscapeTools({ update, seat, logOpen, onMenu, onLog, onConcede, chatOpen, onChat, onOnline, onSwapSides }: ToolsProps) {
   const t = useT();
   return (
     <>
@@ -49,7 +50,7 @@ export function LandscapeTools({ update, seat, logOpen, onMenu, onLog, onConcede
         ) : null}
       </div>
       <div className="sve-phone-topright">
-        {update.online ? <OnlineStatus update={update} chatOpen={false} onChat={onChat} onOnline={onOnline} /> : null}
+        {update.online ? <OnlineStatus update={update} chatOpen={chatOpen} onChat={onChat} onOnline={onOnline} /> : null}
         {seat !== null ? <HandOrderButton update={update} seat={seat} short /> : null}
         {seat !== null && !update.result ? (
           <button type="button" className="sve-concede" onClick={onConcede} data-testid="game-concede">
@@ -81,7 +82,7 @@ export function LandscapeLeft({
 }) {
   return (
     <aside className="sve-phone-left" data-testid="game-left">
-      <PhoneCardPanel update={update} log={logOpen} tabs={tabs} tab={tab} onTab={onTab} onCloseLog={onCloseLog} />
+      <PhoneCardPanel update={update} log={logOpen ? <PhoneLog update={update} tabs={tabs} tab={tab} onTab={onTab} onClose={onCloseLog} onCard={onCloseLog} /> : null} />
       {children}
     </aside>
   );

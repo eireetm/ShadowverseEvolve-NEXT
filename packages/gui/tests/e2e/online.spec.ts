@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { useSettings } from "./helpers";
+import { placeOf, useSettings } from "./helpers";
 import { expectSameInputs, playAtRandom, readyBoth, watchProblems } from "./online-helpers";
 
 // Online play: two programs connect — by codes passed by hand (no relay: runs offline), or by a room code
@@ -166,6 +166,60 @@ test("two programs play a game: the host's rules, both decks ready, answers both
   await host.getByTestId("online-leave").click();
   await expect(guest.locator(".sve-result-panel h2")).toHaveText("Victory");
   await expect(guest.getByTestId("game-online")).toHaveAttribute("data-connected", "no");
+});
+
+// (At the start of a game: later a window may be open over the table, for something to be chosen, and those lie over the drawer.)
+test("the chat on a phone held upright is in the log's drawer; what comes while it is closed is new", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const problems: string[] = [];
+  const host = await openOnline(browser, { setupDecks: ["samples/sd01.json", "samples/sd02.json"] });
+  const guest = await openOnline(browser, { setupDecks: ["samples/sd03.json", "samples/sd02.json"] });
+  watchProblems([host, guest], problems);
+  await connectByHand(host, guest);
+  await host.getByTestId("online-turn-order").selectOption("player1");
+  await readyBoth(host, guest);
+
+  const say = async (line: string) => {
+    await host.getByTestId("online-chat-input").fill(line);
+    await host.getByTestId("online-send").click();
+  };
+  await host.getByTestId("sidebar-show").click();
+  await host.getByTestId("tab-chat").click();
+  await say("good luck");
+  await guest.getByTestId("game-unread").click();
+  for (const line of ["one", "two", "three", "four"]) await say(line);
+  await expect(guest.getByTestId("online-chat")).toContainText("four");
+
+  // Dragged to its shortest, the line being written and the last one said stay in sight.
+  await guest.setViewportSize({ width: 390, height: 844 });
+  await guest.getByTestId("phone-log").click();
+  const grip = await placeOf(guest.getByTestId("phone-log-grip"));
+  await guest.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await guest.mouse.down();
+  await guest.mouse.move(grip.x + grip.width / 2, 0, { steps: 5 });
+  await guest.mouse.up();
+  await expect.poll(async () => Math.round((await guest.getByTestId("phone-log-drawer").boundingBox())!.height)).toBe(136);
+  const written = (await guest.getByTestId("online-chat-input").boundingBox())!;
+  expect(written.y + written.height).toBeLessThanOrEqual((await guest.getByTestId("phone-log-grip").boundingBox())!.y);
+  const said = guest.getByTestId("online-chat");
+  expect(await said.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  await expect.poll(() => said.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop)).toBeLessThanOrEqual(1);
+
+  // A line that comes while the chat shows is seen; one that comes after it was closed is new, until the chat is opened.
+  const unread = guest.getByTestId("game-unread");
+  for (const [viewport, line] of [[{ width: 390, height: 844 }, "upright"], [{ width: 844, height: 390 }, "sideways"]] as const) {
+    await guest.setViewportSize(viewport);
+    await say(`${line}, open`);
+    await expect(said).toContainText(`${line}, open`);
+    await expect(unread).toHaveCount(0);
+    await guest.getByTestId("phone-log-close").click();
+    await say(`${line}, closed`);
+    await expect(unread).toHaveText("New messages: 1");
+    await unread.click();
+    await expect(said).toContainText(`${line}, closed`);
+    await expect(unread).toHaveCount(0);
+  }
+  expect(problems).toEqual([]);
 });
 
 test("a lost connection: the game waits, the two programs connect again, and it goes on where it was", async ({ browser }) => {

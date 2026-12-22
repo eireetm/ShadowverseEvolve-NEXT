@@ -385,6 +385,7 @@ export const ja: Record<MessageKey, string> = {
   "game.quickChat": "クイックチャット",
   "game.quickChatBlocked": "クイックチャットはブロックされています",
   "game.hideSidebar": "隠す",
+  "game.logResize": "ドラッグでログの高さを変える",
   "game.backToMenu": "メインメニュー",
   "result.victory": "勝利",
   "result.defeat": "敗北",

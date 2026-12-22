@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSettings } from "../../app/settings";
+import { useStayAtEnd } from "../../app/stay-at-end";
 import { useApp } from "../../app/store";
 import type { GameUpdate } from "../../engine/protocol";
 import { htmlLang, useT } from "../../i18n";
@@ -38,8 +39,7 @@ export function LogPanel({ update, onCard }: { update: GameUpdate; onCard?: () =
   const catalog = useApp((s) => s.catalog)!;
   const { cardLang, uiLang } = useSettings();
   const [showAll, setShowAll] = useState(false);
-  const list = useRef<HTMLDivElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const { list, onScroll, scrollTo } = useStayAtEnd();
   const shuffled = useMemo(() => shuffledPlacements(log), [log]);
   const lines = useMemo(
     () =>
@@ -52,12 +52,10 @@ export function LogPanel({ update, onCard }: { update: GameUpdate; onCard?: () =
   // The log's end at each new line, or where it was being read when it comes back. Once for the same lines: React's strict
   // mode runs a new component's effects twice.
   const scrolledFor = useRef<number | null>(null);
-  // (Braces: scrollIntoView returns a promise in newer browsers, and an effect may only return a clean-up function.)
   useLayoutEffect(() => {
     if (scrolledFor.current === lines.length) return;
     scrolledFor.current = lines.length;
-    if (readAt !== null && list.current) list.current.scrollTop = readAt;
-    else bottom.current?.scrollIntoView({ block: "end" });
+    scrollTo(readAt);
     readAt = null;
   }, [lines.length]);
   const open = (card: LogLink["card"]) => {
@@ -73,7 +71,7 @@ export function LogPanel({ update, onCard }: { update: GameUpdate; onCard?: () =
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
         {t("log.showAll")}
       </label>
-      <div className="sve-log-lines" ref={list}>
+      <div className="sve-log-lines" ref={list} onScroll={onScroll}>
         {lines.length === 0 ? <p className="sve-hint">{t("log.empty")}</p> : null}
         {lines.map(({ entry, line }) => (
           <div
@@ -85,7 +83,6 @@ export function LogPanel({ update, onCard }: { update: GameUpdate; onCard?: () =
             {lineParts(line, htmlLang(cardLang), open)}
           </div>
         ))}
-        <div ref={bottom} />
       </div>
     </div>
   );

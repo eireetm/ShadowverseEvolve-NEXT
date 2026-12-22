@@ -385,6 +385,7 @@ export const zh: Record<MessageKey, string> = {
   "game.quickChat": "快捷聊天",
   "game.quickChatBlocked": "快捷聊天已屏蔽",
   "game.hideSidebar": "隐藏",
+  "game.logResize": "拖动调整日志高度",
   "game.backToMenu": "主菜单",
   "result.victory": "胜利",
   "result.defeat": "失败",

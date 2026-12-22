@@ -381,6 +381,7 @@ export const en = {
   "game.quickChat": "Quick chat",
   "game.quickChatBlocked": "The quick chat is blocked",
   "game.hideSidebar": "Hide",
+  "game.logResize": "Drag to change the log's height",
   "game.backToMenu": "Main menu",
   "result.victory": "Victory",
   "result.defeat": "Defeat",

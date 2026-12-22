@@ -1,9 +1,9 @@
 // A phone held upright (app/compact.ts): from the top, a bar (the menu, a spectator's side; the connection online and
-// conceding), the card panel (the card last read, or the log in its place), the two players with the turn and what the game
-// waits for between them, the table (board/Table.tsx: the mats take the width, your hand is a row under them), and a bar
-// of buttons (the quick chat, the log, the buttons that answer the decision) — or, watching a replay, its playback bar.
-// The sizes are styles/phone.css's.
-import { useLayoutEffect, useRef } from "react";
+// conceding), the card panel (the card last read), the two players with the turn and what the game waits for between them,
+// the table (board/Table.tsx: the mats take the width, your hand is a row under them), and a bar of buttons (the quick chat,
+// the log, the buttons that answer the decision) — or, watching a replay, its playback bar. The log comes down over the
+// players and the table (PortraitLog.tsx). The sizes are styles/phone.css's.
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { GameUpdate } from "../../engine/protocol";
 import { useT } from "../../i18n";
 import { useCenterState, usePlacingName } from "../board/center-state";
@@ -11,28 +11,24 @@ import { HandOrderButton } from "../HandOrderButton";
 import { OnlineStatus } from "../OnlineStatus";
 import { QuickChat } from "../QuickChat";
 import { WatchBar } from "../watch/WatchBar";
-import { PhoneActions, PhoneCardPanel, PhonePlayer, PhonePrompt, type PhoneTab } from "./PhoneParts";
+import { PhoneActions, PhoneCardPanel, PhonePlayer, PhonePrompt } from "./PhoneParts";
 
 interface TopProps {
   update: GameUpdate;
   /** The seat of the person at this screen (null: watching), for conceding. */
   seat: 0 | 1 | null;
-  logOpen: boolean;
-  tabs: readonly PhoneTab[];
-  tab: PhoneTab;
-  onTab: (tab: PhoneTab) => void;
-  onCloseLog: () => void;
   onMenu: () => void;
   onConcede: () => void;
-  /** Online: the chat (from the unread messages' button), and connecting again. */
+  /** Online: whether the chat shows (its messages are seen), opening it (from the unread messages' button), and connecting again. */
+  chatOpen: boolean;
   onChat: () => void;
   onOnline: () => void;
   /** A spectator chooses which player is at the bottom. */
   onSwapSides: (() => void) | null;
 }
 
-/** Above the table: the top bar, the card panel and the players. */
-export function PortraitTop({ update, seat, logOpen, tabs, tab, onTab, onCloseLog, onMenu, onConcede, onChat, onOnline, onSwapSides }: TopProps) {
+/** At the top: the bar and the card panel. */
+export function PortraitTop({ update, seat, onMenu, onConcede, chatOpen, onChat, onOnline, onSwapSides }: TopProps) {
   const t = useT();
   // The card's picture is as tall as the panel (which gives way on a short screen), and its text starts right after it.
   const panel = useRef<HTMLDivElement>(null);
@@ -57,7 +53,7 @@ export function PortraitTop({ update, seat, logOpen, tabs, tab, onTab, onCloseLo
           </button>
         ) : null}
         <div className="sve-portrait-topright">
-          {update.online ? <OnlineStatus update={update} chatOpen={false} onChat={onChat} onOnline={onOnline} /> : null}
+          {update.online ? <OnlineStatus update={update} chatOpen={chatOpen} onChat={onChat} onOnline={onOnline} /> : null}
           {seat !== null && !update.result ? (
             <button type="button" className="sve-concede" onClick={onConcede} data-testid="game-concede">
               {t("game.concede")}
@@ -66,10 +62,20 @@ export function PortraitTop({ update, seat, logOpen, tabs, tab, onTab, onCloseLo
         </div>
       </div>
       <div className="sve-portrait-panel" ref={panel} data-testid="game-left">
-        <PhoneCardPanel update={update} log={logOpen} tabs={tabs} tab={tab} onTab={onTab} onCloseLog={onCloseLog} />
+        <PhoneCardPanel update={update} />
       </div>
-      <PortraitPlayers update={update} />
     </>
+  );
+}
+
+/** Under them, the rest down to the bar of buttons: the players and the table; the log's drawer lies over it. */
+export function PortraitStage({ update, log, children }: { update: GameUpdate; log: ReactNode; children: ReactNode }) {
+  return (
+    <div className={`sve-portrait-stage${log ? " sve-portrait-stage-log" : ""}`}>
+      <PortraitPlayers update={update} />
+      {children}
+      {log}
+    </div>
   );
 }
 
@@ -88,8 +94,8 @@ function PortraitPlayers({ update }: { update: GameUpdate }) {
 }
 
 /**
- * Under the table: the quick chat (a player at the screen), the log (it takes the card panel's place), and the buttons that
- * answer the decision; watching a replay, its playback bar instead.
+ * Under the table: the quick chat (a player at the screen), the log, and the buttons that answer the decision; watching a
+ * replay, its playback bar instead.
  */
 export function PortraitBottom({
   update,

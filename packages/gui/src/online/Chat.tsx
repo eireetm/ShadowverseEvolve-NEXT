@@ -2,7 +2,8 @@
 // (net/state.ts): the game screen shows it without loading the connection code. A spectator reads both players' lines, and
 // writes when the room's rules let it (the online server's rooms); spectators' lines say who wrote them. A quick chat line
 // (game/quick-chat.ts) reads in this person's language.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useStayAtEnd } from "../app/stay-at-end";
 import { useT } from "../i18n";
 import { CHAT_MAX } from "../net/messages";
 import { canChat, sendChat, useOnline, type ChatLine } from "../net/state";
@@ -24,15 +25,12 @@ export function Chat() {
             : t("online.watcherSaidAnon")
           : t("online.playerSaid", { n: c.from + 1 });
   const [line, setLine] = useState("");
-  const lines = useRef<HTMLDivElement>(null);
+  const { list, onScroll, scrollTo } = useStayAtEnd();
   // The newest line in view.
-  useEffect(() => {
-    const box = lines.current;
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [chat.length]);
+  useEffect(() => scrollTo(null), [chat.length]);
   return (
     <div className="sve-online-chat-box">
-      <div className="sve-online-chat" ref={lines} data-testid="online-chat">
+      <div className="sve-online-chat" ref={list} onScroll={onScroll} data-testid="online-chat">
         {chat.length === 0 && !readOnly ? <p className="sve-hint">{t("online.chatEmpty")}</p> : null}
         {chat.map((c, i) => (
           <p key={i} className={c.from === "me" ? "sve-online-mine" : c.from === "watcher" ? "sve-online-theirs sve-online-watcher" : "sve-online-theirs"}>

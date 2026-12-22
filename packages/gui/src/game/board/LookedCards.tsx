@@ -2,7 +2,7 @@
 // shows — nothing among them could be taken (SD07-012 with no Levin card on top), or the ability only looks (BP04-056): the
 // game waits until they have seen them (the host holds on, GameUpdate.looked), as after a Quick announcement. Only that
 // player is shown it. OK (or Enter / Escape) lets the game go on; answering their next decision does too.
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { cardName } from "../../app/catalog";
 import { useBack } from "../../app/back";
 import { useSettings } from "../../app/settings";
@@ -29,6 +29,9 @@ function LookedWindow({ looked }: { looked: Looked }) {
     return () => window.removeEventListener("keydown", onKey);
   });
   useBack(true, ok);
+  // Enter presses OK. On a short screen the window scrolls: it opens at its first card, not where the button is.
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => button.current?.focus({ preventScroll: true }), []);
   if (!catalog) return null;
   const names = looked.cards.map((c) => t("announce.item", { name: cardName(catalog.def(c.card.def), cardLang) })).join(t("announce.separator"));
   return (
@@ -45,7 +48,7 @@ function LookedWindow({ looked }: { looked: Looked }) {
         <p id="sve-looked-text" className="sve-looked-line">
           {t("looked.text", { cards: names })}
         </p>
-        <button type="button" className="sve-primary" onClick={ok} autoFocus data-testid="looked-ok">
+        <button type="button" className="sve-primary" onClick={ok} ref={button} data-testid="looked-ok">
           {t("looked.ok")}
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { clickCard, startGame, toMainPhase, useSettings } from "./helpers";
 
 // Looking at cards (CR 5.11.1) that no decision shows: the game waits with a window of the cards until the player has seen
@@ -19,9 +19,26 @@ test("a look at the top card of one's deck: the cards are shown until OK, then t
   await page.keyboard.press("Escape");
   const card = page.locator(".sve-hand-own .sve-card").filter({ has: page.locator('[data-printing^="CSD02c-005"]') }).first();
   await clickCard(card);
+  // A screen too short for the window (a phone held sideways): it opens at its top, scrolls, and its button stays in sight.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 700, height: 220 });
   await manual.getByTestId("manual-play").click();
-
   const looked = page.getByTestId("looked");
+  const short = looked.locator(".sve-looked");
+  await expect(short).toBeVisible();
+  const inside = async (part: Locator): Promise<boolean> => {
+    const [outer, inner] = [(await short.boundingBox())!, (await part.boundingBox())!];
+    return outer.y >= 0 && outer.y + outer.height <= 220 && inner.y >= outer.y && inner.y + inner.height <= outer.y + outer.height;
+  };
+  expect(await short.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  expect(await inside(looked.locator(".sve-looked-title"))).toBe(true);
+  expect(await inside(looked.getByTestId("looked-ok"))).toBe(true);
+  await expect(looked.getByTestId("looked-ok")).toBeFocused();
+  await short.evaluate((e) => (e.scrollTop = e.scrollHeight));
+  expect(await inside(looked.locator(".sve-looked-title"))).toBe(false);
+  expect(await inside(looked.getByTestId("looked-ok"))).toBe(true);
+  await page.setViewportSize(size);
+
   await expect(looked).toBeVisible();
   await expect(looked.getByTestId("looked-card")).toHaveCount(1);
   await expect(looked).toContainText("只有你能看到");

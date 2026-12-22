@@ -17,7 +17,8 @@ import { OnlineStatus } from "./OnlineStatus";
 import { handOpen, setHandOpen, useHandOpen } from "./phone/hand";
 import { LandscapeLeft, LandscapeRight, LandscapeTools } from "./phone/LandscapeChrome";
 import type { PhoneTab } from "./phone/PhoneParts";
-import { PortraitBottom, PortraitTop } from "./phone/PortraitChrome";
+import { PortraitBottom, PortraitStage, PortraitTop } from "./phone/PortraitChrome";
+import { PortraitLog } from "./phone/PortraitLog";
 import { QuickChat } from "./QuickChat";
 import { WatchBar } from "./watch/WatchBar";
 
@@ -43,27 +44,27 @@ interface Props {
  * (game/phone/LandscapeChrome.tsx): the card panel on the left (the log in its place on request), the players, the buttons
  * and what the game waits for on the right, and your hand folded in the bottom right corner, spread by a tap. Held upright
  * (game/phone/PortraitChrome.tsx), the table takes the width between a top bar, the card panel and the players above it,
- * and the buttons (or a replay's playback bar) under it.
+ * and the buttons (or a replay's playback bar) under it; the log is a drawer over the players and the table.
  */
 export function GameScreen({ onMenu, onNewGame, onReplays, onOnline }: Props) {
   const update = useApp((s) => s.update);
   const t = useT();
   const [tab, setTab] = useState<Tab>("log");
   const [sidebar, setSidebar] = useState(false);
-  // A phone's card panel shows the log in its place.
+  // A phone's log: in the card panel's place (held sideways), or a drawer under it (upright).
   const [phoneLog, setPhoneLog] = useState(false);
   const compact = useCompact();
   const upright = usePortrait();
   const phone = !compact ? null : upright ? "portrait" : "landscape";
-  // Fingers (a phone, or a tablet with the wide layout): a long press reads a card (on a phone, in the card panel, over the
-  // log if it shows).
+  // Fingers (a phone, or a tablet with the wide layout): a long press reads a card (on a phone held sideways, in the card
+  // panel, which comes back over the log).
   const touch = useTouch();
   const spread = useHandOpen();
   const gameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = gameRef.current;
     if (!touch || !root) return;
-    return installLongPress(root, phone !== null ? () => setPhoneLog(false) : undefined);
+    return installLongPress(root, phone === "landscape" ? () => setPhoneLog(false) : undefined);
   }, [touch, update === null, phone]);
   // A phone's hand folds again after any answer, when a decision comes or goes (its window comes over the table), when a
   // Quick card is announced, and when the phone's table goes.
@@ -109,24 +110,24 @@ export function GameScreen({ onMenu, onNewGame, onReplays, onOnline }: Props) {
   const swapSides = () => engine.send({ kind: "spectatorSide", perspective: update.perspective === 0 ? 1 : 0 });
   const tabs: Tab[] = online ? ["log", "chat", "debug"] : ["log", "debug"];
   const shown = tabs.includes(tab) ? tab : "log";
+  /** Whether the chat shows: its new messages count as seen. */
+  const chatOpen = (phone !== null ? phoneLog : sidebar) && shown === "chat";
   if (phone === "portrait") {
     return (
       <div className="sve-game sve-game-compact sve-game-phone" ref={gameRef} data-phone="portrait">
         <PortraitTop
           update={update}
           seat={seat}
-          logOpen={phoneLog}
-          tabs={tabs}
-          tab={shown}
-          onTab={setTab}
-          onCloseLog={() => setPhoneLog(false)}
           onMenu={onMenu}
           onConcede={concede}
+          chatOpen={chatOpen}
           onChat={openChat}
           onOnline={onOnline}
           onSwapSides={spectating ? swapSides : null}
         />
-        <Table update={update} onNewGame={online ? onOnline : onNewGame} onMenu={onMenu} onReplays={onReplays} phone="portrait" />
+        <PortraitStage update={update} log={phoneLog ? <PortraitLog update={update} tabs={tabs} tab={shown} onTab={setTab} onClose={() => setPhoneLog(false)} /> : null}>
+          <Table update={update} onNewGame={online ? onOnline : onNewGame} onMenu={onMenu} onReplays={onReplays} phone="portrait" />
+        </PortraitStage>
         <PortraitBottom update={update} seat={seat} logOpen={phoneLog} onLog={() => setPhoneLog(!phoneLog)} onReplays={onReplays} />
         {online?.desync ? <Desync at={online.desync} /> : null}
         <ZoneBrowser update={update} />
@@ -145,6 +146,7 @@ export function GameScreen({ onMenu, onNewGame, onReplays, onOnline }: Props) {
           onMenu={onMenu}
           onLog={() => setPhoneLog(!phoneLog)}
           onConcede={concede}
+          chatOpen={chatOpen}
           onChat={openChat}
           onOnline={onOnline}
           onSwapSides={spectating ? swapSides : null}
@@ -177,7 +179,7 @@ export function GameScreen({ onMenu, onNewGame, onReplays, onOnline }: Props) {
             </button>
           ) : null}
         </div>
-        {online ? <OnlineStatus update={update} chatOpen={sidebar && shown === "chat"} onChat={openChat} onOnline={onOnline} /> : null}
+        {online ? <OnlineStatus update={update} chatOpen={chatOpen} onChat={openChat} onOnline={onOnline} /> : null}
         <section className="sve-sidebar-card">
           <CardDetails />
         </section>
