@@ -153,6 +153,31 @@
   line-height: 13px;
 }
 
+.sve-phone-card .sve-details-kind {
+  gap: 3px 8px;
+}
+
+.sve-phone-card .sve-details-forms {
+  font-size: 10px;
+}
+
+.sve-phone-card .sve-details-form {
+  padding: 0 7px;
+  font-size: 10.5px;
+  line-height: 15px;
+}
+
+/* A finger takes it over a larger area than it shows (several stand close: no further than halfway to the next). */
+.sve-phone-card .sve-details-form::after {
+  content: "";
+  position: absolute;
+  inset: -9px -8px;
+}
+
+.sve-phone-card .sve-details-forms ~ .sve-details-form::after {
+  inset: -2px -4px;
+}
+
 .sve-phone-card .sve-details-stats {
   flex-wrap: wrap;
   gap: 2px 8px;

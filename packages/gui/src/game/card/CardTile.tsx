@@ -6,7 +6,7 @@ import { useApp } from "../../app/store";
 import type { CardInfo } from "../../engine/protocol";
 import { useT } from "../../i18n";
 import { counterName } from "../../i18n/counters";
-import { showCard, useFocusSelect, type FocusCard } from "../focus";
+import { cardPointer, useFocusSelect, type FocusCard } from "../focus";
 import { CardArt } from "./CardArt";
 import { displayOf } from "./display";
 import { keywordMark } from "./keyword-mark";
@@ -93,7 +93,7 @@ export function CardTile({ card, info, cardId, side, size = "normal", mark = nul
       data-def={shown.def}
       title={name}
       style={style}
-      onPointerEnter={() => showCard(focus)}
+      {...cardPointer(focus)}
       onPointerDown={onPointerDown}
       onClick={onPointerDown ? undefined : onClick}
     >

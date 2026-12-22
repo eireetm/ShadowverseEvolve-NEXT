@@ -13,6 +13,7 @@ import { showCard, useFocusSelect, type FocusCard } from "../focus";
 import { ArtViewer, type ArtFace } from "./ArtViewer";
 import { CardArt } from "./CardArt";
 import { CardText, CardTextLine } from "./CardText";
+import { otherForms } from "./card-forms";
 import { displayOf } from "./display";
 import { giftLines } from "./gifts";
 import { cardLinks } from "./card-links";
@@ -21,29 +22,57 @@ const LANGS: readonly DataLang[] = ["en", "cn", "ja"];
 /** The card data's other languages (Traditional Chinese is the Chinese one: not again). */
 const otherLangs = (lang: CardLang): DataLang[] => LANGS.filter((l) => l !== dataLang(lang));
 
-/**
- * The last card the pointer went over (CardPanel). A card of the game is followed while it stays in its zone (it evolves,
- * takes damage ...); once it moves it is a new card (CR 4.1.4) and the panel keeps what it was. A card its text names opens
- * here with a click.
- */
+/** The last card the pointer rested on (CardReader). */
 export function CardDetails() {
-  const shown = useFocusSelect((f) => f.shown);
+  return <CardReader shown={useFocusSelect((f) => f.shown)} onCard={showCard} />;
+}
+
+/**
+ * The card being read (CardPanel). A card of the game is followed while it stays in its zone (it evolves, takes damage ...);
+ * once it moves it is a new card (CR 4.1.4) and the panel keeps what it was. A card its text names opens in its place with a
+ * click (`onCard`), and so does its other form (evolved, or before evolving): from there the way back is to that very card,
+ * as it is in the game.
+ */
+export function CardReader({ shown, onCard }: { shown: FocusCard | null; onCard: (card: FocusCard) => void }) {
   const update = useApp((s) => s.update);
   const catalog = useApp((s) => s.catalog);
   const t = useT();
   if (!shown || !catalog) return <p className="sve-hint">{t("card.hint")}</p>;
-  const now = shown.id && update ? findCard(update.view, shown.id) : null;
+  const current = (card: FocusCard): FocusCard => {
+    const now = card.id && update ? findCard(update.view, card.id) : null;
+    return now && update ? { ...displayOf(now, sideOf(update.view, now.id), catalog), view: now } : card;
+  };
   // A card its text names: its first printing (a back face with its back up, CR 2.14).
-  const openCard = (def: string): void => showCard({ def, printing: null, back: !!catalog.def(def)?.frontFace });
-  return <CardPanel focus={now && update ? { ...displayOf(now, sideOf(update.view, now.id), catalog), view: now } : shown} onLink={openCard} />;
+  const named = (def: string): FocusCard => ({ def, printing: null, back: !!catalog.def(def)?.frontFace });
+  const openForm = (def: string): void => {
+    const from = shown.from ?? shown;
+    const origin = current(from);
+    if (origin.def === def) return onCard(from);
+    // An evolved follower on the field as it was before: the printing that was played.
+    onCard({ ...named(def), printing: origin.view?.def === def ? origin.view.printing : null, from });
+  };
+  return <CardPanel focus={current(shown)} onLink={(def) => onCard(named(def))} onForm={openForm} />;
 }
 
 /**
  * A card's panel: picture (click it for a large one), names, type, traits, stats, text, printings. `exact`: this printing as
  * it is, not a token's chosen art; without `art`, no picture (the token art window shows one printing large beside it).
- * With `onLink`, the cards its text names are links to them (card-links.ts).
+ * With `onLink`, the cards its text names are links to them (card-links.ts); with `onForm`, a button shows it evolved, or as
+ * it was before evolving (card-forms.ts).
  */
-export function CardPanel({ focus, exact = false, art = true, onLink }: { focus: FocusCard; exact?: boolean; art?: boolean; onLink?: (def: string) => void }) {
+export function CardPanel({
+  focus,
+  exact = false,
+  art = true,
+  onLink,
+  onForm,
+}: {
+  focus: FocusCard;
+  exact?: boolean;
+  art?: boolean;
+  onLink?: (def: string) => void;
+  onForm?: (def: string) => void;
+}) {
   const catalog = useApp((s) => s.catalog)!;
   const playCosts = useApp((s) => s.update?.playCosts);
   const { cardLang, uiLang, tokenArt } = useSettings();
@@ -72,6 +101,8 @@ export function CardPanel({ focus, exact = false, art = true, onLink }: { focus:
   // its cost, which doesn't change.
   const playCost = view ? playCosts?.[view.id] : undefined;
   const text = cardText(def, cardLang);
+  const forms = onForm ? otherForms(catalog, def.id) : [];
+  const viewForm = t(def.evolved ? "card.viewBase" : "card.viewEvolved");
   // The physical card's printings (a back face has none: its front's).
   const physical = def.frontFace ? catalog.def(def.frontFace) : def;
   const printings = physical?.printings ?? [];
@@ -103,16 +134,37 @@ export function CardPanel({ focus, exact = false, art = true, onLink }: { focus:
           ))}
         </div>
       ) : null}
-      <div className="sve-details-type">
-        {[
-          t(`class.${def.class}` as const),
-          t(`type.${def.type}` as const),
-          def.evolved ? t("card.evolved") : null,
-          def.token ? t("card.token") : null,
-          def.universe ? t(`universe.${def.universe}` as const) : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
+      <div className="sve-details-kind">
+        <div className="sve-details-type">
+          {[
+            t(`class.${def.class}` as const),
+            t(`type.${def.type}` as const),
+            def.evolved ? t("card.evolved") : null,
+            def.token ? t("card.token") : null,
+            def.universe ? t(`universe.${def.universe}` as const) : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
+        {/* More than one (the two faces of a double-faced card, BP03-056's four): each by its name, after what they are. */}
+        {forms.length > 1 ? <span className="sve-details-forms">{viewForm}</span> : null}
+        {forms.map((id) => {
+          const form = cardName(catalog.def(id), cardLang, id);
+          return (
+            <button
+              key={id}
+              type="button"
+              className="sve-details-form"
+              onClick={() => onForm?.(id)}
+              aria-label={forms.length > 1 ? `${viewForm} · ${form}` : undefined}
+              lang={forms.length > 1 ? htmlLang(cardLang) : undefined}
+              data-testid="details-form"
+              data-form={id}
+            >
+              {forms.length > 1 ? form : viewForm}
+            </button>
+          );
+        })}
       </div>
       {def.traits.length > 0 ? (
         <div className="sve-details-traits">

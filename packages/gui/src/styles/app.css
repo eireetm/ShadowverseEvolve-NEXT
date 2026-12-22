@@ -2430,6 +2430,26 @@ option {
   color: var(--sve-muted);
 }
 
+/* The card's kind, and beside it "View evolved" / "View before evolving". */
+.sve-details-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+}
+
+.sve-details-forms {
+  font-size: 12px;
+  color: var(--sve-muted);
+}
+
+.sve-details-form {
+  position: relative;
+  padding: 1px 8px;
+  font-size: 12px;
+  text-align: left;
+}
+
 /* The play points one of the viewer's cards in their hand or EX area takes to play now, when it isn't its cost. */
 .sve-details-play-cost.sve-cheaper strong {
   color: var(--sve-good);

@@ -21,6 +21,8 @@ async function details(page: Page, search: string): Promise<string> {
   // Off the pool first: the next card's tile may come under the mouse where the last one was.
   await page.getByTestId("builder-search").hover();
   await page.locator(".sve-pool-tile").first().hover();
+  // The panel shows a card the mouse rests on (game/focus.ts).
+  await page.waitForTimeout(300);
   return page.locator(".sve-details").first().innerText();
 }
 

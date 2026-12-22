@@ -820,6 +820,8 @@ export const zh: Record<MessageKey, string> = {
   "card.status.missing": "未实现",
   "card.hint": "指向一张卡，就在这里显示。",
   "card.enlarge": "点击查看大图",
+  "card.viewEvolved": "查看进化后",
+  "card.viewBase": "查看进化前",
   "card.token": "衍生物",
   "card.altPrinting": "本体 {card}",
   "card.hidden": "背面朝上的卡",

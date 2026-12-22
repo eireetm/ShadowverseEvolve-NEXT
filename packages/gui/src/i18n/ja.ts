@@ -820,6 +820,8 @@ export const ja: Record<MessageKey, string> = {
   "card.status.missing": "未実装",
   "card.hint": "カードにポインターを合わせると、ここに表示されます。",
   "card.enlarge": "クリックで大きな画像",
+  "card.viewEvolved": "進化後を見る",
+  "card.viewBase": "進化前を見る",
   "card.token": "トークン",
   "card.altPrinting": "{card} の別バージョン",
   "card.hidden": "裏向きのカード",

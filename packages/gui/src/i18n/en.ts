@@ -816,6 +816,8 @@ export const en = {
   "card.status.missing": "not implemented",
   "card.hint": "Point at a card to see it here.",
   "card.enlarge": "Click for a large picture",
+  "card.viewEvolved": "View evolved",
+  "card.viewBase": "View before evolving",
   "card.token": "Token",
   "card.altPrinting": "a printing of {card}",
   "card.hidden": "A face-down card",
