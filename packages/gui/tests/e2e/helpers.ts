@@ -270,6 +270,7 @@ export async function recordSounds(page: Page, files: string[]): Promise<void> {
       constructor(url) { this.src = url; this.paused = true; this.volume = 1; this.loop = false; }
       play() { this.paused = false; window.__played.push(this.src.split("/").pop()); return Promise.resolve(); }
       pause() { this.paused = true; }
+      addEventListener() {}
     };
     const lookup = await import("/src/resources/lookup.ts");
     lookup.setResourceLists(${JSON.stringify(files)}, []);

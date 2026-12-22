@@ -195,10 +195,14 @@ tools/                  卡牌数据构建、查卡、条款提取和核对、�
 | `audio/cards/<编号>-p` | 这张卡被使用时（所有卡都可以有） |
 | `audio/cards/<编号>-a` | 这只从者攻击时 |
 | `audio/cards/<编号>-d` | 这只从者被破坏时 |
-| `audio/cards/<主战者编号>-start` | 这位主战者的玩家的回合开始时（有它就不放 `turn`） |
+| `audio/cards/<编号>-e` | 这只从者进化、超进化时 |
+| `audio/cards/<编号>-s<序号>` | 使用这张卡的某个能力时，例如 `BP02-001-s2`。序号是这个能力在卡牌脚本里的顺序，从 1 开始，进化能力也算一个 |
+| `audio/cards/<主战者编号>-start` | 这位主战者的玩家的回合开始时 |
+| `audio/cards/<主战者编号>-hurt-s1`、`-hurt-s2`、`-hurt-s3` | 这位主战者一次受到 1 到 3 点伤害时，轮流放 |
+| `audio/cards/<主战者编号>-hurt-l1`、`-hurt-l2` | 这位主战者一次受到 4 点以上伤害时，轮流放。只有一句的话可以叫 `-hurt`，轻重都放它 |
 | `audio/cards/<主战者编号>-greet`、`-thank`、`-apologize`、`-applaud`、`-shock`、`-confuse`、`-taunt` | 这位主战者的玩家发快捷聊天时，依次是"你好。""谢谢你。""对不起……""真棒！""怎么回事？""令人困惑……""我必将胜利！" |
 
-通用音效（29 个）：
+通用音效（36 个）：
 
 | 名字 | 什么时候响 |
 |---|---|
@@ -207,28 +211,31 @@ tools/                  卡牌数据构建、查卡、条款提取和核对、�
 | `spell`、`follower`、`amulet` | 使用法术、从者、护符（没有时用 `play`） |
 | `play` | 以上三种共用的后备 |
 | `activated` | 使用起动能力（进化除外：进化放 `evolve`） |
-| `attack` | 从者攻击 |
+| `attack-select` | 从者宣言攻击，红色箭头出现时（没有时用 `target`） |
+| `attack` | 从者的攻击打中时（攻击没有进行到交战就不响） |
 | `damage`、`leader-damage` | 从者、主战者受到伤害（主战者的没有时用 `damage`） |
 | `destroy` | 破坏 |
 | `evolve`、`super-evolve` | 进化、超进化（超进化的没有时用 `evolve`） |
-| `heal` | 回复 |
+| `heal`、`heal-2`、`heal-3` | 回复 1 点、2 点、3 点以上（后两个没有时用 `heal`） |
 | `buff` | 获得攻击力、生命值 |
-| `target` | 效果选择了卡 |
+| `target`、`target-multi` | 效果选择了一张、几张卡（后一个没有时用 `target`） |
 | `token` | 生成衍生物 |
-| `banish` | 消失 |
+| `banish`、`banish-deck` | 消失、从牌堆消失（后一个没有时用 `banish`） |
 | `discard` | 舍弃 |
 | `bounce` | 回到手牌 |
-| `counter` | 放置或取除指示物 |
+| `counter`、`counter-down` | 放置、取除指示物（后一个没有时用 `counter`） |
 | `shuffle` | 洗切牌堆 |
 | `dice` | 掷骰子（牌桌中间的骰子窗口里，骰子转动时；侧边栏"调试"里勾了"关闭骰子动画"时没有窗口，也不播） |
-| `turn` | 回合开始 |
+| `turn`、`turn-opponent` | 你的、对手的回合开始（后一个没有时用 `turn`） |
 | `quick` | 快速提示弹出 |
 | `game-start` | 对局开始 |
 | `win`、`lose` | 胜、负 |
 | `click` | 界面点击 |
 
-- 一张卡有自己的音效时，就不放对应的通用音效：`-p` 代替 `spell` / `follower` / `amulet`，`-a` 代替 `attack`，`-d` 代替 `destroy`。
-- 进化后的从者，先找进化卡的编号，再找原来那张卡的编号。
+- 有语音就不放对应的通用音效：`-p` 代替 `spell` / `follower` / `amulet`，`-a` 代替 `attack-select` 和 `attack`，`-d` 代替 `destroy`，`-e` 代替 `evolve` / `super-evolve`，`-s<序号>` 代替 `activated`，`-hurt…` 代替 `leader-damage`，`-start` 代替 `turn` / `turn-opponent`。随后抽牌、造成伤害等照常有声音。
+- 文件坏了放不出来时，自动换成下一个：语音换成通用音效，细分的通用音效换成括号里的那个。
+- 能力的语音等别的语音说完才放，一连串能力只说第一个。有的能力要效果真的发生了才说，例如场上放不下、没有召唤成功就不说。
+- 进化后的从者，先找进化卡的编号，再找原来那张卡的编号。双面的进化卡翻到背面时，编号后面加 `_back`（`BP08-003_back-e`）。
 - 主战者的声音：所有人都听自己电脑上的这个文件。双职业时用对局里在前面的那张主战者（一般是主战者 1）。
 
 **卡牌文本**
@@ -605,10 +612,14 @@ Icon names: `fanfare`, `lastwords`, `act`, `evolve`, `engage`, `quick`, `q`, `ub
 | `audio/cards/<number>-p` | When this card is played (any card) |
 | `audio/cards/<number>-a` | When this follower attacks |
 | `audio/cards/<number>-d` | When this follower is destroyed |
-| `audio/cards/<leader number>-start` | When this leader's player's turn starts (instead of `turn`) |
+| `audio/cards/<number>-e` | When this follower evolves or super-evolves |
+| `audio/cards/<number>-s<n>` | When an ability of this card is played, such as `BP02-001-s2`. `<n>` is the ability's place in the card's script, from 1, the evolve ability counted too |
+| `audio/cards/<leader number>-start` | When this leader's player's turn starts |
+| `audio/cards/<leader number>-hurt-s1`, `-hurt-s2`, `-hurt-s3` | When this leader takes 1 to 3 damage at once, in turn |
+| `audio/cards/<leader number>-hurt-l1`, `-hurt-l2` | When this leader takes 4 or more damage at once, in turn. A single line for both can be named `-hurt` |
 | `audio/cards/<leader number>-greet`, `-thank`, `-apologize`, `-applaud`, `-shock`, `-confuse`, `-taunt` | When this leader's player sends a quick chat line: "Hello.", "Thank you.", "Sorry...", "Awesome!", "What's going on?", "How puzzling...", "Victory will be mine!" in that order |
 
-Sound effects (29):
+Sound effects (36):
 
 | Name | When it plays |
 |---|---|
@@ -617,28 +628,31 @@ Sound effects (29):
 | `spell`, `follower`, `amulet` | Playing a spell, follower or amulet (`play` when missing) |
 | `play` | The fallback for those three |
 | `activated` | Playing an activated ability (not Evolve: that plays `evolve`) |
-| `attack` | A follower attacks |
+| `attack-select` | A follower declares an attack: its red arrow appears (`target` when missing) |
+| `attack` | A follower's attack strikes (silent when the attack doesn't get to its combat) |
 | `damage`, `leader-damage` | A follower or a leader takes damage (`damage` when the leader's is missing) |
 | `destroy` | A card is destroyed |
 | `evolve`, `super-evolve` | Evolving, super-evolving (`evolve` when the latter is missing) |
-| `heal` | Healing |
+| `heal`, `heal-2`, `heal-3` | Healing 1; 2; 3 or more (`heal` when the latter are missing) |
 | `buff` | Gaining attack or defense |
-| `target` | An effect selects a card |
+| `target`, `target-multi` | An effect selects a card, several cards (`target` when the latter is missing) |
 | `token` | A token is created |
-| `banish` | Banishing |
+| `banish`, `banish-deck` | Banishing, banishing from a deck (`banish` when the latter is missing) |
 | `discard` | Discarding |
 | `bounce` | Returning to the hand |
-| `counter` | Putting or removing counters |
+| `counter`, `counter-down` | Putting, removing counters (`counter` when the latter is missing) |
 | `shuffle` | Shuffling the deck |
 | `dice` | Rolling a die (as the die tumbles in its window in the middle of the table; no window and no sound with "Turn off the dice animation" in the sidebar's Debug tab) |
-| `turn` | A turn starts |
+| `turn`, `turn-opponent` | Your turn, the opponent's turn starts (`turn` when the latter is missing) |
 | `quick` | The Quick announcement appears |
 | `game-start` | The game starts |
 | `win`, `lose` | Winning, losing |
 | `click` | Clicking in the interface |
 
-- A card's own sound replaces the matching effect: `-p` replaces `spell` / `follower` / `amulet`, `-a` replaces `attack`, `-d` replaces `destroy`.
-- An evolved follower looks for its evolved card's number first, then the original card's.
+- A voice line replaces the matching effect: `-p` replaces `spell` / `follower` / `amulet`, `-a` replaces `attack-select` and `attack`, `-d` replaces `destroy`, `-e` replaces `evolve` / `super-evolve`, `-s<n>` replaces `activated`, `-hurt…` replaces `leader-damage`, `-start` replaces `turn` / `turn-opponent`. What follows (cards drawn, damage ...) sounds as usual.
+- A file that is broken gives way to the next one: a voice line to the common effect, a finer effect to the one in brackets.
+- An ability's line waits until the other lines have been said, and of a chain of abilities only the first is said. Some are said only once the ability has had its result: not, say, when there was no room on the field for the follower it summons.
+- An evolved follower looks for its evolved card's number first, then the original card's. A double-faced evolved card with its back up has `_back` after its number (`BP08-003_back-e`).
 - A leader's voices: everyone hears their own file for that leader. In Cross Craft, the leader in front in the game (usually leader 1).
 
 **Card texts**

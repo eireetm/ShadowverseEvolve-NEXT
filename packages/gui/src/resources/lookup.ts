@@ -1,20 +1,22 @@
 // Where each picture and sound comes from (README "Custom resources"): the player's own file in public/ first, then the Misc
 // image of the local assets folder, else nothing, and the built-in style shows. Pure lookups in the lists the host gave
 // (resources.ts loads them and applies the theme), so they also run in tests, without a browser.
-import type { CardInfo } from "../engine/protocol";
 import { hostApi } from "../host/api";
-import type { CardSoundKind } from "./sound-plan";
+import { SFX, type SfxName, type Voice } from "./sound-plan";
 
 const IMAGE = ["png", "jpg", "jpeg", "webp", "gif", "avif"];
 const AUDIO = ["mp3", "ogg", "wav", "m4a"];
 
 let files = new Set<string>();
 let misc = new Set<string>();
+/** Sound files that turned out not to play. */
+let broken = new Set<string>();
 
 /** What there is: the files under public/ ("images/cards/BP01-001.png") and the Misc image names ("field"). */
 export function setResourceLists(publicFiles: Iterable<string>, miscNames: Iterable<string>): void {
   files = new Set(publicFiles);
   misc = new Set(miscNames);
+  broken = new Set();
 }
 
 /** Whether public/ has this file ("theme.css"). */
@@ -93,26 +95,20 @@ export function iconUrl(token: string): string | null {
   return find(`textures/icons/${token}`, IMAGE);
 }
 
-/** A common sound effect (public/audio/sfx/<name>.*), else the first of its fallbacks there is (sound-plan.ts SFX). */
-export function sfxUrl(names: readonly string[]): string | null {
-  for (const name of names) {
-    const found = find(`audio/sfx/${name}`, AUDIO);
-    if (found) return found;
-  }
-  return null;
-}
+/** The sound files there are of these names, but broken ones: the first is to be played, the others in its place. */
+const sounds = (paths: string[]): string[] => paths.map((path) => find(path, AUDIO)).filter((url): url is string => url !== null && !broken.has(url));
+
+/** A sound file didn't play: the next one takes its place, until the lists are read again. */
+export const soundBroken = (url: string): void => void broken.add(url);
+
+/** A common sound effect (public/audio/sfx/<name>.*), then the more general ones (sound-plan.ts SFX). */
+export const sfxUrls = (name: SfxName): string[] => sounds([name, ...SFX[name]].map((n) => `audio/sfx/${n}`));
 
 /**
- * A card's own sound, named by the player: public/audio/cards/<number>-<kind>.* with the kind p (played), a (attacks) or d
- * (destroyed), for the first of the numbers (printing, definition; an evolved follower's evolve card first) that has one.
+ * What a card or a leader says, named by the player: public/audio/cards/<number>-<kind>.*, for the first of the numbers
+ * (printing, definition; an evolved follower's evolve card first) that has one of the kinds, then the others.
  */
-export function cardSoundUrl(ids: readonly string[], kind: CardSoundKind): string | null {
-  for (const id of ids) {
-    const found = find(`audio/cards/${id}-${kind}`, AUDIO);
-    if (found) return found;
-  }
-  return null;
-}
+export const voiceUrls = ({ ids, kinds }: Voice): string[] => sounds(ids.flatMap((id) => kinds.map((kind) => `audio/cards/${id}-${kind}`)));
 
 /** A screen's background music: public/audio/bgm/<name>.* (menu, deck, battle). */
 export function bgmUrl(name: string): string | null {
