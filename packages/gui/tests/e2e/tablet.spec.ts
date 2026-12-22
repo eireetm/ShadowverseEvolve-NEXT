@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
-import { answer, startGame, useSettings } from "./helpers";
+import { answer, pendingKind, startGame, useSettings } from "./helpers";
 
 // An Android tablet held sideways: big enough for the wide layout, but used with fingers. Its menus scroll when taller than
 // the screen (the settings' last button can be reached), the deck builder adds and removes cards by tapping (no right
@@ -74,8 +74,8 @@ test("a tablet: the menus scroll, the deck builder works by tapping, a card is d
   const bar = page.locator(".sve-decision");
   const lit = page.locator(".sve-hand-own .sve-card-action");
   for (let step = 0; step < 200 && (await lit.count()) === 0; step++) {
-    const kind = (await bar.getAttribute("data-decision"))!;
-    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+    const kind = await pendingKind(page);
+    if (kind === "waiting") {
       await page.waitForTimeout(30);
       continue;
     }

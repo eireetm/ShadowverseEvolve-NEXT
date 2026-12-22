@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answer, startGame } from "./helpers";
+import { answer, pendingKind, startGame } from "./helpers";
 
 // A person who clicks at random: every decision is answered with random choices the way a person does (lit cards and their
 // menus, piles, the buttons beside the mats, the decision window), against the random bot. Nothing may go wrong on the page (no page error, no error message, no decision the bar cannot answer), and
@@ -38,9 +38,9 @@ for (let game = 0; game < GAMES; game++) {
     const pick = randomSource(game + 1);
     let answers = 0;
     while (answers < MAX_ANSWERS) {
-      const kind = (await bar.getAttribute("data-decision"))!;
+      const kind = await pendingKind(page);
       if (kind === "over") break;
-      if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+      if (kind === "waiting") {
         await page.waitForTimeout(20);
         continue;
       }

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { hasCardTexts, answer, startGame, useSettings } from "./helpers";
+import { hasCardTexts, answer, pendingKind, startGame, useSettings } from "./helpers";
 
 // The main menu and the settings; a game played on the table itself: cards dragged onto the mat to play them, a follower's
 // menu to attack, a follower dragged onto the enemy leader to attack.
@@ -88,9 +88,9 @@ test("a person plays on the table: drags cards to play them and attacks from a m
   const inputs = async () => Number(await bar.getAttribute("data-inputs"));
   const done = { play: 0, menuAttack: 0, dragAttack: 0 };
   for (let step = 0; step < 300 && (done.play === 0 || done.menuAttack === 0 || done.dragAttack === 0); step++) {
-    const kind = (await bar.getAttribute("data-decision"))!;
+    const kind = await pendingKind(page);
     if (kind === "over") break;
-    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+    if (kind === "waiting") {
       await page.waitForTimeout(30);
       continue;
     }
@@ -138,12 +138,11 @@ test("with card spots chosen by hand, a follower waits for its slot and goes whe
   page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
   await useSettings(page, { uiLang: "en", botDelayMs: 0, manualSlots: true, setupControllers: ["human", "greedy"], setupDecks: ["samples/sd01.json", "samples/sd02.json"] });
   await startGame(page, "slots-test");
-  const bar = page.locator(".sve-decision");
   const prompt = page.getByTestId("table-choose-slot");
   for (let step = 0; step < 200 && (await prompt.count()) === 0; step++) {
-    const kind = (await bar.getAttribute("data-decision"))!;
+    const kind = await pendingKind(page);
     if (kind === "over") break;
-    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+    if (kind === "waiting") {
       await page.waitForTimeout(30);
       continue;
     }

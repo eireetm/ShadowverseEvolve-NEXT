@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, clickCard, startGame, useSettings } from "./helpers";
+import { answer, clickCard, pendingKind, startGame, useSettings } from "./helpers";
 
 // What happened reads on the table without the log: a played card shows in its player's corner once it has landed, an
 // attack's red arrow stands before its combat (the host shows the attack a moment), and the cards an effect selects get a
@@ -41,12 +41,11 @@ test("played cards show in their corners, attacks show red arrows before their c
     setupTurnOrder: "player1",
   });
   await startGame(page, "anim-3");
-  const bar = page.locator(".sve-decision");
   const seen = new Set<string>();
   for (let i = 0; i < 300 && seen.size < 4; i++) {
-    const kind = (await bar.getAttribute("data-decision"))!;
+    const kind = await pendingKind(page);
     if (kind === "over") break;
-    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+    if (kind === "waiting") {
       await look(page, 120, seen);
       continue;
     }

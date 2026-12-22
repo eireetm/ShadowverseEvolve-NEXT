@@ -1,15 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, openSetup, showSidebar, startGame, useSettings } from "./helpers";
+import { answer, openSetup, pendingKind, showSidebar, startGame, useSettings } from "./helpers";
 
 // End-to-end: the page starts the engine worker, a game is set up and played by clicking (the table and the decision
 // window), and no error appears. Screenshots go to test-results/ for a look.
 
 /** Answer whatever is pending the simplest way (helpers.answer). Returns false once the game is over. */
 async function answerOnce(page: Page): Promise<boolean> {
-  const bar = page.locator(".sve-decision");
-  const kind = (await bar.getAttribute("data-decision"))!;
+  const kind = await pendingKind(page);
   if (kind === "over") return false;
-  if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+  if (kind === "waiting") {
     await page.waitForTimeout(50);
     return true;
   }

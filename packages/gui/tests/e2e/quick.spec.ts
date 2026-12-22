@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, clickCard, pressAnnouncementOk, showSidebar, startGame, useSettings } from "./helpers";
+import { answer, clickCard, pendingKind, pressAnnouncementOk, showSidebar, startGame, useSettings } from "./helpers";
 
 // Quick cards and abilities played at quick timing resolve at once: a window then tells who played what and its targets,
 // and the game waits for OK (3 seconds at most). And who goes first, chosen in the setup's advanced options.
@@ -13,7 +13,7 @@ const SHOTS = process.env.SVE_QUICK_SHOTS;
 async function untilAnnouncement(page: Page, own: boolean | null, limit = 400) {
   const bar = page.locator(".sve-decision");
   for (let i = 0; i < limit; i++) {
-    const kind = (await bar.getAttribute("data-decision"))!;
+    const kind = await pendingKind(page);
     if (kind === "over") break;
     if (kind === "announcement") {
       const window = page.getByTestId("announcement");
@@ -24,7 +24,7 @@ async function untilAnnouncement(page: Page, own: boolean | null, limit = 400) {
       await expect(bar).not.toHaveAttribute("data-announcement", seq!);
       continue;
     }
-    if (kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) {
+    if (kind === "waiting") {
       await page.waitForTimeout(20);
       continue;
     }

@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
-import { pressAnnouncementOk, startGame, tokenByHand, toMainPhase, useSettings } from "./helpers";
+import { placeOf, pressAnnouncementOk, startGame, tokenByHand, toMainPhase, useSettings } from "./helpers";
 
 // A phone held sideways (the Android app is this web app in the phone's WebView): the menus fit; in a game the mats take
 // the screen's height between two columns (the card panel on the left; the players, the buttons and your folded hand on
@@ -37,7 +37,7 @@ async function fingerDrag(page: Page, cdp: CDPSession, from: { x: number; y: num
 
 /** Tap a card of the hand where it shows (the cards overlap: its left part). */
 async function tapCard(page: Page, selector: string): Promise<void> {
-  const box = (await page.locator(selector).first().boundingBox())!;
+  const box = await placeOf(page.locator(selector).first());
   await page.touchscreen.tap(box.x + 8, box.y + box.height / 2);
 }
 
@@ -118,14 +118,16 @@ test("a phone held sideways: the menus fit, the mats take the height between two
   const lit = page.locator(".sve-hand-own .sve-card-action");
   if ((await lit.count()) > 0) {
     await page.getByTestId("hand-spread").tap();
+    await expect(table).toHaveAttribute("data-hand-spread", "");
     await tapCard(page, ".sve-hand-own .sve-card-action");
     await expect(page.getByTestId("card-menu").getByRole("menuitem").first()).toBeVisible();
     await page.touchscreen.tap(mats.x + mats.width / 2, mats.y + 20);
     await expect(page.getByTestId("card-menu")).toHaveCount(0);
     await expect(table).not.toHaveAttribute("data-hand-spread", "");
     await page.getByTestId("hand-spread").tap();
+    await expect(table).toHaveAttribute("data-hand-spread", "");
     const hand = await page.locator(".sve-hand-own [data-card]").count();
-    const card = (await lit.first().boundingBox())!;
+    const card = await placeOf(lit.first());
     const slot = (await page.locator(".sve-mat-own .sve-field-slot").nth(2).boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
     await fingerDrag(page, cdp, { x: card.x + card.width / 2, y: card.y + card.height / 3 }, { x: slot.x + slot.width / 2, y: slot.y + slot.height / 2 });

@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { answer } from "./helpers";
+import { answer, pendingKind } from "./helpers";
 
 // What the online tests share (online.spec.ts: the public networks and codes by hand; server.spec.ts: the online server):
 // both players ready, playing at random each on their own side, both games the same.
@@ -52,8 +52,8 @@ export async function playAtRandom(host: Page, guest: Page, answers: number, pro
       // Exactly that many: when both programs have a decision in the last round, the guest's isn't answered.
       if (done >= answers) break;
       const bar = page.locator(".sve-decision");
-      const kind = (await bar.getAttribute("data-decision"))!;
-      if (kind === "over" || kind === "waiting" || (await bar.getAttribute("class"))!.includes("sve-busy")) continue;
+      const kind = await pendingKind(page);
+      if (kind === "over" || kind === "waiting") continue;
       if (kind === "announcement") {
         await answer(page, kind, pick);
         acted = true;

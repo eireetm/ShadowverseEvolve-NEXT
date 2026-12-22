@@ -45,6 +45,20 @@ export async function showSidebar(page: Page): Promise<void> {
   await expect(page.getByTestId("game-sidebar")).toBeVisible();
 }
 
+/** Where an element is once nothing moves it any more (a hand just spread, a page whose size just changed). */
+export async function placeOf(target: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+  let last = "";
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await target.boundingBox());
+      const same = now === last;
+      last = now;
+      return same;
+    })
+    .toBe(true);
+  return (await target.boundingBox())!;
+}
+
 /**
  * Click a card on the table on its left side, halfway down: the cards of a hand overlap to the right and lean a little
  * (their corners stick out of the box a click is measured from), and the card under the pointer rises.
@@ -99,6 +113,13 @@ export async function acknowledge(page: Page): Promise<void> {
   await pressAnnouncementOk(page);
   if (seq !== null) await expect(bar).not.toHaveAttribute("data-announcement", seq);
 }
+
+/**
+ * What this player has to answer now ("over" once the game is), or "waiting": also while an answer is on its way. Read at
+ * once: between two reads the game may have gone on.
+ */
+export const pendingKind = (page: Page): Promise<string> =>
+  page.locator(".sve-decision").evaluate((bar) => (bar.classList.contains("sve-busy") ? "waiting" : bar.getAttribute("data-decision")!));
 
 /** A random source: n -> 0..n-1. */
 export type Pick = (n: number) => number;
@@ -230,7 +251,7 @@ async function answerInDialog(body: Locator, kind: string, choose: (n: number) =
 /** Answer what comes (the redraws, the opponent's turn ...) until the person's main phase. */
 export async function toMainPhase(page: Page): Promise<void> {
   for (let i = 0; i < 40; i++) {
-    const kind = (await page.locator(".sve-decision").getAttribute("data-decision"))!;
+    const kind = await pendingKind(page);
     if (kind === "mainPhase") return;
     if (kind !== "waiting") await answer(page, kind);
     await page.waitForTimeout(100);
