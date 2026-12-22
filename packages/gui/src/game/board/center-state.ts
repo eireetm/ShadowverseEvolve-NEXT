@@ -10,7 +10,7 @@ import type { GameUpdate } from "../../engine/protocol";
 import { useT, type MessageKey } from "../../i18n";
 import { inDialog } from "../actions";
 import { rangeLabel, SELECT_KEYS } from "../decisions/DecisionDialog";
-import { sendAnswer, setEndingMain, setRedrawing, useInteraction } from "../interaction";
+import { sendAnswer, setEndingMain, setFolded, setRedrawing, useInteraction } from "../interaction";
 import { playerLabel } from "../labels";
 
 const PHASE_KEYS: Record<string, MessageKey> = {
@@ -21,7 +21,7 @@ const PHASE_KEYS: Record<string, MessageKey> = {
   over: "game.phase.over",
 };
 
-/** A button that finishes the pending decision: it answers it, or opens the window that asks for more. */
+/** A button that finishes the pending decision: it answers it, opens the window that asks for more, or brings that back. */
 export interface CenterButton {
   /** Its test id is `table-${key}`. */
   key: string;
@@ -74,6 +74,7 @@ export function useCenterState(update: GameUpdate, placing: string | null = null
   const decision = update.decision?.decision;
   const sent = useInteraction((s) => s.sent);
   const chosen = useInteraction((s) => s.chosen);
+  const folded = useInteraction((s) => s.folded);
   const answer = (a: Answer) => sendAnswer(update, a);
   const buttons: CenterButton[] = [];
   const button = (key: string, label: string, onClick: () => void, primary = false, disabled = false) =>
@@ -87,6 +88,9 @@ export function useCenterState(update: GameUpdate, placing: string | null = null
   let prompt: string | null = null;
   let yours = false;
   const dialog = decision !== undefined && inDialog(decision, (id) => isOnTable(view, id));
+  // The decision window, folded to look at the table (DecisionDialog.tsx; redrawing, in the place of the button that opened it).
+  const unfold = () => button("unfold", t("decision.backToChoice"), () => setFolded(false), true);
+  if (dialog && folded) unfold();
   if (placing !== null) {
     prompt = t("table.chooseSlot", { card: placing });
     yours = true;
@@ -116,7 +120,8 @@ export function useCenterState(update: GameUpdate, placing: string | null = null
         prompt = t("decision.mulligan");
         button("keep", t("decision.keep"), () => answer({ type: "mulligan", redraw: false }), true);
         // CR 6.2.1.8: the hand goes to the bottom of the deck in the order the person chooses (the decision window asks it).
-        button("redraw", t("decision.redraw"), () => setRedrawing(true));
+        if (folded) unfold();
+        else button("redraw", t("decision.redraw"), () => setRedrawing(true));
         break;
       case "chooseTurnOrder":
         prompt = t("decision.chooseTurnOrder");

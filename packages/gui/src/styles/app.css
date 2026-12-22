@@ -2090,7 +2090,7 @@ option {
 
 /*
  * The decision window over the table (choices, confirmations, orders, cards not on the table). The table behind it is
- * dimmed a little; "look at the table" folds it into a button at the bottom.
+ * dimmed a little; "look at the table" folds it away (a button among those beside the mats brings it back).
  */
 .sve-decision {
   position: absolute;
@@ -2123,6 +2123,11 @@ option {
   pointer-events: auto;
 }
 
+/* Folded, to look at the table: it keeps what was set in it. */
+.sve-decision-dialog[hidden] {
+  display: none;
+}
+
 .sve-decision.sve-busy .sve-decision-dialog {
   opacity: 0.6;
 }
@@ -2140,20 +2145,6 @@ option {
   justify-content: flex-end;
   padding-top: 6px;
   border-top: 1px solid var(--sve-border);
-}
-
-/* Where the buttons that finish a decision stand, beside the mats (they are none while the window is open). */
-.sve-decision-unfold {
-  position: absolute;
-  top: 50%;
-  left: calc(50% + var(--mat-width) / 2 + 12px);
-  width: min(190px, var(--side-width, 190px));
-  transform: translateY(-50%);
-  justify-content: center;
-  padding: 12px 10px;
-  font-size: 15px;
-  pointer-events: auto;
-  box-shadow: 0 0 18px rgba(76, 195, 138, 0.45);
 }
 
 /* The options of a choice, one per line. */
@@ -2287,7 +2278,7 @@ option {
   align-items: flex-end;
 }
 
-/* Cards put on the deck in order: a pile, its top card first; each row moves up or down. */
+/* Cards put on the deck in order: a pile, its top card first; each row moves up or down, or is dragged (order-drag.ts). */
 .sve-order {
   display: flex;
   flex-direction: column;
@@ -2305,13 +2296,44 @@ option {
   padding: 4px 8px;
   border-radius: 6px;
   background: var(--sve-area);
+  cursor: grab;
+  touch-action: none;
 }
 
+/* The window doesn't show the whole pile: a finger on a row scrolls it, on its number drags it. */
+.sve-order[data-scrolls] .sve-order-item {
+  touch-action: auto;
+}
+
+.sve-order-held {
+  position: relative;
+  z-index: 1;
+  background: var(--sve-panel);
+  box-shadow: 0 0 0 1px var(--sve-accent), 0 8px 20px #000a;
+  cursor: grabbing;
+}
+
+/* The row's number, with the dots that say it can be dragged; a finger takes it over the row's whole height. */
 .sve-order-position {
-  min-width: 1.4em;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 2.4em;
+  margin: -4px 0 -4px -8px;
+  padding: 4px 0 4px 8px;
   font-weight: 700;
   color: var(--sve-accent);
-  text-align: right;
+  touch-action: none;
+}
+
+.sve-order-position::before {
+  content: "";
+  width: 6px;
+  height: 14px;
+  background: radial-gradient(circle, currentColor 1px, transparent 1.4px) 0 0 / 4px 5px;
+  opacity: 0.6;
 }
 
 .sve-order-name {

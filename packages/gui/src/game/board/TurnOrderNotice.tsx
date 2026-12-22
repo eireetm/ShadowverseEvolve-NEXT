@@ -1,11 +1,12 @@
 // Who goes first (CR 6.2.1.6), said once as a game begins, besides the log's line: "You go first" / "You go second" to the
 // person playing, "Player N goes first" to whoever watches two bots or plays both seats at one screen. It shows for a few
-// seconds over the top of the table and goes by itself (a click sends it away sooner), out of the way of the redraw window
-// that follows (CR 6.2.1.8). Not in a replay, nor in a game found already going (a spectator coming in later, a game shown
-// again).
+// seconds over the top of the table and goes by itself; sooner with a click, or when the person opens the redraw window
+// (CR 6.2.1.8), which it would lie over on a phone held upright. Not in a replay, nor in a game found already going (a
+// spectator coming in later, a game shown again).
 import { useEffect, useState } from "react";
 import type { GameUpdate } from "../../engine/protocol";
 import { useT } from "../../i18n";
+import { useInteraction } from "../interaction";
 import { playerLabel } from "../labels";
 
 const SHOWN_MS = 3200;
@@ -30,6 +31,10 @@ export function TurnOrderNotice({ update }: { update: GameUpdate }) {
       sub: t("log.turnOrder", { first: playerLabel(first, update, t), second: playerLabel(second, update, t) }),
     });
   }, [update.seed, first, update.watch]);
+  const redrawing = useInteraction((s) => s.redrawing);
+  useEffect(() => {
+    if (redrawing) setNotice(null);
+  }, [redrawing]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), SHOWN_MS);

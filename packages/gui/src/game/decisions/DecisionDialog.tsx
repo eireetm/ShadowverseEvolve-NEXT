@@ -16,9 +16,10 @@ import { CardTextLine, plainLine } from "../card/CardText";
 import { CardTile } from "../card/CardTile";
 import { setHighlight } from "../focus";
 import { arrangedIds, shownHand } from "../hand-order";
-import { sendAnswer, setRedrawing, toggleChosen, useInteraction } from "../interaction";
+import { sendAnswer, setFolded, setRedrawing, toggleChosen, useInteraction } from "../interaction";
 import { cardLabel } from "../labels";
 import { optionText } from "../options";
+import { moved, useOrderDrag } from "./order-drag";
 import { ProcessingPrompt } from "./ProcessingPrompt";
 
 type Of<T extends Decision["type"]> = Extract<Decision, { type: T }>;
@@ -307,20 +308,21 @@ function Confirm({ d, update, answer, busy }: FormProps<"confirm">) {
 
 /**
  * Cards put on the deck in an order the person sets, shown as a pile: the top of the list is the card that ends up
- * highest. "Up" and "down" move a card there in the list at once.
+ * highest. A card is dragged to its place (order-drag.ts), or moved by "up" and "down"; the list shows it at once.
  */
 function CardOrder({ order, setOrder, card, label, busy }: { order: CardId[]; setOrder: (order: CardId[]) => void; card: (id: CardId) => CardInfo; label: (id: CardId) => string; busy: boolean }) {
   const t = useT();
-  const move = (i: number, by: number) => {
-    const next = [...order];
-    const [moved] = next.splice(i, 1);
-    next.splice(i + by, 0, moved!);
-    setOrder(next);
-  };
+  const { list, held, pointer } = useOrderDrag(order, setOrder, busy);
+  const move = (i: number, by: number) => setOrder(moved(order, i, i + by));
   return (
-    <ol className="sve-order" data-testid="card-order">
+    <ol className="sve-order" data-testid="card-order" ref={list} {...pointer}>
       {order.map((id, i) => (
-        <li key={id} className="sve-order-item" data-card-order={id}>
+        <li
+          key={id}
+          className={`sve-order-item${held?.id === id ? " sve-order-held" : ""}`}
+          style={held?.id === id ? { transform: `translateY(${held.shift}px)` } : undefined}
+          data-card-order={id}
+        >
           <span className="sve-order-position">{i + 1}</span>
           <CardTile info={card(id)} size="small" />
           <span className="sve-order-name">{label(id)}</span>
@@ -404,20 +406,22 @@ function DecisionForm({ info, update, answer, busy }: { info: DecisionInfo; upda
 }
 
 /**
- * The decision window, over the table (the card panel on the left stays in view). "Look at the table" folds it into a
- * button at the bottom, to see the board before answering. Its root always carries the pending decision's type and the
- * number of answers so far (for the tests); the table remounts it for each decision.
+ * The decision window, over the table (the card panel on the left stays in view). "Look at the table" folds it away, to see
+ * the board before answering; a button among those that finish a decision (board/center-state.ts), or "back" on a phone,
+ * brings it back as it was left (the order set, the options ticked). Its root always carries the pending decision's type
+ * and the number of answers so far (for the tests); the table remounts it for each decision.
  */
 export function DecisionDialog({ update }: { update: GameUpdate }) {
   const t = useT();
   const sent = useInteraction((s) => s.sent);
-  const [folded, setFolded] = useState(false);
+  const folded = useInteraction((s) => s.folded);
   const info = update.decision;
   // A quick play being announced comes first (QuickAnnouncement): the decision waits until it has been seen.
   const announcing = update.announcement !== null;
   const redrawing = useInteraction((s) => s.redrawing);
   const open = !announcing && !update.watch && !!info && (inDialog(info.decision, (id) => isOnTable(update.view, id)) || (info.decision.type === "mulligan" && redrawing));
   const answer = (a: Answer) => sendAnswer(update, a);
+  useBack(open && folded, () => setFolded(false));
   return (
     <div
       className={`sve-decision${sent ? " sve-busy" : ""}${open && !folded ? " sve-decision-open" : ""}`}
@@ -425,13 +429,8 @@ export function DecisionDialog({ update }: { update: GameUpdate }) {
       data-announcement={update.announcement?.seq}
       data-inputs={update.inputCount}
     >
-      {open && folded ? (
-        <button type="button" className="sve-primary sve-decision-unfold" onClick={() => setFolded(false)} data-testid="decision-unfold">
-          {t("decision.backToChoice")}
-        </button>
-      ) : null}
-      {open && !folded && info ? (
-        <div className="sve-decision-dialog" role="dialog" data-testid="decision-dialog">
+      {open && info ? (
+        <div className="sve-decision-dialog" role="dialog" hidden={folded} data-testid="decision-dialog">
           <div className="sve-decision-body">
             <DecisionForm info={info} update={update} answer={answer} busy={sent} />
           </div>
