@@ -33,7 +33,7 @@ export function DebugPanel({ update }: { update: GameUpdate }) {
   const online = update.online !== null;
   // Online, the seed and the bug report file only once the game is over.
   const secret = online && !update.result;
-  const { animations, diceRollsOff, confirmEndMain, manualSlots, manualDebug, fakeQuick, skipQuick, blockQuickChat } = useSettings();
+  const { animations, diceRollsOff, confirmEndMain, skipWardEntry, manualSlots, manualDebug, fakeQuick, skipQuick, blockQuickChat } = useSettings();
   // A player at the screen (not a spectator, nor a replay or a game of bots being watched), or a spectator online.
   const player = update.controllers[update.perspective] === "human" && !update.watch;
   const spectator = update.online?.spectating === true;
@@ -160,6 +160,10 @@ export function DebugPanel({ update }: { update: GameUpdate }) {
       <label className="sve-check">
         <input type="checkbox" checked={confirmEndMain} onChange={(e) => updateSettings({ confirmEndMain: e.target.checked })} data-testid="debug-confirm-end-main" />
         {t("debug.confirmEndMain")}
+      </label>
+      <label className="sve-check">
+        <input type="checkbox" checked={skipWardEntry} onChange={(e) => updateSettings({ skipWardEntry: e.target.checked })} data-testid="debug-skip-ward-entry" />
+        {t("debug.skipWardEntry")}
       </label>
       <label className="sve-check" title={t("debug.manualSlotsHelp")}>
         <input type="checkbox" checked={manualSlots} onChange={(e) => updateSettings({ manualSlots: e.target.checked })} data-testid="debug-manual-slots" />

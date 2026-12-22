@@ -8,6 +8,7 @@ import { cardTextProblems, onCardTexts, withShownTexts } from "../resources/card
 import { playUpdateSounds } from "../resources/sound";
 import { Catalog } from "./catalog";
 import { getSettings, subscribeSettings } from "./settings";
+import { WardEntry } from "./ward-entry";
 
 export interface AppError {
   id: number;
@@ -38,7 +39,11 @@ function setState(change: Partial<AppState>): void {
 }
 
 /** The engine worker (one for the whole app). */
-export const engine = new EngineClient();
+export const engine = new EngineClient((send, show) => {
+  const wardEntry = new WardEntry(() => getSettings().skipWardEntry, send, show);
+  subscribeSettings(() => wardEntry.check());
+  return (message) => wardEntry.take(message);
+});
 
 /** Whether the table shows dice rolled (Settings.diceRollsOff): the worker holds the next answers for them only then. */
 let diceRolls = !getSettings().diceRollsOff;

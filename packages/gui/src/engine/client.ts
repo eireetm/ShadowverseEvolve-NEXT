@@ -10,10 +10,15 @@ export class EngineClient {
   private readonly listeners = new Set<Listener>();
   private nextRequest = 1;
 
-  constructor() {
+  /** `between`: what takes the worker's messages first and shows them to the subscribers (app/ward-entry.ts). */
+  constructor(between: (send: (message: ToWorker) => void, show: Listener) => Listener) {
     this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "sve-engine" });
-    this.worker.onmessage = (event: MessageEvent<FromWorker>) => this.emit(event.data);
-    this.worker.onerror = (event: ErrorEvent) => this.emit({ kind: "error", message: `engine worker: ${event.message}` });
+    const take = between(
+      (message) => this.send(message),
+      (message) => this.emit(message),
+    );
+    this.worker.onmessage = (event: MessageEvent<FromWorker>) => take(event.data);
+    this.worker.onerror = (event: ErrorEvent) => take({ kind: "error", message: `engine worker: ${event.message}` });
   }
 
   send(message: ToWorker): void {

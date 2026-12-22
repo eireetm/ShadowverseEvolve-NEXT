@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { constants, gunzipSync } from "node:zlib";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { useSettings } from "./helpers";
+import { clickCard, useSettings, WARD_DECK } from "./helpers";
 import { expectSameInputs, playAtRandom, readyBoth, watchProblems } from "./online-helpers";
 
 // Online play through the online server ("use the server"): the server's relay runs on this machine for the tests
@@ -243,6 +243,47 @@ test("a room that allows taking answers back: the debug tab's undo, on both side
   await host.getByTestId("tab-debug").click();
   await expect(host.getByTestId("debug-seed")).toHaveText(/\S/);
   await expect(host.getByTestId("debug-export")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("a follower with Ward played without the question (the debug tab's option): the same game on both sides, and both answers taken back at once", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const problems: string[] = [];
+  const host = await openOnline(
+    browser,
+    SERVER,
+    { allowUndo: true, skipWardEntry: true, format: "unlimited", setupTurnOrder: "player1", setupDecks: ["samples/sd06.json", "samples/sd02.json"] },
+    async (page) => {
+      await page.route("**/api/decks/samples/sd06.json", (route) => route.fulfill({ json: WARD_DECK }));
+    },
+  );
+  const guest = await openOnline(browser, SERVER, { setupDecks: ["samples/sd03.json", "samples/sd02.json"] });
+  watchProblems([host, guest], problems);
+  await host.getByTestId("online-server-host").click();
+  const code = (await host.getByTestId("online-room-code").innerText({ timeout: 30_000 })).trim();
+  await guest.getByTestId("online-server-code").fill(code);
+  await guest.getByTestId("online-server-join").click();
+  await readyBoth(host, guest);
+  const bar = (page: Page) => page.locator(".sve-decision");
+  const both = async (inputs: number, followers: number) => {
+    for (const page of [host, guest]) await expect(bar(page)).toHaveAttribute("data-inputs", String(inputs));
+    await expect(bar(host)).toHaveAttribute("data-decision", "mainPhase");
+    await expect(host.locator(".sve-mat-own .sve-field-slot .sve-card[data-def='BP01-146']")).toHaveCount(followers);
+    await expect(guest.locator(".sve-mat-opponent .sve-field-slot .sve-card[data-def='BP01-146']:not(.sve-card-engaged)")).toHaveCount(followers);
+  };
+  for (const page of [host, guest]) {
+    await expect(bar(page)).toHaveAttribute("data-decision", "mulligan", { timeout: 30_000 });
+    await page.getByTestId("table-keep").click();
+  }
+  await both(2, 0);
+  await clickCard(host.locator(".sve-hand-own .sve-card-action").first());
+  await host.getByTestId("card-menu").getByRole("menuitem").first().click();
+  await both(4, 1);
+  await host.getByTestId("sidebar-show").click();
+  await host.getByTestId("tab-debug").click();
+  await host.getByTestId("debug-undo").click();
+  await both(2, 0);
+  for (const page of [host, guest]) await expect(page.getByTestId("game-desync")).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

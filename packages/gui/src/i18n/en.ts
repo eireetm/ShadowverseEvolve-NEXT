@@ -968,6 +968,7 @@ export const en = {
   "debug.animations": "Animations",
   "debug.diceRollsOff": "Turn off the dice animation",
   "debug.confirmEndMain": "Confirm ending the main phase",
+  "debug.skipWardEntry": "Main phase: don't ask to engage Ward followers",
   "debug.manualSlots": "Choose card spots by hand",
   "debug.manualSlotsHelp": "When you put a card on the field or into the EX area, click the mat slot it goes to. Only the look: the rules have no slots.",
   "debug.manual": "Manual debugging (outside the rules)",

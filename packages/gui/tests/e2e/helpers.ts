@@ -13,6 +13,12 @@ export const SETTINGS_KEY = "sve-gui-settings";
  */
 export const hasCardTexts = existsSync(fileURLToPath(new URL("../../../core/data/BP01_en.json", import.meta.url)));
 
+/**
+ * A deck file for the tests of followers with Ward: 40 of BP01-146 Snake Priestess (cost 1, Ward and nothing else), so every
+ * hand has some to play. Only for the unlimited format.
+ */
+export const WARD_DECK = { format: "sve-deck", version: 1, name: "Ward", leader: "SD06-LD01", main: { "BP01-146": 40 }, evolve: {} };
+
 /** Settings the page starts with (the app reads them from localStorage). */
 export async function useSettings(page: Page, settings: Record<string, unknown>): Promise<void> {
   await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [SETTINGS_KEY, JSON.stringify(settings)] as const);

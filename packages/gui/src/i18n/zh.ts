@@ -972,6 +972,7 @@ export const zh: Record<MessageKey, string> = {
   "debug.animations": "动画",
   "debug.diceRollsOff": "关闭骰子动画",
   "debug.confirmEndMain": "主要阶段结束时确认",
+  "debug.skipWardEntry": "主要阶段不询问是否横置守护从者",
   "debug.manualSlots": "手动选择卡片位置",
   "debug.manualSlotsHelp": "把卡放到场上或EX区域时，点击它要放的格子。只是外观，规则里没有格子。",
   "debug.manual": "手动调试（规则外的操作）",
